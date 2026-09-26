@@ -1,0 +1,6 @@
+@APIWeb_SCFV_HostAddress = http://localhost:5231
+
+GET {{APIWeb_SCFV_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

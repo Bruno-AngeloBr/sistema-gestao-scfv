@@ -1,0 +1,22 @@
+# ASP.NET
+bin/
+obj/
+.vs/
+*.user
+*.suo
+ 
+# Configurações locais
+appsettings.Development.json
+ 
+# React
+node_modules/
+dist/
+build/
+ 
+# Variáveis de ambiente
+.env
+.env.*
+ 
+# Arquivos do sistema
+.DS_Store
+Thumbs.db

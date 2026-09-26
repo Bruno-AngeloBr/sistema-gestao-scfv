@@ -1,0 +1,25 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.10.35013.160
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "APIWeb-SCFV", "APIWeb-SCFV\APIWeb-SCFV.csproj", "{C231BFE4-3E0E-4EB9-8653-3A0B8406CDC8}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{C231BFE4-3E0E-4EB9-8653-3A0B8406CDC8}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C231BFE4-3E0E-4EB9-8653-3A0B8406CDC8}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C231BFE4-3E0E-4EB9-8653-3A0B8406CDC8}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C231BFE4-3E0E-4EB9-8653-3A0B8406CDC8}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {3BA71A6E-7BAB-463B-BA0B-5F764C4F214C}
+	EndGlobalSection
+EndGlobal
