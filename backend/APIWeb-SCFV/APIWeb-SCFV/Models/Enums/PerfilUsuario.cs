@@ -2,7 +2,7 @@
 {
     public enum PerfilUsuario
     {
-        Tecnico,
-        Educador_Cuidador
+        Tecnico = 1,
+        Educador_Cuidador = 2
     }
 }
