@@ -12,7 +12,8 @@
   "dependencies": {
     "node": "^22.23.3",
     "react": "^19.2.8",
-    "react-dom": "^19.2.8"
+    "react-dom": "^19.2.8",
+    "react-router-dom": "^7.18.4"
   },
   "devDependencies": {
     "@rolldown/binding-win32-x64-msvc": "^1.2.11",
