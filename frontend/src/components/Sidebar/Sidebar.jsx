@@ -1,14 +1,16 @@
+import { NavLink } from 'react-router-dom'
+
 const menuItems = [
-    'Matrícula',
-    'Alunos',
-    'Chamada',
-    'Relatórios',
-    'Declarações',
-    'Evolução',
-    'Desligamento',
-    'Cadastro de usuários',
-    'Sobre',
-    'Sair'
+    { nome: 'Dashboard', rota: '/dashboard' },
+    { nome: 'Matrícula', rota: '/matricula' },
+    { nome: 'Alunos', rota: '/alunos' },
+    { nome: 'Chamada', rota: '/chamada' },
+    { nome: 'Relatórios', rota: '/relatorios' },
+    { nome: 'Declarações', rota: '/declaracoes' },
+    { nome: 'Evolução', rota: '/evolucao' },
+    { nome: 'Desligamento', rota: '/desligamento' },
+    { nome: 'Cadastro de usuários', rota: '/usuarios' },
+    { nome: 'Créditos', rota: '/creditos' },
 ]
 
 function Sidebar() {
@@ -17,8 +19,10 @@ function Sidebar() {
             <nav>
                 <ul>
                     {menuItems.map((item) => (
-                        <li key={item}>
-                            <button>{item}</button>
+                        <li key={item.rota}>
+                            <NavLink to={item.rota}>
+                                {item.nome}
+                            </NavLink>
                         </li>
                     ))}
                 </ul>
