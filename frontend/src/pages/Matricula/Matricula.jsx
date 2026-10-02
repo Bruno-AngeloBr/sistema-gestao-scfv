@@ -1,12 +1,13 @@
+import Identificacao from './sections/Identificacao'
+
 function Matricula() {
     return (
-        <main>
+        <div>
             <h1>Matrícula</h1>
-            <p>Página de matrícula em desenvolvimento.</p>  
-        </main>
+
+            <Identificacao />
+        </div>
     )
 }
 
 export default Matricula
-
-//TAVA TUDO EM BRANCO POR CONTA DO CODIGO QUE ESTAVA AQUI NO MATRICULA.
