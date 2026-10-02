@@ -2,7 +2,12 @@
 {
     public enum PerfilUsuario
     {
-        Tecnico = 1,
-        Educador_Cuidador = 2
+        //Tecnico - Acesso total
+        Coordenacao = 1,
+        Psicologo = 2,
+        AssitenteSocial = 3,
+        //Educadores e cuidadores - Acesso parcial
+        Educador = 4,
+        Cuidador = 5
     }
 }
