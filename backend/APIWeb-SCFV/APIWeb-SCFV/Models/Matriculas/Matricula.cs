@@ -17,6 +17,6 @@ namespace APIWeb_SCFV.Models.Matriculas
         public DesenvolvimentoComportamento DesenvolvimentoComportamento { get; set; }
         public Expectativa Expectativa { get; set; }
         public ChecklistTecnico ChecklistTecnico { get; set; }
-        public Atividades Atividades { get; set; }
+        public List<MatriculaAtividade> MatriculasAtividades { get; set; }
     }
 }
