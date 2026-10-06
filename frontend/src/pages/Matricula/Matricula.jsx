@@ -5,6 +5,8 @@ import CondicoesDeVida from './sections/CondicoesDeVida'
 import Desenvolvimento from './sections/Desenvolvimento'
 import Expectativas from './sections/Expectativas'
 import ChecklistTecnico from './sections/ChecklistTecnico'
+import Atividades from './sections/Atividades'
+
 //ta faltando a de atividades.
 
 
@@ -21,6 +23,7 @@ function Matricula() {
             <Desenvolvimento />
             <Expectativas />
             <ChecklistTecnico />
+            <Atividades />
         </div>
     )
 }
