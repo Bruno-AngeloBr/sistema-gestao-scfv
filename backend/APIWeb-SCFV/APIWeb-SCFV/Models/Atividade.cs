@@ -6,6 +6,6 @@ namespace APIWeb_SCFV.Models
     {
         public int AtividadeId { get; set; }
         public string Nome { get; set; }
-        public List<MatriculaAtividade> MatriculasAtividades { get; set; } = new();
+        public List<TurmaAtividade> TurmasAtividades { get; set; } = new();
     }
 }

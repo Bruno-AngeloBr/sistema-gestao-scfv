@@ -8,6 +8,7 @@ namespace APIWeb_SCFV.Models.Matriculas
         public int CriancaId { get; set; }
         public DateTime DataMatricula { get; set; }
         public StatusMatricula Status { get; set; }
+        public int TurmaId { get; set; }
 
         public Crianca Crianca { get; set; }
         public Identificacao Identificacao { get; set; }
@@ -18,5 +19,6 @@ namespace APIWeb_SCFV.Models.Matriculas
         public Expectativa Expectativa { get; set; }
         public ChecklistTecnico ChecklistTecnico { get; set; }
         public List<MatriculaAtividade> MatriculasAtividades { get; set; }
+        public Turma Turma { get; set; }
     }
 }
