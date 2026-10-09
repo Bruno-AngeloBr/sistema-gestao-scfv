@@ -6,7 +6,7 @@
 
         // FK para Matricula
         public int MatriculaId { get; set; }
-        public Matricula Matricula { get; set; }
+        public Matricula Matricula { get; set; } = null!;
 
         public List<Familiar> Familiares { get; set; }
         public string DescricaoOrganizacaoFamilia { get; set; }

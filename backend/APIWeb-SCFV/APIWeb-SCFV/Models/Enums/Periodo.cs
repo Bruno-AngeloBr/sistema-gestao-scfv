@@ -1,6 +1,6 @@
 ﻿namespace APIWeb_SCFV.Models.Enums
 {
-    public enum PeriodoAtividade
+    public enum Periodo
     {
         Manha,
         Tarde

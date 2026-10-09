@@ -6,12 +6,11 @@
 
         // FK para Matricula
         public int MatriculaId { get; set; }
-        public Matricula Matricula { get; set; }
+        public Matricula Matricula { get; set; } = null!;
 
         // Endereço
         public string Endereco { get; set; }
         public string Bairro { get; set; }
-        public string TurmaSCFV { get; set; }
 
         // Necessidade
         public bool PossuiNecessidade { get; set; }

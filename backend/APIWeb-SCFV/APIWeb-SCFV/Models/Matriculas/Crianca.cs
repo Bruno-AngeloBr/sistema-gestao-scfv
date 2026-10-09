@@ -9,5 +9,7 @@
         public string? Sexo { get; set; }
         public string? RG { get; set; }
         public string? CPF { get; set; }
+
+        public Matricula Matricula { get; set; } = null!;
     }
 }
