@@ -10,15 +10,15 @@ namespace APIWeb_SCFV.Models.Matriculas
         public StatusMatricula Status { get; set; }
         public int TurmaId { get; set; }
 
-        public Crianca Crianca { get; set; }
-        public Identificacao Identificacao { get; set; }
-        public Saude Saude { get; set; }
-        public ComposicaoFamiliar ComposicaoFamiliar { get; set; }
-        public CondicoesVidaRotina CondicoesVidaRotina { get; set; }
-        public DesenvolvimentoComportamento DesenvolvimentoComportamento { get; set; }
-        public Expectativa Expectativa { get; set; }
-        public ChecklistTecnico ChecklistTecnico { get; set; }
-        public List<MatriculaAtividade> MatriculasAtividades { get; set; }
-        public Turma Turma { get; set; }
+        public Crianca Crianca { get; set; } = null;
+        public Identificacao? Identificacao { get; set; }
+        public Saude? Saude { get; set; }
+        public ComposicaoFamiliar? ComposicaoFamiliar { get; set; }
+        public CondicoesVidaRotina? CondicoesVidaRotina { get; set; }
+        public DesenvolvimentoComportamento? DesenvolvimentoComportamento { get; set; }
+        public Expectativa? Expectativa { get; set; }
+        public ChecklistTecnico? ChecklistTecnico { get; set; }
+        public List<MatriculaAtividade> MatriculasAtividades { get; set; } = new();
+        public Turma? Turma { get; set; } = null;
     }
 }

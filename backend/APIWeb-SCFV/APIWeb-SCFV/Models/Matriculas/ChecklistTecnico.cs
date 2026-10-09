@@ -6,7 +6,7 @@
 
         // FK para Matricula
         public int MatriculaId { get; set; }
-        public Matricula Matricula { get; set; }
+        public Matricula Matricula { get; set; } = null!;
 
         public bool ViolacaoDireitos { get; set; }
         public bool Negligencia { get; set; }

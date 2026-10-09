@@ -1,5 +1,4 @@
-﻿using APIWeb_SCFV.Models.Enums;
-using APIWeb_SCFV.Models.Matriculas;
+﻿using APIWeb_SCFV.Models.Matriculas;
 
 namespace APIWeb_SCFV.Models
 {
@@ -9,7 +8,7 @@ namespace APIWeb_SCFV.Models
         public int MatriculaId { get; set; }
         public int TurmaAtividadeId { get; set; }
 
-        public Matricula Matricula { get; set; }
+        public Matricula Matricula { get; set; } = null!;
         public TurmaAtividade TurmaAtividade { get; set; } = null!;
     }
 }
