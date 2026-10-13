@@ -1,12 +1,18 @@
+import './Header.css'
+
 function Header() {
     return (
-        <header>
-            <div>
+        <header className="header">
+            <div className="header-logo">
                 LOGO
             </div>
 
-            <div>
-                Nome da Instituição
+            <h1 className="header-title">
+                FUNDAÇÃO AMIGOS DE JOÃO BIDÚ
+            </h1>
+
+            <div className="header-user">
+                ES
             </div>
         </header>
     )
