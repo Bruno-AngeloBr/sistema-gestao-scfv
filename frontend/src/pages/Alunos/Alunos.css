@@ -6,14 +6,36 @@
     color: #26364a;
 }
 
-/* Título da página */
+.alunos-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 28px;
+}
+
 .alunos-title {
-    margin: 0 0 28px;
+    margin: 0 0 8px;
     font-size: 28px;
     font-weight: 700;
 }
 
-/* Área dos filtros e da pesquisa */
+.alunos-subtitle {
+    margin: 0;
+    color: #64748b;
+    font-size: 14px;
+}
+
+.alunos-count {
+    padding: 9px 14px;
+    border-radius: 20px;
+    background-color: #e8edf3;
+    color: #26364a;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
 .alunos-filters {
     display: grid;
     grid-template-columns: 180px 1fr 1fr;
@@ -21,7 +43,6 @@
     margin-bottom: 32px;
 }
 
-/* Cada campo e seu rótulo */
 .alunos-field {
     display: flex;
     flex-direction: column;
@@ -30,18 +51,15 @@
     font-weight: 600;
 }
 
-/* Campos de entrada e seleção */
 .alunos-field input,
 .alunos-field select {
     width: 100%;
     min-width: 0;
     height: 44px;
     padding: 0 12px;
-
     border: 1px solid #cbd5e1;
     border-radius: 6px;
     background-color: #ffffff;
-
     color: #26364a;
     font: inherit;
     font-weight: 400;
@@ -53,32 +71,74 @@
     outline-offset: 1px;
 }
 
-/* Área onde a lista será exibida */
 .alunos-results {
-    min-height: 280px;
     padding: 24px;
-
     border: 1px solid #d6dee8;
     border-radius: 8px;
     background-color: #ffffff;
 }
 
 .alunos-results h2 {
-    margin: 0 0 24px;
+    margin: 0 0 22px;
     font-size: 19px;
     font-weight: 700;
 }
 
-.alunos-empty {
-    margin: 0;
-    padding: 48px 16px;
-
-    color: #64748b;
-    text-align: center;
-    font-size: 15px;
+.alunos-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
 }
 
-/* Botões de ação */
+.alunos-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 14px;
+}
+
+.alunos-table th,
+.alunos-table td {
+    padding: 16px 12px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.alunos-table th {
+    background-color: #f1f5f9;
+    color: #475569;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.alunos-table tbody tr:hover {
+    background-color: #f8fafc;
+}
+
+.alunos-name {
+    font-weight: 600;
+}
+
+.alunos-detail-button {
+    padding: 8px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 5px;
+    background-color: #ffffff;
+    color: #26364a;
+    font-size: 13px;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.alunos-detail-button:hover {
+    background-color: #e8edf3;
+}
+
+.alunos-no-results {
+    padding: 40px 16px !important;
+    color: #64748b;
+    text-align: center;
+}
+
 .alunos-actions {
     display: flex;
     justify-content: flex-end;
@@ -89,14 +149,11 @@
 .alunos-button {
     min-width: 110px;
     padding: 12px 20px;
-
     border: 1px solid transparent;
     border-radius: 6px;
-
     font-size: 14px;
     font-weight: 600;
     cursor: pointer;
-
     transition: background-color 0.2s ease;
 }
 
@@ -119,8 +176,7 @@
     background-color: #f1f5f9;
 }
 
-/* Adaptação para telas menores */
-@media (max-width: 800px) {
+@media (max-width: 900px) {
     .alunos-filters {
         grid-template-columns: 1fr 1fr;
     }
@@ -128,13 +184,18 @@
     .alunos-field:first-child {
         grid-column: 1 / -1;
     }
+}
+
+@media (max-width: 600px) {
+    .alunos-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
 
     .alunos-title {
         font-size: 23px;
     }
-}
 
-@media (max-width: 500px) {
     .alunos-filters {
         grid-template-columns: 1fr;
     }
@@ -153,5 +214,27 @@
 
     .alunos-button {
         width: 100%;
+    }
+}
+
+@media print {
+    .alunos-filters,
+    .alunos-actions,
+    .alunos-detail-button {
+        display: none;
+    }
+
+    .alunos-page {
+        max-width: none;
+    }
+
+    .alunos-results {
+        border: none;
+        padding: 0;
+    }
+
+    .alunos-table th,
+    .alunos-table td {
+        color: #000000;
     }
 }
