@@ -620,7 +620,7 @@ namespace APIWeb_SCFV.Migrations
                     b.Property<int>("Status")
                         .HasColumnType("int");
 
-                    b.Property<int>("TurmaId")
+                    b.Property<int?>("TurmaId")
                         .HasColumnType("int");
 
                     b.HasKey("MatriculaId");
@@ -900,9 +900,7 @@ namespace APIWeb_SCFV.Migrations
 
                     b.HasOne("APIWeb_SCFV.Models.Turma", "Turma")
                         .WithMany("Matriculas")
-                        .HasForeignKey("TurmaId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("TurmaId");
 
                     b.Navigation("Crianca");
 
