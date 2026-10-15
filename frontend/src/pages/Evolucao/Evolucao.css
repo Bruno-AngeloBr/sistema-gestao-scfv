@@ -1,0 +1,149 @@
+.evolucao-page {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.evolucao-heading {
+    margin-bottom: 28px;
+}
+
+.evolucao-heading h1 {
+    margin: 0 0 8px;
+    color: #263238;
+    font-size: 28px;
+}
+
+.evolucao-heading p {
+    margin: 0;
+    color: #667085;
+    line-height: 1.5;
+}
+
+.evolucao-filtros,
+.evolucao-lista {
+    padding: 24px;
+    margin-bottom: 24px;
+    background: #fff;
+    border: 1px solid #e1e7e9;
+    border-radius: 10px;
+}
+
+.evolucao-filtros {
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.evolucao-campo {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 220px;
+}
+
+.evolucao-campo label {
+    color: #344054;
+    font-weight: 600;
+}
+
+.evolucao-campo input,
+.evolucao-campo select {
+    width: 100%;
+    min-height: 44px;
+    padding: 12px;
+    border: 1px solid #cbd5d8;
+    border-radius: 6px;
+    background: #fff;
+    color: #344054;
+    font: inherit;
+}
+
+.evolucao-campo input:focus,
+.evolucao-campo select:focus {
+    outline: 2px solid #8bbda8;
+    outline-offset: 2px;
+}
+
+.evolucao-lista h2 {
+    margin: 0 0 20px;
+    color: #344054;
+    font-size: 19px;
+}
+
+.evolucao-tabela-container {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.evolucao-tabela {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.evolucao-tabela th,
+.evolucao-tabela td {
+    padding: 14px 12px;
+    border-bottom: 1px solid #e8edef;
+    vertical-align: top;
+}
+
+.evolucao-tabela th {
+    background: #f5f8f7;
+    color: #344054;
+    font-weight: 600;
+}
+
+.evolucao-tabela td {
+    color: #475467;
+    line-height: 1.5;
+}
+
+.evolucao-vazio {
+    padding: 20px 0;
+    color: #667085;
+}
+
+.evolucao-acoes {
+    display: flex;
+    justify-content: flex-start;
+    margin-top: 24px;
+}
+
+.evolucao-botao {
+    padding: 11px 24px;
+    border: none;
+    border-radius: 6px;
+    background: #e5e9e8;
+    color: #263238;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.evolucao-botao:hover {
+    background: #d5dcda;
+}
+
+@media (max-width: 700px) {
+    .evolucao-filtros,
+    .evolucao-lista {
+        padding: 16px;
+    }
+
+    .evolucao-heading h1 {
+        font-size: 24px;
+    }
+
+    .evolucao-tabela th,
+    .evolucao-tabela td {
+        padding: 10px 8px;
+    }
+
+    .evolucao-campo {
+        min-width: 100%;
+    }
+}
