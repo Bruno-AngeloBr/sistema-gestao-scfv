@@ -19,6 +19,7 @@ import Evolucao from './pages/Evolucao/Evolucao'
 import Desligamento from './pages/Desligamento/Desligamento'
 import Usuarios from './pages/Usuarios/Usuarios'
 import Creditos from './pages/Creditos/Creditos'
+import Turmas from './pages/Turmas/Turmas'
 
 function App() {
     return (
@@ -78,6 +79,11 @@ function App() {
                     <Route
                         path="/usuarios"
                         element={<Usuarios />}
+                    />
+
+                    <Route
+                        path="/turmas"
+                        element={<Turmas />}
                     />
 
                     <Route
