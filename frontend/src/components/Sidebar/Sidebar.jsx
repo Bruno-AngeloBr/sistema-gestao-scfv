@@ -11,7 +11,9 @@ const menuItems = [
     { nome: 'Evolução', rota: '/evolucao' },
     { nome: 'Desligamento', rota: '/desligamento' },
     { nome: 'Cadastro de usuários', rota: '/usuarios' },
+    { nome: 'Turmas',rota: '/turmas'},
     { nome: 'Créditos', rota: '/creditos' },
+    
 ]
 
 function Sidebar() {

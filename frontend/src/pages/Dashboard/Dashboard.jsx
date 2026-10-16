@@ -1,15 +1,22 @@
+
+import './Dashboard.css'
+
 function Dashboard() {
     return (
-        <>
-            <section className="dashboard-header">
-                <h1>Gestão do SCFV</h1>
-                <p>Bem-vindo ao sistema de gestão do SCFV.</p>
-            </section>
+        <main className="dashboard-page">
+            <section className="dashboard-welcome">
+                <p className="dashboard-eyebrow">
+                    FUNDAÇÃO AMIGOS DE JOÃO BIDU
+                </p>
 
-            <section className="dashboard-main">
-                <h2>Visão geral</h2>
+                <h1>GESTÃO DO SCFV</h1>
+
+                <p className="dashboard-description">
+                    Sistema de gestão do Serviço de Convivência e
+                    Fortalecimento de Vínculos.
+                </p>
             </section>
-        </>
+        </main>
     )
 }
 
