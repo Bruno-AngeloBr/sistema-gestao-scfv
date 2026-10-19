@@ -3,12 +3,17 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import './Chamada.css'
 
+// Dados fictícios para testar os filtros.
+// Depois, os alunos e suas atividades virão do backend.
 const alunosExemplo = [
-    { id: 1, nome: 'Ana Oliveira' },
-    { id: 2, nome: 'Carlos Santos' },
-    { id: 3, nome: 'Maria Souza' },
-    { id: 4, nome: 'Pedro Costa' },
-    { id: 5, nome: 'Julia Ferreira' },
+    { id: 1, nome: 'Ana Oliveira', atividade: 'Robótica', periodo: 'Manhã' },
+    { id: 2, nome: 'Carlos Santos', atividade: 'Judô', periodo: 'Tarde' },
+    { id: 3, nome: 'Maria Souza', atividade: 'Informática', periodo: 'Manhã' },
+    { id: 4, nome: 'Pedro Costa', atividade: 'Vôlei', periodo: 'Tarde' },
+    { id: 5, nome: 'Julia Ferreira', atividade: 'Atletismo', periodo: 'Manhã' },
+    { id: 6, nome: 'Lucas Almeida', atividade: 'Robótica', periodo: 'Manhã' },
+    { id: 7, nome: 'Beatriz Lima', atividade: 'Judô', periodo: 'Tarde' },
+    { id: 8, nome: 'Gabriel Martins', atividade: 'Informática', periodo: 'Manhã' },
 ]
 
 const atividades = [
@@ -25,22 +30,65 @@ function Chamada() {
     const [data, setData] = useState('')
     const [periodo, setPeriodo] = useState('Manhã')
     const [atividade, setAtividade] = useState('Robótica')
-    const [presencas, setPresencas] = useState({})
+
+    // Cada combinação de data, atividade e período possui
+    // suas próprias marcações de presença.
+    const [chamadas, setChamadas] = useState({})
+
+    const chaveChamada = `${data}|${atividade}|${periodo}`
+    const presencas = chamadas[chaveChamada] || {}
+
+    // Mostra apenas alunos da atividade e do período selecionados.
+    const alunosFiltrados = alunosExemplo.filter(
+        (aluno) =>
+            aluno.atividade === atividade &&
+            aluno.periodo === periodo
+    )
 
     function alterarPresenca(id, presente) {
-        setPresencas((anterior) => ({
-            ...anterior,
-            [id]: presente,
+        setChamadas((anteriores) => ({
+            ...anteriores,
+            [chaveChamada]: {
+                ...(anteriores[chaveChamada] || {}),
+                [id]: presente,
+            },
         }))
     }
 
-    const presentes = Object.values(presencas).filter(
-        (presente) => presente === true
+    const presentes = alunosFiltrados.filter(
+        (aluno) => presencas[aluno.id] === true
     ).length
 
-    const ausentes = Object.values(presencas).filter(
-        (presente) => presente === false
+    const ausentes = alunosFiltrados.filter(
+        (aluno) => presencas[aluno.id] === false
     ).length
+
+    const pendentes = alunosFiltrados.length - presentes - ausentes
+
+    function registrarChamada() {
+        if (!data) {
+            window.alert('Selecione a data da chamada.')
+            return
+        }
+
+        if (alunosFiltrados.length === 0) {
+            window.alert('Não há alunos para registrar nesta atividade e período.')
+            return
+        }
+
+        if (pendentes > 0) {
+            window.alert(
+                `Ainda faltam ${pendentes} aluno(s) para marcar. Informe se cada aluno está presente ou ausente.`
+            )
+            return
+        }
+
+        // Por enquanto, os dados ficam apenas no estado do React.
+        // A gravação permanente será implementada com o backend.
+        window.alert(
+            `Chamada conferida!\n\nData: ${data}\nAtividade: ${atividade}\nPeríodo: ${periodo}\nPresentes: ${presentes}\nAusentes: ${ausentes}\n\nA gravação permanente será implementada na integração com o backend.`
+        )
+    }
 
     return (
         <section className="chamada-page">
@@ -91,7 +139,7 @@ function Chamada() {
             <div className="chamada-resumo">
                 <div className="chamada-resumo-item">
                     <span>Alunos na lista</span>
-                    <strong>{alunosExemplo.length}</strong>
+                    <strong>{alunosFiltrados.length}</strong>
                 </div>
 
                 <div className="chamada-resumo-item">
@@ -111,8 +159,13 @@ function Chamada() {
                         <h2>Lista de alunos</h2>
                         <p>
                             {atividade} — {periodo}
+                            {data ? ` — ${data}` : ' — selecione a data'}
                         </p>
                     </div>
+
+                    <span className="chamada-pendentes">
+                        Pendentes: {pendentes}
+                    </span>
                 </div>
 
                 <div className="chamada-table-wrapper">
@@ -125,7 +178,7 @@ function Chamada() {
                         </thead>
 
                         <tbody>
-                            {alunosExemplo.map((aluno) => (
+                            {alunosFiltrados.map((aluno) => (
                                 <tr key={aluno.id}>
                                     <td>{aluno.nome}</td>
 
@@ -134,15 +187,10 @@ function Chamada() {
                                             <label>
                                                 <input
                                                     type="radio"
-                                                    name={`presenca-${aluno.id}`}
-                                                    checked={
-                                                        presencas[aluno.id] === true
-                                                    }
+                                                    name={`presenca-${chaveChamada}-${aluno.id}`}
+                                                    checked={presencas[aluno.id] === true}
                                                     onChange={() =>
-                                                        alterarPresenca(
-                                                            aluno.id,
-                                                            true
-                                                        )
+                                                        alterarPresenca(aluno.id, true)
                                                     }
                                                 />
                                                 Presente
@@ -151,15 +199,10 @@ function Chamada() {
                                             <label>
                                                 <input
                                                     type="radio"
-                                                    name={`presenca-${aluno.id}`}
-                                                    checked={
-                                                        presencas[aluno.id] === false
-                                                    }
+                                                    name={`presenca-${chaveChamada}-${aluno.id}`}
+                                                    checked={presencas[aluno.id] === false}
                                                     onChange={() =>
-                                                        alterarPresenca(
-                                                            aluno.id,
-                                                            false
-                                                        )
+                                                        alterarPresenca(aluno.id, false)
                                                     }
                                                 />
                                                 Ausente
@@ -169,10 +212,11 @@ function Chamada() {
                                 </tr>
                             ))}
 
-                            {alunosExemplo.length === 0 && (
+                            {alunosFiltrados.length === 0 && (
                                 <tr>
                                     <td colSpan="2" className="chamada-vazia">
-                                        Nenhum aluno disponível para esta chamada.
+                                        Nenhum aluno de exemplo está cadastrado
+                                        nesta atividade e período.
                                     </td>
                                 </tr>
                             )}
@@ -184,11 +228,7 @@ function Chamada() {
             <div className="chamada-acoes">
                 <button
                     className="chamada-button chamada-button-primary"
-                    onClick={() =>
-                        window.alert(
-                            'A gravação da chamada será implementada na integração com o backend.'
-                        )
-                    }
+                    onClick={registrarChamada}
                 >
                     Registrar chamada
                 </button>

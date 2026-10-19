@@ -1,50 +1,68 @@
+
+import './Atividades.css'
+
+const atividades = [
+    { valor: 'judo', nome: 'Judô' },
+    { valor: 'robotica', nome: 'Robótica' },
+    { valor: 'informatica', nome: 'Informática' },
+    { valor: 'atletismo', nome: 'Atletismo' },
+    { valor: 'volei', nome: 'Vôlei' },
+]
+
 function Atividades() {
     return (
-        <section>
-            <h2>14. Atividades</h2>
-
-            <div>
-                <p>Quais atividades a criança/adolescente irá participar?</p>
-
-                <label>
-                    <input type="checkbox" value="judo" />
-                    Judô
-                </label>
-
-                <label>
-                    <input type="checkbox" value="robotica" />
-                    Robótica
-                </label>
-
-                <label>
-                    <input type="checkbox" value="informatica" />
-                    Informática
-                </label>
-
-                <label>
-                    <input type="checkbox" value="atletismo" />
-                    Atletismo
-                </label>
-
-                <label>
-                    <input type="checkbox" value="volei" />
-                    Vôlei
-                </label>
+        <section className="atividades-section">
+            <div className="atividades-cabecalho">
+                <h2>14. Atividades</h2>
+                <p>
+                    Selecione as atividades das quais a criança ou o
+                    adolescente irá participar.
+                </p>
             </div>
 
-            <div>
-                <p>Período</p>
+            <fieldset className="atividades-grupo">
+                <legend>Atividades desejadas</legend>
 
-                <label>
-                    <input type="radio" name="periodo" value="manha" />
-                    Manhã
-                </label>
+                <div className="atividades-opcoes">
+                    {atividades.map((atividade) => (
+                        <label
+                            className="atividade-opcao"
+                            key={atividade.valor}
+                        >
+                            <input
+                                type="checkbox"
+                                name="atividades"
+                                value={atividade.valor}
+                            />
+                            <span>{atividade.nome}</span>
+                        </label>
+                    ))}
+                </div>
+            </fieldset>
 
-                <label>
-                    <input type="radio" name="periodo" value="tarde" />
-                    Tarde
-                </label>
-            </div>
+            <fieldset className="atividades-grupo">
+                <legend>Período de participação</legend>
+
+                <div className="atividades-opcoes atividades-periodos">
+                    <label className="atividade-opcao">
+                        <input
+                            type="radio"
+                            name="periodo"
+                            value="manha"
+                        />
+                        <span>Manhã</span>
+                    </label>
+
+                    <label className="atividade-opcao">
+                        <input
+                            type="radio"
+                            name="periodo"
+                            value="tarde"
+                        />
+                        <span>Tarde</span>
+                    </label>
+                </div>
+            </fieldset>
         </section>
     )
 }
