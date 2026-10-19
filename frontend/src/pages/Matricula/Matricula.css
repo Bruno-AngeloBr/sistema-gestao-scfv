@@ -1,0 +1,28 @@
+
+.matricula-container {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 24px;
+    box-sizing: border-box;
+}
+
+.matricula-container > h1 {
+    margin: 0 0 24px;
+    color: #26382b;
+    font-size: 28px;
+}
+
+.matricula-container > section {
+    margin-bottom: 24px;
+}
+
+@media (max-width: 600px) {
+    .matricula-container {
+        padding: 16px;
+    }
+
+    .matricula-container > h1 {
+        font-size: 24px;
+    }
+}

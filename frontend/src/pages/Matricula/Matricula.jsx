@@ -1,3 +1,4 @@
+
 import Identificacao from './sections/Identificacao'
 import Saude from './sections/Saude'
 import ComposicaoFamiliar from './sections/ComposicaoFamiliar'
@@ -6,14 +7,11 @@ import Desenvolvimento from './sections/Desenvolvimento'
 import Expectativas from './sections/Expectativas'
 import ChecklistTecnico from './sections/ChecklistTecnico'
 import Atividades from './sections/Atividades'
-
-//ta faltando a de atividades.
-
-
+import './Matricula.css'
 
 function Matricula() {
     return (
-        <div>
+        <main className="matricula-container">
             <h1>Matrícula</h1>
 
             <Identificacao />
@@ -24,7 +22,7 @@ function Matricula() {
             <Expectativas />
             <ChecklistTecnico />
             <Atividades />
-        </div>
+        </main>
     )
 }
 
