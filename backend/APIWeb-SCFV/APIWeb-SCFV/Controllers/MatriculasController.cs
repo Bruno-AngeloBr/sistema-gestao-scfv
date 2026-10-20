@@ -345,10 +345,29 @@ namespace APIWeb_SCFV.Controllers
             return Ok(matricula);
         }
 
+
         [HttpGet]
-        public async Task<IActionResult> ListarMatriculas()
+        public async Task<IActionResult> ListarMatriculas([FromQuery] string? nome, [FromQuery] StatusMatricula? status, [FromQuery] int? turmaId)
         {
-            var matriculas = await _context.Matriculas.AsNoTracking().OrderByDescending(m => m.DataMatricula).Select(m => new
+            var consulta = _context.Matriculas.AsNoTracking().AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(nome))
+            {
+                consulta = consulta.Where(m =>
+                    m.Crianca.NomeCompleto.Contains(nome));
+            }
+
+            if (status.HasValue)
+            {
+                consulta = consulta.Where(m => m.Status == status.Value);
+            }
+
+            if (turmaId.HasValue)
+            {
+                consulta = consulta.Where(m => m.TurmaId == turmaId.Value);
+            }
+
+            var matriculas = await consulta.OrderByDescending(m => m.DataMatricula).Select(m => new
             {
                 m.MatriculaId,
                 m.DataMatricula,
@@ -375,6 +394,7 @@ namespace APIWeb_SCFV.Controllers
 
             return Ok(matriculas);
         }
+
 
         [HttpPut("{id}/saude")]
         public async Task<IActionResult> SalvarSaude(int id, [FromBody] SalvarSaudeDTO dto)
