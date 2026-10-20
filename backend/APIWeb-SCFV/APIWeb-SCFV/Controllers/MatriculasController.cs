@@ -139,10 +139,198 @@ namespace APIWeb_SCFV.Controllers
                 .Select(m => new
                 {
                     m.MatriculaId,
-                    m.CriancaId,
                     m.DataMatricula,
                     m.Status,
-                    m.TurmaId
+                    m.TurmaId,
+
+                    Crianca = new
+                    {
+                        m.Crianca.CriancaId,
+                        m.Crianca.NomeCompleto,
+                        m.Crianca.DataNascimento,
+                        m.Crianca.Idade,
+                        m.Crianca.Sexo,
+                        m.Crianca.RG,
+                        m.Crianca.CPF
+                    },
+
+                    Identificacao = m.Identificacao == null ? null : new
+                    {
+                        m.Identificacao.Endereco,
+                        m.Identificacao.Bairro,
+                        m.Identificacao.PossuiNecessidade,
+                        m.Identificacao.DescricaoNecessidade,
+
+                        m.Identificacao.NomeDoResponsavel1,
+                        m.Identificacao.GrauParentescoResponsavel1,
+                        m.Identificacao.TelefoneDoResponsavel1,
+                        m.Identificacao.RGResponsavel1,
+                        m.Identificacao.CPFResponsavel1,
+                        m.Identificacao.ProfissaoResponsavel1,
+                        m.Identificacao.LocalDeTrabalhoResponsavel1,
+                        m.Identificacao.RendaMensalResponsavel1,
+
+                        m.Identificacao.NomeDoResponsavel2,
+                        m.Identificacao.GrauParentescoResponsavel2,
+                        m.Identificacao.TelefoneDoResponsavel2,
+                        m.Identificacao.RGResponsavel2,
+                        m.Identificacao.CPFResponsavel2,
+                        m.Identificacao.ProfissaoResponsavel2,
+                        m.Identificacao.LocalDeTrabalhoResponsavel2,
+                        m.Identificacao.RendaMensalResponsavel2,
+
+                        m.Identificacao.PrincipalResponsavelDiaADia,
+                        m.Identificacao.NumeroNIS,
+                        m.Identificacao.RecebeBeneficios,
+                        m.Identificacao.BolsaFamilia,
+                        m.Identificacao.BPC,
+                        m.Identificacao.AuxilioBrasil,
+                        m.Identificacao.Outros,
+                        m.Identificacao.ValorBeneficio
+                    },
+
+                    Saude = m.Saude == null ? null : new
+                    {
+                        m.Saude.PossuiAlergia,
+                        m.Saude.DescricaoAlergia,
+                        m.Saude.UsaMedicacaoContinua,
+                        m.Saude.DescricaoMedicacao,
+                        m.Saude.PossuiCondicaoSaude,
+                        m.Saude.DescricaoCondicaoSaude,
+                        m.Saude.TeveInternacao,
+                        m.Saude.DescricaoInternacao,
+                        m.Saude.AcompanhamentoPsicologo,
+                        m.Saude.AcompanhamentoPsiquiatra,
+                        m.Saude.AcompanhamentoNeurologista,
+                        m.Saude.OutroAcompanhamento,
+                        m.Saude.PossuiLaudoDiagnostico,
+                        m.Saude.TDAH,
+                        m.Saude.TEA,
+                        m.Saude.DI,
+                        m.Saude.TOC,
+                        m.Saude.OutroDiagnostico,
+                        m.Saude.OrientacoesEspecificas
+                    },
+
+                    ComposicaoFamiliar = m.ComposicaoFamiliar == null
+                        ? null
+                        : new
+                        {
+                            m.ComposicaoFamiliar.DescricaoOrganizacaoFamilia,
+                            m.ComposicaoFamiliar.OutrasPessoasQueAuxiliam,
+                            m.ComposicaoFamiliar.MembrosEmSituacaoDeDificuldade,
+
+                            Familiares = m.ComposicaoFamiliar.Familiares
+                                .Select(f => new
+                                {
+                                    f.FamiliarId,
+                                    f.Nome,
+                                    f.Vinculo,
+                                    f.Idade,
+                                    f.Escolaridade
+                                })
+                                .ToList()
+                        },
+
+                    CondicoesVidaRotina = m.CondicoesVidaRotina == null
+                        ? null
+                        : new
+                        {
+                            m.CondicoesVidaRotina.TipoMoradiaPropria,
+                            m.CondicoesVidaRotina.TipoMoradiaAlugada,
+                            m.CondicoesVidaRotina.TipoMoradiaCedida,
+                            m.CondicoesVidaRotina.NumeroDeComodos,
+                            m.CondicoesVidaRotina.DescricaoRotinaDiaria,
+                            m.CondicoesVidaRotina.ComQuemFicaForaDaEscola,
+                            m.CondicoesVidaRotina.DificuldadeFamiliaFinanceira,
+                            m.CondicoesVidaRotina.DificuldadeFamiliaMoradia,
+                            m.CondicoesVidaRotina.DificuldadeFamiliaAlimentacao,
+                            m.CondicoesVidaRotina.DificuldadeFamiliaAcessoServicos,
+                            m.CondicoesVidaRotina.DificuldadeFamiliaOutro,
+                            m.CondicoesVidaRotina.FamiliaPossuiRedeApoio,
+                            m.CondicoesVidaRotina.PossuiMatriculaEscola,
+                            m.CondicoesVidaRotina.AnoSerie,
+                            m.CondicoesVidaRotina.Turno,
+                            m.CondicoesVidaRotina.FrequentaEscolaRegularmente,
+                            m.CondicoesVidaRotina.ApresentouFaltasFrequentes,
+                            m.CondicoesVidaRotina.DescricaoMotivo,
+                            m.CondicoesVidaRotina.DescricaoDificuldadeAprendizagem,
+                            m.CondicoesVidaRotina.DescricaoProblemaComportamento,
+                            m.CondicoesVidaRotina.DescricaoEscolaJaAcionouPais,
+                            m.CondicoesVidaRotina.RelacaoColegasProfessores
+                        },
+
+                    DesenvolvimentoComportamento = m.DesenvolvimentoComportamento == null
+                        ? null
+                        : new
+                        {
+                            m.DesenvolvimentoComportamento.DescricaoGeral,
+                            m.DesenvolvimentoComportamento.ExpressaSentimentoComFacilidade,
+                            m.DesenvolvimentoComportamento.TimidezExcessiva,
+                            m.DesenvolvimentoComportamento.Agressividade,
+                            m.DesenvolvimentoComportamento.Isolamento,
+                            m.DesenvolvimentoComportamento.Agitacao,
+                            m.DesenvolvimentoComportamento.Ansiedade,
+                            m.DesenvolvimentoComportamento.ApresentaOutros,
+                            m.DesenvolvimentoComportamento.PossuiMudancasRecentes,
+                            m.DesenvolvimentoComportamento.ComoReageRegras,
+                            m.DesenvolvimentoComportamento.RelacaoComResponsaveis,
+                            m.DesenvolvimentoComportamento.PossuiMomentosFamilia,
+                            m.DesenvolvimentoComportamento.PossuiConflitosFrequentes,
+                            m.DesenvolvimentoComportamento.FamiliaPossuiSituacaoRuimRecente,
+                            m.DesenvolvimentoComportamento.HouveViolenciaDomestica,
+                            m.DesenvolvimentoComportamento.HouveNegligencia,
+                            m.DesenvolvimentoComportamento.HouveTrabalhoInfantil,
+                            m.DesenvolvimentoComportamento.HouveUsoDeDrogasAlcool,
+                            m.DesenvolvimentoComportamento.HouveReclusosEgressosDaPrisao,
+                            m.DesenvolvimentoComportamento.HouveOutros,
+                            m.DesenvolvimentoComportamento.FamiliaFoiAcompanhada,
+                            m.DesenvolvimentoComportamento.CR​AS,
+                            m.DesenvolvimentoComportamento.CREAS,
+                            m.DesenvolvimentoComportamento.ConselhoTutelar,
+                            m.DesenvolvimentoComportamento.Saude,
+                            m.DesenvolvimentoComportamento.AcompanhadaOutros,
+                            m.DesenvolvimentoComportamento.InformacaoImportante
+                        },
+
+                    Expectativa = m.Expectativa == null
+                        ? null
+                        : new
+                        {
+                            m.Expectativa.PorqueDaInscricao,
+                            m.Expectativa.ExpectativaDeDesenvolvimento,
+                            m.Expectativa.DisponibilidadeReunioesAtividades,
+                            m.Expectativa.PrefereWhatsapp,
+                            m.Expectativa.PrefereLigacao,
+                            m.Expectativa.PrefereRecado,
+                            m.Expectativa.DificuldadeParaParticipar,
+                            m.Expectativa.PossuiOutraAtividade,
+                            m.Expectativa.ABDA,
+                            m.Expectativa.Robotica,
+                            m.Expectativa.AtividadeOutros,
+                            m.Expectativa.DiasDaSemana,
+                            m.Expectativa.Horario,
+                            m.Expectativa.AceitarTermoResponsabilidade
+                        },
+
+                    ChecklistTecnico = m.ChecklistTecnico == null
+                        ? null
+                        : new
+                        {
+                            m.ChecklistTecnico.ViolacaoDireitos,
+                            m.ChecklistTecnico.Negligencia,
+                            m.ChecklistTecnico.Violencia,
+                            m.ChecklistTecnico.Abandono,
+                            m.ChecklistTecnico.BaixaFrequenciaEscolar,
+                            m.ChecklistTecnico.VulnerabilidadeSocioEconomica,
+                            m.ChecklistTecnico.ConflitosFamiliares,
+                            m.ChecklistTecnico.SobrecargaResponsavel,
+                            m.ChecklistTecnico.DificuldadeSocializacao,
+                            m.ChecklistTecnico.ProblemasComportamento,
+                            m.ChecklistTecnico.PoucaParticipacaoFamiliar,
+                            m.ChecklistTecnico.EncaminhamentoSugerido,
+                            m.ChecklistTecnico.ObservacaoTecnica
+                        }
                 })
                 .FirstOrDefaultAsync();
 
@@ -156,6 +344,57 @@ namespace APIWeb_SCFV.Controllers
 
             return Ok(matricula);
         }
+
+
+        [HttpGet]
+        public async Task<IActionResult> ListarMatriculas([FromQuery] string? nome, [FromQuery] StatusMatricula? status, [FromQuery] int? turmaId)
+        {
+            var consulta = _context.Matriculas.AsNoTracking().AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(nome))
+            {
+                consulta = consulta.Where(m =>
+                    m.Crianca.NomeCompleto.Contains(nome));
+            }
+
+            if (status.HasValue)
+            {
+                consulta = consulta.Where(m => m.Status == status.Value);
+            }
+
+            if (turmaId.HasValue)
+            {
+                consulta = consulta.Where(m => m.TurmaId == turmaId.Value);
+            }
+
+            var matriculas = await consulta.OrderByDescending(m => m.DataMatricula).Select(m => new
+            {
+                m.MatriculaId,
+                m.DataMatricula,
+                m.Status,
+                m.TurmaId,
+
+                Crianca = new
+                {
+                    m.Crianca.CriancaId,
+                    m.Crianca.NomeCompleto,
+                    m.Crianca.DataNascimento,
+                    m.Crianca.Idade,
+                    m.Crianca.Sexo
+                },
+
+                Identificacao = m.Identificacao == null ? null : new
+                {
+                    m.Identificacao.NomeDoResponsavel1,
+                    m.Identificacao.TelefoneDoResponsavel1,
+                    m.Identificacao.Bairro
+                }
+            })
+                .ToListAsync();
+
+            return Ok(matriculas);
+        }
+
 
         [HttpPut("{id}/saude")]
         public async Task<IActionResult> SalvarSaude(int id, [FromBody] SalvarSaudeDTO dto)
