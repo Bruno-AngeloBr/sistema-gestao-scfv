@@ -1,4 +1,6 @@
 
+/* Estrutura geral */
+
 .matricula-container {
     width: 100%;
     max-width: 1200px;
@@ -8,14 +10,154 @@
 }
 
 .matricula-container > h1 {
-    margin: 0 0 24px;
+    margin: 0 0 8px;
     color: #26382b;
     font-size: 28px;
+    font-weight: 700;
 }
 
-.matricula-container > section {
-    margin-bottom: 24px;
+.matricula-subtitulo {
+    margin: 0 0 24px;
+    color: #68736a;
+    font-size: 15px;
+    line-height: 1.5;
 }
+
+/* Barra horizontal de navegação */
+
+.matricula-abas {
+    display: flex;
+    align-items: stretch;
+    width: 100%;
+    margin-bottom: 24px;
+    overflow-x: auto;
+    border-bottom: 1px solid #dce4dc;
+    background-color: #ffffff;
+    scrollbar-width: thin;
+}
+
+.matricula-aba {
+    position: relative;
+    flex: 0 0 auto;
+    padding: 14px 18px;
+    margin: 0;
+    border: none;
+    border-bottom: 3px solid transparent;
+    background: transparent;
+    color: #59645b;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+        color 0.2s ease,
+        border-color 0.2s ease;
+}
+
+.matricula-aba:hover {
+    color: #315b3b;
+}
+
+.matricula-aba.ativa {
+    border-bottom-color: #477653;
+    color: #315b3b;
+    font-weight: 700;
+}
+
+.matricula-aba:focus-visible {
+    outline: 2px solid #477653;
+    outline-offset: -3px;
+}
+
+/* Conteúdo das seções */
+
+.matricula-conteudo {
+    width: 100%;
+    min-width: 0;
+}
+
+.matricula-secao[hidden] {
+    display: none !important;
+}
+
+.matricula-secao:not([hidden]) {
+    display: block;
+}
+
+/* Cartão externo da seção */
+
+.matricula-secao > section {
+    width: 100%;
+    margin: 0;
+    padding: 24px;
+    box-sizing: border-box;
+    border: 1px solid #e0e6e0;
+    border-radius: 8px;
+    background-color: #ffffff;
+}
+
+/* Botão salvar */
+
+.matricula-acoes {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 24px;
+    padding: 20px 0;
+}
+
+.matricula-botao-salvar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 46px;
+    padding: 12px 24px;
+    border: none;
+    border-radius: 6px;
+    background-color: #315b3b;
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.matricula-botao-salvar:hover {
+    background-color: #26482f;
+}
+
+.matricula-botao-salvar:focus-visible {
+    outline: 3px solid #91b99a;
+    outline-offset: 3px;
+}
+
+/* Mensagens de validação */
+
+.matricula-mensagem {
+    margin-top: 20px;
+    padding: 14px 16px;
+    border: 1px solid;
+    border-radius: 6px;
+    font-size: 14px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.matricula-mensagem.erro {
+    border-color: #e4b5b5;
+    background-color: #fff5f5;
+    color: #922d2d;
+}
+
+.matricula-mensagem.sucesso {
+    border-color: #b8d6bd;
+    background-color: #f1f8f2;
+    color: #285b34;
+}
+
+/* Responsividade */
 
 @media (max-width: 600px) {
     .matricula-container {
@@ -23,6 +165,32 @@
     }
 
     .matricula-container > h1 {
-        font-size: 24px;
+        font-size: 23px;
+    }
+
+    .matricula-subtitulo {
+        margin-bottom: 18px;
+        font-size: 14px;
+    }
+
+    .matricula-abas {
+        margin-bottom: 18px;
+    }
+
+    .matricula-aba {
+        padding: 12px 14px;
+        font-size: 13px;
+    }
+
+    .matricula-secao > section {
+        padding: 16px;
+    }
+
+    .matricula-acoes {
+        justify-content: stretch;
+    }
+
+    .matricula-botao-salvar {
+        width: 100%;
     }
 }

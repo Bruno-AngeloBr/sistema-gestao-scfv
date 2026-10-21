@@ -1,0 +1,166 @@
+
+/* Seção de saúde */
+
+.saude {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    color: #29352c;
+}
+
+.saude .saude-titulo {
+    margin: 0;
+    padding-bottom: 14px;
+    border-bottom: 1px solid #e1e7e1;
+    color: #26382b;
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+.saude .saude-descricao {
+    margin: -12px 0 0;
+    color: #68736a;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+/* Cartões das perguntas */
+
+.saude .saude-bloco {
+    min-width: 0;
+    padding: 20px;
+    border: 1px solid #e1e7e1;
+    border-radius: 8px;
+    background-color: #ffffff;
+}
+
+.saude .saude-bloco h3 {
+    margin: 0 0 20px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #edf0ed;
+    color: #315b3b;
+    font-size: 17px;
+    font-weight: 600;
+}
+
+/* Perguntas de Sim e Não */
+
+.saude .saude-pergunta {
+    min-width: 0;
+    margin: 0 0 20px;
+    padding: 0;
+    border: none;
+}
+
+.saude .saude-pergunta legend {
+    margin-bottom: 14px;
+    color: #39453c;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+.saude .saude-opcoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px 28px;
+}
+
+.saude .saude-opcoes label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #39453c;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.saude .saude-opcoes input {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    accent-color: #477653;
+    cursor: pointer;
+}
+
+/* Campos de texto */
+
+.saude .saude-campo {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    color: #39453c;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.5;
+}
+
+.saude .saude-campo input,
+.saude .saude-campo textarea {
+    width: 100%;
+    min-height: 42px;
+    padding: 10px 12px;
+    box-sizing: border-box;
+    border: 1px solid #cfd8cf;
+    border-radius: 6px;
+    background-color: #ffffff;
+    color: #29352c;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 400;
+    outline: none;
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.saude .saude-campo textarea {
+    min-height: 90px;
+    resize: vertical;
+}
+
+.saude .saude-campo input:focus,
+.saude .saude-campo textarea:focus {
+    border-color: #477653;
+    box-shadow: 0 0 0 3px rgb(71 118 83 / 14%);
+}
+
+/* Opções de acompanhamento e diagnóstico */
+
+.saude .saude-texto {
+    margin: -6px 0 18px;
+    color: #59645b;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.saude .saude-opcoes-checkbox {
+    margin-bottom: 22px;
+    gap: 16px 28px;
+}
+
+/* Telas menores */
+
+@media (max-width: 700px) {
+    .saude {
+        gap: 18px;
+    }
+
+    .saude .saude-titulo {
+        font-size: 19px;
+    }
+
+    .saude .saude-bloco {
+        padding: 16px;
+    }
+
+    .saude .saude-opcoes {
+        gap: 14px 20px;
+    }
+
+    .saude .saude-opcoes-checkbox {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
