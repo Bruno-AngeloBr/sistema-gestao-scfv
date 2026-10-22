@@ -8,6 +8,8 @@ function Identificacao() {
                 1. Identificação da Criança/Adolescente
             </h2>
 
+            <div className="identificacao-colunas">
+                <div className="identificacao-coluna">
             {/* Dados da criança ou adolescente */}
             <div className="identificacao-bloco">
                 <h3>Dados da criança/adolescente</h3>
@@ -134,7 +136,9 @@ function Identificacao() {
                     </label>
                 </div>
             </div>
+                </div>
 
+                <div className="identificacao-coluna">
             {/* Segundo responsável */}
             <div className="identificacao-bloco">
                 <h3>Dados do segundo responsável</h3>
@@ -269,6 +273,8 @@ function Identificacao() {
                             step="0.01"
                         />
                     </label>
+                </div>
+            </div>
                 </div>
             </div>
         </section>

@@ -5,7 +5,7 @@
 }
 
 .dashboard-welcome {
-    min-height: 340px;
+    min-height: 420px;
     padding: 48px 24px;
 
     display: flex;
@@ -32,6 +32,33 @@
     font-weight: 900;
     letter-spacing: 0.5px;
     line-height: 1.2;
+}
+
+.dashboard-scfv {
+    display: flex;
+    justify-content: center;
+    gap: 2px;
+    margin-top: 12px;
+    font-size: clamp(54px, 8vw, 78px);
+    font-weight: 900;
+    letter-spacing: -0.06em;
+    line-height: 1;
+}
+
+.dashboard-scfv span:nth-child(1) {
+    color: #477b45;
+}
+
+.dashboard-scfv span:nth-child(2) {
+    color: #332f98;
+}
+
+.dashboard-scfv span:nth-child(3) {
+    color: #e4c51b;
+}
+
+.dashboard-scfv span:nth-child(4) {
+    color: #d12b2b;
 }
 
 .dashboard-description {

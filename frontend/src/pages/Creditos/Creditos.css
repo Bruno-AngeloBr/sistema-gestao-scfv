@@ -1,0 +1,88 @@
+.creditos-page {
+    display: flex;
+    width: 100%;
+    max-width: 980px;
+    flex-direction: column;
+    gap: 20px;
+    margin: 0 auto;
+    color: #26352d;
+}
+
+.creditos-heading {
+    padding: 28px;
+    border-radius: 10px;
+    background: #eef5ee;
+    text-align: center;
+}
+
+.creditos-heading p {
+    margin: 0 0 8px;
+    color: #4f8752;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.creditos-heading h1 {
+    margin: 0;
+    color: #26352d;
+    font-size: clamp(28px, 4vw, 40px);
+}
+
+.creditos-heading span {
+    display: block;
+    margin-top: 8px;
+    color: #68766d;
+}
+
+.creditos-projeto,
+.creditos-equipe,
+.creditos-orientacao {
+    padding: 22px 24px;
+    border: 1px solid #dce4de;
+    border-radius: 8px;
+    background: #fff;
+}
+
+.creditos-page h2 {
+    margin: 0 0 12px;
+    color: #315b3b;
+    font-size: 18px;
+}
+
+.creditos-page p {
+    margin: 0;
+    color: #59645b;
+    line-height: 1.7;
+}
+
+.creditos-equipe ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 24px;
+    margin: 0;
+    padding-left: 20px;
+    color: #39453c;
+    line-height: 1.6;
+}
+
+.creditos-orientacao p + p {
+    margin-top: 8px;
+}
+
+@media (max-width: 600px) {
+    .creditos-heading {
+        padding: 22px 16px;
+    }
+
+    .creditos-projeto,
+    .creditos-equipe,
+    .creditos-orientacao {
+        padding: 18px;
+    }
+
+    .creditos-equipe ul {
+        grid-template-columns: 1fr;
+    }
+}

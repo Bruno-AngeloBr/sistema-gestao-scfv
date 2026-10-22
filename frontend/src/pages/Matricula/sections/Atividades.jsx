@@ -13,7 +13,7 @@ function Atividades() {
     return (
         <section className="atividades-section">
             <div className="atividades-cabecalho">
-                <h2>14. Atividades</h2>
+                <h2>Atividades do SCFV</h2>
                 <p>
                     Selecione as atividades das quais a criança ou o
                     adolescente irá participar.

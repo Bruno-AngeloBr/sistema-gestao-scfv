@@ -9,7 +9,15 @@ function Dashboard() {
                     FUNDAÇÃO AMIGOS DE JOÃO BIDU
                 </p>
 
-                <h1>GESTÃO DO SCFV</h1>
+                <h1>
+                    GESTÃO DO
+                    <span className="dashboard-scfv" aria-label="SCFV">
+                        <span>S</span>
+                        <span>C</span>
+                        <span>F</span>
+                        <span>V</span>
+                    </span>
+                </h1>
 
                 <p className="dashboard-description">
                     Sistema de gestão do Serviço de Convivência e

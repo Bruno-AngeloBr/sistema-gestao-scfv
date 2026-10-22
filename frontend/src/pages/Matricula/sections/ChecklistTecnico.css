@@ -1,172 +1,164 @@
-
 .checklist-section {
-    display: flex;
-    flex-direction: column;
-    gap: 24px;
     width: 100%;
-    color: #26364a;
+    color: #171717;
 }
 
-.checklist-cabecalho h2,
-.checklist-observacao h2 {
-    margin: 0 0 8px;
-    font-size: 22px;
-    line-height: 1.35;
+.checklist-colunas {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    align-items: start;
+    gap: 28px;
 }
 
-.checklist-cabecalho p {
+.checklist-prioridades {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.checklist-prioridades > h2,
+.checklist-observacao > h2 {
     margin: 0;
-    color: #64748b;
-    font-size: 14px;
-    line-height: 1.6;
+    color: #171717;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.4;
 }
 
 .checklist-grupos {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
 }
 
 .checklist-grupo {
     min-width: 0;
     margin: 0;
-    padding: 20px;
-    border: 1px solid #d6dee8;
-    border-left: 4px solid #94a3b8;
-    border-radius: 8px;
-    background-color: #fff;
+    padding: 0;
+    border: 0;
 }
 
 .checklist-grupo legend {
-    padding: 0 8px;
-    color: #26364a;
-    font-size: 16px;
+    margin-bottom: 4px;
+    padding: 0;
+    color: #171717;
+    font-size: 12px;
     font-weight: 700;
 }
 
-.checklist-alta {
-    border-left-color: #c45b5b;
+.checklist-grupo legend::after {
+    display: inline-block;
+    width: 11px;
+    height: 11px;
+    margin-left: 5px;
+    border-radius: 50%;
+    content: "";
+    vertical-align: -1px;
 }
 
-.checklist-media {
-    border-left-color: #d49a38;
+.checklist-alta legend::after {
+    background: #e84646;
 }
 
-.checklist-atencao {
-    border-left-color: #6689b5;
+.checklist-media legend::after {
+    background: #f59e0b;
 }
 
-.checklist-descricao {
-    margin: 0 0 16px;
-    color: #64748b;
-    font-size: 13px;
-    line-height: 1.5;
+.checklist-atencao legend::after {
+    background: #f1db36;
 }
 
 .checklist-opcoes {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 6px;
 }
 
 .checklist-opcao {
     display: flex;
     align-items: flex-start;
-    gap: 10px;
-    padding: 8px 0;
-    color: #334155;
-    font-size: 14px;
-    line-height: 1.5;
+    gap: 6px;
+    color: #171717;
+    font-size: 11px;
+    line-height: 1.45;
     cursor: pointer;
 }
 
 .checklist-opcao input {
+    width: 13px;
+    height: 13px;
     flex-shrink: 0;
-    width: 17px;
-    height: 17px;
-    margin: 2px 0 0;
-    accent-color: #39804f;
-    cursor: pointer;
+    margin: 1px 0 0;
+    accent-color: #333;
 }
 
 .checklist-campos {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
 }
 
 .checklist-campo {
     display: flex;
-    flex-direction: column;
-    gap: 8px;
     min-width: 0;
+    flex-direction: column;
+    gap: 4px;
 }
 
 .checklist-campo label {
-    color: #334155;
-    font-size: 14px;
-    font-weight: 600;
+    color: #171717;
+    font-size: 12px;
 }
 
 .checklist-campo input,
-.checklist-campo textarea {
+.checklist-campo textarea,
+.checklist-observacao > textarea {
     width: 100%;
     min-width: 0;
-    padding: 12px;
-    border: 1px solid #cbd5e1;
-    border-radius: 6px;
-    background-color: #fff;
-    color: #26364a;
+    min-height: 30px;
+    padding: 6px 8px;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    background: #d9d9d9;
+    color: #202020;
     font: inherit;
-    font-size: 14px;
-}
-
-.checklist-campo input {
-    min-height: 44px;
-}
-
-.checklist-campo textarea {
-    min-height: 110px;
+    font-size: 12px;
     resize: vertical;
-    line-height: 1.6;
 }
 
-.checklist-campo input::placeholder,
-.checklist-campo textarea::placeholder {
-    color: #94a3b8;
+.checklist-campo textarea,
+.checklist-observacao > textarea {
+    min-height: 40px;
 }
 
 .checklist-campo input:focus,
-.checklist-campo textarea:focus {
-    outline: 2px solid #9bb9d8;
-    outline-offset: 1px;
+.checklist-campo textarea:focus,
+.checklist-observacao > textarea:focus {
+    outline: none;
+    border-color: #555;
+    box-shadow: 0 0 0 2px rgb(0 0 0 / 10%);
 }
 
 .checklist-observacao {
     display: flex;
+    min-width: 0;
     flex-direction: column;
-    gap: 12px;
-    padding-top: 22px;
-    border-top: 1px solid #d6dee8;
+    gap: 10px;
 }
 
-@media (max-width: 800px) {
-    .checklist-grupos {
-        grid-template-columns: 1fr;
-    }
-
-    .checklist-campos {
-        grid-template-columns: 1fr;
-    }
+.checklist-observacao > textarea {
+    flex: 1;
+    min-height: 350px;
 }
 
-@media (max-width: 600px) {
-    .checklist-cabecalho h2,
-    .checklist-observacao h2 {
-        font-size: 20px;
+@media (max-width: 760px) {
+    .checklist-colunas {
+        grid-template-columns: 1fr;
+        gap: 16px;
     }
 
-    .checklist-grupo {
-        padding: 16px;
+    .checklist-observacao > textarea {
+        min-height: 200px;
     }
 }

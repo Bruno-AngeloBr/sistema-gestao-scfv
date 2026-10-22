@@ -14,6 +14,8 @@ function Usuarios() {
     const navigate = useNavigate()
 
     const [email, setEmail] = useState('')
+    const [senha, setSenha] = useState('')
+    const [mostrarSenha, setMostrarSenha] = useState(false)
     const [nivelAcesso, setNivelAcesso] = useState('')
     const [mensagem, setMensagem] = useState('')
 
@@ -22,14 +24,12 @@ function Usuarios() {
 
         setMensagem('')
 
-        if (!email.trim() || !nivelAcesso) {
-            setMensagem('Preencha o e-mail e selecione um nível de acesso.')
+        if (!email.trim() || !senha || !nivelAcesso) {
+            setMensagem('Preencha o e-mail, a senha e selecione um nível de acesso.')
             return
         }
 
-        setMensagem(
-            'Convite validado para demonstração! O envio real será implementado com o backend.'
-        )
+        setMensagem('Dados preenchidos. O cadastro será conectado posteriormente.')
     }
 
     return (
@@ -72,6 +72,38 @@ function Usuarios() {
                             autoComplete="email"
                             required
                         />
+                    </div>
+
+                    <div className="usuarios-campo">
+                        <label htmlFor="usuario-senha">Senha</label>
+
+                        <div className="usuarios-senha">
+                            <input
+                                id="usuario-senha"
+                                type={mostrarSenha ? 'text' : 'password'}
+                                placeholder="Digite uma senha"
+                                value={senha}
+                                onChange={(event) => {
+                                    setSenha(event.target.value)
+                                    setMensagem('')
+                                }}
+                                autoComplete="new-password"
+                                minLength={8}
+                                required
+                            />
+                            <button
+                                type="button"
+                                className="usuarios-mostrar-senha"
+                                aria-label={mostrarSenha ? 'Ocultar senha' : 'Mostrar senha'}
+                                aria-pressed={mostrarSenha}
+                                onClick={() => setMostrarSenha((visivel) => !visivel)}
+                            >
+                                {mostrarSenha ? 'Ocultar' : 'Mostrar'}
+                            </button>
+                        </div>
+                        <small className="usuarios-ajuda-senha">
+                            Use pelo menos 8 caracteres.
+                        </small>
                     </div>
 
                     <fieldset className="usuarios-niveis">

@@ -12,7 +12,7 @@
 .matricula-container > h1 {
     margin: 0 0 8px;
     color: #26382b;
-    font-size: 28px;
+    font-size: 19px;
     font-weight: 700;
 }
 
@@ -90,11 +90,11 @@
 .matricula-secao > section {
     width: 100%;
     margin: 0;
-    padding: 24px;
+    padding: 16px 24px;
     box-sizing: border-box;
-    border: 1px solid #e0e6e0;
-    border-radius: 8px;
-    background-color: #ffffff;
+    border: 0;
+    border-radius: 0;
+    background-color: transparent;
 }
 
 /* Botão salvar */
@@ -165,7 +165,7 @@
     }
 
     .matricula-container > h1 {
-        font-size: 23px;
+        font-size: 16px;
     }
 
     .matricula-subtitulo {
@@ -183,7 +183,7 @@
     }
 
     .matricula-secao > section {
-        padding: 16px;
+        padding: 12px 8px;
     }
 
     .matricula-acoes {

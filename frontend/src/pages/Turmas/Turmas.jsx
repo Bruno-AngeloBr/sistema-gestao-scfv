@@ -4,10 +4,10 @@ import { useNavigate } from 'react-router-dom'
 import './Turmas.css'
 
 const faixasEtarias = [
+    '3 a 6 anos',
     '6 a 9 anos',
     '10 a 12 anos',
     '13 a 15 anos',
-    '16 a 17 anos',
 ]
 
 // Usuários fictícios para demonstração.
@@ -58,9 +58,12 @@ function Turmas() {
     const [tela, setTela] = useState('inicio')
     const [turmas, setTurmas] = useState(turmasIniciais)
     const [mensagem, setMensagem] = useState('')
-    const [busca, setBusca] = useState('')
-    const [turmaSelecionada, setTurmaSelecionada] = useState('')
-    const [atividadeConsulta, setAtividadeConsulta] = useState('')
+    const [filtroFaixa, setFiltroFaixa] = useState('')
+    const [filtroEducador, setFiltroEducador] = useState('')
+    const [filtroPeriodo, setFiltroPeriodo] = useState('')
+    const [participanteNome, setParticipanteNome] = useState('')
+    const [turmaInscricao, setTurmaInscricao] = useState('')
+    const [atividadeInscricao, setAtividadeInscricao] = useState('')
 
     const [formulario, setFormulario] = useState({
         faixaEtaria: '',
@@ -68,26 +71,20 @@ function Turmas() {
         atividades: configuracaoInicial,
     })
 
-    const turmaAtual = turmas.find(
-        (turma) => String(turma.id) === turmaSelecionada
-    )
-
-    const educadorAtual = usuariosDisponiveis.find(
-        (usuario) => String(usuario.id) === turmaAtual?.educadorId
+    const turmaInscricaoAtual = turmas.find(
+        (turma) => String(turma.id) === turmaInscricao
     )
 
     const turmasFiltradas = turmas.filter((turma) => {
-        const educador = usuariosDisponiveis.find(
-            (usuario) => String(usuario.id) === turma.educadorId
+        const atendePeriodo = !filtroPeriodo || turma.atividades.some(
+            (atividade) => atividade.periodo === filtroPeriodo
         )
 
-        const texto = [
-            turma.faixaEtaria,
-            educador?.nome ?? '',
-            ...turma.atividades.map((atividade) => atividade.nome),
-        ].join(' ')
-
-        return texto.toLowerCase().includes(busca.toLowerCase())
+        return (
+            (!filtroFaixa || turma.faixaEtaria === filtroFaixa) &&
+            (!filtroEducador || turma.educadorId === filtroEducador) &&
+            atendePeriodo
+        )
     })
 
     function atualizarDadosGerais(event) {
@@ -167,9 +164,24 @@ function Turmas() {
     function voltarInicio() {
         setTela('inicio')
         setMensagem('')
-        setBusca('')
-        setTurmaSelecionada('')
-        setAtividadeConsulta('')
+        setFiltroFaixa('')
+        setFiltroEducador('')
+        setFiltroPeriodo('')
+        setParticipanteNome('')
+        setTurmaInscricao('')
+        setAtividadeInscricao('')
+    }
+
+    function inscreverParticipante(event) {
+        event.preventDefault()
+        setMensagem('')
+
+        if (!participanteNome.trim() || !turmaInscricaoAtual || !atividadeInscricao) {
+            setMensagem('Preencha o nome, a turma e selecione uma atividade.')
+            return
+        }
+
+        setMensagem('Seleção pronta para integração com o cadastro do participante.')
     }
 
     return (
@@ -221,6 +233,17 @@ function Turmas() {
                             }}
                         >
                             Verificar turma
+                        </button>
+
+                        <button
+                            type="button"
+                            className="turmas-botao turmas-botao-secundario"
+                            onClick={() => {
+                                setMensagem('')
+                                setTela('inscrever')
+                            }}
+                        >
+                            Cadastrar em turma/atividade
                         </button>
                     </div>
                 </section>
@@ -368,120 +391,76 @@ function Turmas() {
             {tela === 'verificar' && (
                 <section className="turmas-card">
                     <div className="turmas-card-heading">
-                        <h2>Verificar turma</h2>
-                        <p>Consulte as turmas, atividades e vagas disponíveis.</p>
+                        <h2>Turmas criadas</h2>
+                        <p>Filtre as turmas por faixa de idade, educador e período.</p>
                     </div>
 
-                    <div className="turmas-campo turmas-busca">
-                        <label htmlFor="buscaTurma">Buscar turma</label>
-                        <input
-                            id="buscaTurma"
-                            type="search"
-                            placeholder="Faixa etária, educador ou atividade"
-                            value={busca}
-                            onChange={(event) => setBusca(event.target.value)}
-                        />
-                    </div>
-
-                    <div className="turmas-campo">
-                        <label htmlFor="selecionarTurma">Escolher turma</label>
-                        <select
-                            id="selecionarTurma"
-                            value={turmaSelecionada}
-                            onChange={(event) => {
-                                setTurmaSelecionada(event.target.value)
-                                setAtividadeConsulta('')
-                            }}
-                        >
-                            <option value="">Selecione uma turma</option>
-                            {turmasFiltradas.map((turma) => (
-                                <option key={turma.id} value={turma.id}>
-                                    {turma.faixaEtaria} — Turma {turma.id}
-                                </option>
-                            ))}
-                        </select>
-                    </div>
-
-                    {turmasFiltradas.length === 0 && (
-                        <p className="turmas-vazio">
-                            Nenhuma turma encontrada para essa busca.
-                        </p>
-                    )}
-
-                    {turmaAtual && (
-                        <div className="turmas-detalhes">
-                            <h3>Informações da turma</h3>
-
-                            <p>
-                                <strong>Faixa de idade:</strong>{' '}
-                                {turmaAtual.faixaEtaria}
-                            </p>
-                            <p>
-                                <strong>Educador responsável:</strong>{' '}
-                                {educadorAtual?.nome ?? 'Usuário não encontrado'}
-                            </p>
-
-                            <div className="turmas-campo">
-                                <label htmlFor="atividadeConsulta">
-                                    Escolher atividade
-                                </label>
-                                <select
-                                    id="atividadeConsulta"
-                                    value={atividadeConsulta}
-                                    onChange={(event) =>
-                                        setAtividadeConsulta(event.target.value)
-                                    }
-                                >
-                                    <option value="">Todas as atividades</option>
-                                    {turmaAtual.atividades.map((atividade) => (
-                                        <option
-                                            key={atividade.nome}
-                                            value={atividade.nome}
-                                        >
-                                            {atividade.nome} - {atividade.dia}
-                                        </option>
-                                    ))}
+                    <div className="turmas-consulta-layout">
+                        <aside className="turmas-consulta-filtros" aria-label="Filtros de turmas">
+                            <h3><span aria-hidden="true">▽</span> Filtrar</h3>
+                            <label className="turmas-campo">
+                                Faixa de idade:
+                                <select value={filtroFaixa} onChange={(event) => setFiltroFaixa(event.target.value)}>
+                                    <option value="">Todas</option>
+                                    {faixasEtarias.map((faixa) => <option key={faixa} value={faixa}>{faixa}</option>)}
                                 </select>
-                            </div>
+                            </label>
+                            <label className="turmas-campo">
+                                Educador(a):
+                                <select value={filtroEducador} onChange={(event) => setFiltroEducador(event.target.value)}>
+                                    <option value="">Todos</option>
+                                    {usuariosDisponiveis.map((usuario) => <option key={usuario.id} value={String(usuario.id)}>{usuario.nome}</option>)}
+                                </select>
+                            </label>
+                            <label className="turmas-campo">
+                                Período:
+                                <select value={filtroPeriodo} onChange={(event) => setFiltroPeriodo(event.target.value)}>
+                                    <option value="">Todos</option>
+                                    {periodosDisponiveis.map((periodo) => <option key={periodo} value={periodo}>{periodo}</option>)}
+                                </select>
+                            </label>
+                        </aside>
 
-                            <div className="turmas-lista-vagas">
-                                {turmaAtual.atividades
-                                    .filter((atividade) =>
-                                        !atividadeConsulta ||
-                                        atividade.nome === atividadeConsulta
-                                    )
-                                    .map((atividade) => (
-                                        <div
-                                            className="turmas-vaga-item"
-                                            key={atividade.nome}
-                                        >
-                                            <div>
-                                                <strong>
-                                                    {atividade.nome} - {atividade.dia}
-                                                </strong>
-                                                <p>
-                                                    Período: {atividade.periodo}
-                                                </p>
-                                            </div>
+                        <div className="turmas-consulta-resultados">
+                            <div className="turmas-tabela-wrapper">
+                                <table className="turmas-tabela">
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">Faixa de idade</th>
+                                            <th scope="col">Educador(a) responsável</th>
+                                            <th scope="col">Período</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {turmasFiltradas.flatMap((turma) => {
+                                            const educador = usuariosDisponiveis.find(
+                                                (usuario) => String(usuario.id) === turma.educadorId
+                                            )
 
-                                            <div className="turmas-vagas">
-                                                <span>Vagas restantes</span>
-                                                <strong>
-                                                    {Math.max(
-                                                        0,
-                                                        atividade.vagasMaximas -
-                                                            atividade.vagasOcupadas
-                                                    )}
-                                                </strong>
-                                                <small>
-                                                    de {atividade.vagasMaximas}
-                                                </small>
-                                            </div>
-                                        </div>
-                                    ))}
+                                            return turma.atividades
+                                                .filter((atividade) => !filtroPeriodo || atividade.periodo === filtroPeriodo)
+                                                .map((atividade) => (
+                                                    <tr key={`${turma.id}-${atividade.nome}`}>
+                                                        <td>{turma.faixaEtaria}</td>
+                                                        <td>{educador?.nome ?? 'Educador não informado'}</td>
+                                                        <td>{atividade.periodo}</td>
+                                                    </tr>
+                                                ))
+                                        })}
+                                        {turmasFiltradas.every((turma) =>
+                                            !turma.atividades.some((atividade) =>
+                                                !filtroPeriodo || atividade.periodo === filtroPeriodo
+                                            )
+                                        ) && (
+                                            <tr>
+                                                <td colSpan="3" className="turmas-tabela-vazia">Nenhuma turma encontrada.</td>
+                                            </tr>
+                                        )}
+                                    </tbody>
+                                </table>
                             </div>
                         </div>
-                    )}
+                    </div>
 
                     <div className="turmas-form-acoes">
                         <button
@@ -492,6 +471,90 @@ function Turmas() {
                             Voltar
                         </button>
                     </div>
+                </section>
+            )}
+
+            {tela === 'inscrever' && (
+                <section className="turmas-card">
+                    <div className="turmas-card-heading">
+                        <h2>Cadastro de turma/atividades</h2>
+                        <p>Selecione o participante, a turma e uma atividade com vaga disponível.</p>
+                    </div>
+
+                    <form className="turmas-inscricao" onSubmit={inscreverParticipante}>
+                        <label className="turmas-campo">
+                            Nome:
+                            <input
+                                type="text"
+                                value={participanteNome}
+                                onChange={(event) => setParticipanteNome(event.target.value)}
+                                required
+                            />
+                        </label>
+
+                        <label className="turmas-campo">
+                            Escolher turma:
+                            <select
+                                value={turmaInscricao}
+                                onChange={(event) => {
+                                    setTurmaInscricao(event.target.value)
+                                    setAtividadeInscricao('')
+                                    setMensagem('')
+                                }}
+                                required
+                            >
+                                <option value="">Selecione</option>
+                                {turmas.map((turma) => (
+                                    <option key={turma.id} value={turma.id}>
+                                        {turma.faixaEtaria}
+                                    </option>
+                                ))}
+                            </select>
+                        </label>
+
+                        {turmaInscricaoAtual && (
+                            <fieldset className="turmas-inscricao-atividades">
+                                <legend>Escolher atividades</legend>
+                                <span className="turmas-inscricao-vagas-titulo">Vagas restantes</span>
+                                {turmaInscricaoAtual.atividades.map((atividade) => {
+                                    const vagas = Math.max(
+                                        0,
+                                        atividade.vagasMaximas - atividade.vagasOcupadas
+                                    )
+
+                                    return (
+                                        <label
+                                            className="turmas-inscricao-atividade"
+                                            key={atividade.nome}
+                                        >
+                                            <input
+                                                type="radio"
+                                                name="atividadeInscricao"
+                                                value={atividade.nome}
+                                                checked={atividadeInscricao === atividade.nome}
+                                                disabled={vagas === 0}
+                                                onChange={(event) => setAtividadeInscricao(event.target.value)}
+                                                required
+                                            />
+                                            <span>{atividade.nome}</span>
+                                            <span>{vagas}</span>
+                                        </label>
+                                    )
+                                })}
+                            </fieldset>
+                        )}
+
+                        {mensagem && <p className="turmas-mensagem" role="status">{mensagem}</p>}
+
+                        <div className="turmas-form-acoes">
+                            <button type="button" className="turmas-botao turmas-botao-secundario" onClick={voltarInicio}>
+                                Voltar
+                            </button>
+                            <button type="submit" className="turmas-botao turmas-botao-principal">
+                                Cadastrar em turma
+                            </button>
+                        </div>
+                    </form>
                 </section>
             )}
         </main>

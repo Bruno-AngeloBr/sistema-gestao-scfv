@@ -1,7 +1,6 @@
-
 .condicoes-vida {
   width: 100%;
-  color: #26382b;
+  color: #171717;
   font-family: inherit;
 }
 
@@ -11,168 +10,173 @@
   box-sizing: border-box;
 }
 
-.condicoes-vida-cabecalho {
-  margin-bottom: 28px;
-}
-
-.condicoes-vida-cabecalho h2 {
-  margin: 0 0 8px;
-  color: #26382b;
-  font-size: 23px;
+.condicoes-vida-titulo {
+  margin: 0 0 16px;
+  color: #171717;
+  font-size: 16px;
   font-weight: 700;
 }
 
-.condicoes-vida-cabecalho p {
-  margin: 0;
-  color: #68736a;
-  font-size: 14px;
-  line-height: 1.6;
-}
-
-.condicoes-vida-bloco {
-  margin-bottom: 24px;
-  padding: 24px;
-  border: 1px solid #e0e6e0;
-  border-radius: 8px;
-  background-color: #ffffff;
-}
-
-.condicoes-vida-bloco h3 {
-  margin: 0 0 22px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid #e6ebe6;
-  color: #315b3b;
-  font-size: 17px;
-  font-weight: 700;
-}
-
-.condicoes-vida-grade {
+.condicoes-vida-colunas {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 20px;
-  margin-bottom: 22px;
+  align-items: start;
+  gap: 28px;
+}
+
+.condicoes-vida-coluna {
+  min-width: 0;
 }
 
 .campo-condicoes {
   display: flex;
   flex-direction: column;
   min-width: 0;
-  margin-bottom: 20px;
-}
-
-.campo-condicoes:last-child {
-  margin-bottom: 0;
+  margin: 0 0 12px;
 }
 
 .campo-condicoes > label,
-.condicoes-vida-label {
+.grupo-condicoes > legend,
+.condicoes-matricula-escolar > span,
+.condicoes-frequencia-escolar > span {
   display: block;
+  margin-bottom: 4px;
+  padding: 0;
+  color: #171717;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.35;
+}
+
+.grupo-condicoes {
+  padding: 0;
+  border: 0;
+}
+
+.condicoes-vida-escolar > legend {
   margin-bottom: 8px;
-  color: #354238;
   font-size: 14px;
-  font-weight: 600;
-  line-height: 1.5;
+  font-weight: 700;
 }
 
 .campo-condicoes input[type="text"],
 .campo-condicoes input[type="number"],
-.campo-condicoes input[type="date"],
-.campo-condicoes select,
 .campo-condicoes textarea {
   width: 100%;
   min-width: 0;
-  padding: 12px 14px;
-  border: 1px solid #cfd8cf;
-  border-radius: 6px;
-  background-color: #ffffff;
-  color: #26382b;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: #d9d9d9;
+  color: #202020;
   font-family: inherit;
-  font-size: 14px;
-  line-height: 1.5;
+  font-size: 13px;
+  line-height: 1.4;
   transition: border-color 0.2s, box-shadow 0.2s;
 }
 
-.campo-condicoes input,
-.campo-condicoes select {
-  min-height: 44px;
+.campo-condicoes input[type="text"],
+.campo-condicoes input[type="number"] {
+  min-height: 30px;
+  padding: 5px 8px;
 }
 
 .campo-condicoes textarea {
-  min-height: 90px;
+  min-height: 40px;
+  padding: 6px 8px;
   resize: vertical;
 }
 
-.campo-condicoes input::placeholder,
-.campo-condicoes textarea::placeholder {
-  color: #929b93;
-}
-
 .campo-condicoes input:focus,
-.campo-condicoes select:focus,
 .campo-condicoes textarea:focus {
   outline: none;
-  border-color: #477653;
-  box-shadow: 0 0 0 3px rgba(71, 118, 83, 0.12);
+  border-color: #555;
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.1);
+}
+
+.campo-comodos input {
+  max-width: 82px;
 }
 
 .condicoes-opcoes {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px 24px;
-  margin-bottom: 4px;
+  align-items: center;
+  gap: 4px 12px;
 }
 
 .condicoes-opcoes label {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  color: #354238;
-  font-size: 14px;
-  line-height: 1.5;
+  gap: 4px;
+  color: #171717;
+  font-size: 11px;
+  line-height: 1.4;
   cursor: pointer;
 }
 
 .condicoes-opcoes input[type="checkbox"],
 .condicoes-opcoes input[type="radio"] {
-  width: 16px;
-  height: 16px;
+  width: 13px;
+  height: 13px;
   margin: 0;
-  accent-color: #477653;
+  accent-color: #333;
   cursor: pointer;
   flex-shrink: 0;
 }
 
-@media (max-width: 700px) {
-  .condicoes-vida-cabecalho h2 {
-    font-size: 21px;
-  }
+.condicoes-opcoes-dificuldades {
+  gap: 5px 10px;
+}
 
-  .condicoes-vida-bloco {
-    padding: 18px;
-  }
+.condicoes-opcoes .condicoes-outras-input {
+  flex: 1 1 90px;
+  min-height: 26px;
+}
 
-  .condicoes-vida-grade {
+.condicoes-matricula-escolar,
+.condicoes-frequencia-escolar {
+  margin-bottom: 8px;
+}
+
+.condicoes-opcoes .condicoes-campo-inline {
+  margin-left: 4px;
+}
+
+.condicoes-opcoes .condicoes-input-inline {
+  flex: 0 1 95px;
+  width: 95px;
+  min-height: 26px;
+  padding: 3px 6px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: #d9d9d9;
+  color: #202020;
+  font-family: inherit;
+  font-size: 12px;
+}
+
+@media (max-width: 760px) {
+  .condicoes-vida-colunas {
     grid-template-columns: 1fr;
     gap: 0;
   }
 
-  .condicoes-opcoes {
-    flex-direction: column;
-    gap: 12px;
+  .condicoes-vida-coluna + .condicoes-vida-coluna {
+    margin-top: 4px;
   }
 }
 
 @media (max-width: 420px) {
-  .condicoes-vida-bloco {
-    padding: 14px;
+  .condicoes-vida-titulo {
+    font-size: 15px;
   }
 
-  .campo-condicoes input[type="text"],
-  .campo-condicoes input[type="number"],
-  .campo-condicoes input[type="date"],
-  .campo-condicoes select,
-  .campo-condicoes textarea {
-    padding: 10px 11px;
-    font-size: 13px;
+  .condicoes-opcoes-dificuldades {
+    gap: 8px 10px;
+  }
+
+  .condicoes-opcoes .condicoes-input-inline {
+    flex-basis: 75px;
+    width: 75px;
   }
 }

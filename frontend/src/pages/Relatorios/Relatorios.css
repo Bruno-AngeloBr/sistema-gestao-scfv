@@ -46,8 +46,8 @@
 }
 
 .relatorios-tab.active {
-    border-bottom-color: #258b35;
-    color: #258b35;
+    border-bottom-color: #609b62;
+    color: #4f8752;
 }
 
 .relatorios-filtros,
@@ -168,12 +168,12 @@
 }
 
 .relatorios-button.primary {
-    background-color: #258b35;
+    background-color: #609b62;
     color: #ffffff;
 }
 
 .relatorios-button.primary:hover {
-    background-color: #1d702a;
+    background-color: #4f8752;
 }
 
 .relatorios-button.secondary {
@@ -242,5 +242,222 @@
     .relatorios-table th,
     .relatorios-table td {
         color: #000000;
+    }
+}
+
+.relatorios-heading {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.relatorios-categorias {
+    flex-wrap: nowrap;
+    margin: 0;
+    border: 0;
+}
+
+.relatorios-tab {
+    padding: 9px 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 5px;
+}
+
+.relatorios-tab.active {
+    border-color: #609b62;
+    background: #609b62;
+    color: #fff;
+}
+
+.relatorios-layout {
+    display: grid;
+    grid-template-columns: minmax(210px, 270px) minmax(0, 1fr);
+    min-height: 520px;
+    border: 1px solid #d6dee8;
+    background: #fff;
+}
+
+.relatorios-layout .relatorios-filtros {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin: 0;
+    padding: 22px 18px;
+    border: 0;
+    border-radius: 0;
+    background: #d9e2e8;
+}
+
+.relatorios-filtros h2 {
+    font-size: 17px;
+}
+
+.relatorios-field {
+    gap: 5px;
+}
+
+.relatorios-field input,
+.relatorios-field select {
+    height: 40px;
+    border-color: transparent;
+    border-radius: 6px;
+}
+
+.relatorios-renda {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 0;
+    padding: 0;
+    margin: 0;
+    border: 0;
+}
+
+.relatorios-renda legend {
+    padding: 0;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.relatorios-renda label {
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr);
+    align-items: center;
+    gap: 8px;
+}
+
+.relatorios-renda input {
+    width: 100%;
+    height: 38px;
+    padding: 0 9px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+}
+
+.relatorios-limpar {
+    min-height: 38px;
+    margin-top: auto;
+    border: 1px solid #aebdc5;
+    border-radius: 5px;
+    background: #fff;
+    color: #26364a;
+    font-weight: 600;
+}
+
+.relatorios-resultados {
+    min-width: 0;
+    margin: 0;
+    padding: 28px 32px;
+    border: 0;
+    border-radius: 0;
+}
+
+.relatorios-resultados-heading {
+    align-items: center;
+    margin-bottom: 22px;
+}
+
+.relatorios-resultados-heading h2 {
+    margin: 0;
+}
+
+.relatorios-acoes {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.relatorios-table {
+    min-width: 0;
+    table-layout: fixed;
+}
+
+.relatorios-table th,
+.relatorios-table td {
+    overflow-wrap: anywhere;
+}
+
+.relatorios-table th {
+    background: #5b5959;
+    color: #fff;
+    font-size: 14px;
+}
+
+.relatorios-table td {
+    height: 52px;
+}
+
+.relatorios-table tbody tr:nth-child(even) {
+    background: #ededed;
+}
+
+.relatorios-voltar {
+    margin-top: 20px;
+}
+
+@media (max-width: 760px) {
+    .relatorios-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .relatorios-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .relatorios-layout .relatorios-filtros {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .relatorios-layout .relatorios-filtros h2,
+    .relatorios-renda,
+    .relatorios-limpar {
+        grid-column: 1 / -1;
+    }
+
+    .relatorios-resultados {
+        padding: 20px 16px;
+    }
+}
+
+@media (max-width: 480px) {
+    .relatorios-layout .relatorios-filtros {
+        grid-template-columns: 1fr;
+    }
+
+    .relatorios-layout .relatorios-filtros > * {
+        grid-column: auto;
+    }
+
+    .relatorios-resultados-heading,
+    .relatorios-acoes {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .relatorios-acoes,
+    .relatorios-acoes .relatorios-button {
+        width: 100%;
+    }
+}
+
+@media print {
+    .relatorios-heading p,
+    .relatorios-heading .relatorios-categorias,
+    .relatorios-layout .relatorios-filtros,
+    .relatorios-voltar,
+    .relatorios-acoes .relatorios-button {
+        display: none !important;
+    }
+
+    .relatorios-layout {
+        display: block;
+        border: 0;
+    }
+
+    .relatorios-resultados {
+        padding: 0;
     }
 }

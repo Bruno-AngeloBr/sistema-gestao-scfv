@@ -153,12 +153,12 @@
 }
 
 .desligamento-botao.primario {
-    background: #39785f;
+    background: #609b62;
     color: #fff;
 }
 
 .desligamento-botao.primario:hover:not(:disabled) {
-    background: #2d614c;
+    background: #4f8752;
 }
 
 .desligamento-botao.secundario {

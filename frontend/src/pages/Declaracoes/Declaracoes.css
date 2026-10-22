@@ -3,7 +3,7 @@
     width: 100%;
     max-width: 1200px;
     margin: 0 auto;
-    color: #26364a;
+    color: #26352d;
 }
 
 .declaracoes-heading {
@@ -85,23 +85,36 @@
 
 .declaracoes-documento-topo {
     display: flex;
+    flex-direction: column;
     align-items: center;
-    gap: 24px;
-    padding-bottom: 24px;
-    border-bottom: 2px solid #258b35;
+    gap: 10px;
+    padding-bottom: 0;
+    border-bottom: 0;
 }
 
 .declaracoes-logo {
     display: flex;
-    width: 80px;
-    height: 80px;
+    width: auto;
+    height: auto;
     flex-shrink: 0;
     align-items: center;
     justify-content: center;
-    border: 1px dashed #94a3b8;
-    border-radius: 8px;
-    color: #64748b;
-    font-size: 13px;
+    font-size: 34px;
+    font-weight: 800;
+    letter-spacing: -4px;
+}
+
+.declaracoes-logo span:nth-child(1),
+.declaracoes-logo span:nth-child(4) {
+    color: #e6007e;
+}
+
+.declaracoes-logo span:nth-child(2) {
+    color: #f2c500;
+}
+
+.declaracoes-logo span:nth-child(3) {
+    color: #67a45c;
 }
 
 .declaracoes-instituicao {
@@ -111,7 +124,8 @@
 
 .declaracoes-instituicao h2 {
     margin: 0 0 8px;
-    font-size: 18px;
+    font-size: 14px;
+    text-align: center;
 }
 
 .declaracoes-instituicao p {
@@ -127,7 +141,8 @@
 
 .declaracoes-conteudo > h1 {
     margin: 0 0 36px;
-    font-size: 21px;
+    font-size: 27px;
+    font-weight: 900;
     text-align: center;
 }
 
@@ -194,12 +209,12 @@
 }
 
 .declaracoes-button.primary {
-    background-color: #258b35;
+    background-color: #609b62;
     color: #ffffff;
 }
 
 .declaracoes-button.primary:hover:not(:disabled) {
-    background-color: #1d702a;
+    background-color: #4f8752;
 }
 
 .declaracoes-button.secondary {

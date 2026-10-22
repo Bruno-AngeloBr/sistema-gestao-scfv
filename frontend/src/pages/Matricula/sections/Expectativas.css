@@ -1,0 +1,135 @@
+.expectativas {
+    width: 100%;
+    color: #171717;
+}
+
+.expectativas-colunas {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 28px;
+}
+
+.expectativas-coluna {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.expectativas-coluna h2 {
+    margin: 0;
+    color: #171717;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+.expectativas-campo {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 4px;
+    color: #171717;
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+.expectativas-campo textarea,
+.expectativas-campo input[type="text"],
+.expectativas-outros-detalhe {
+    width: 100%;
+    min-width: 0;
+    min-height: 30px;
+    padding: 6px 8px;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    background: #d9d9d9;
+    color: #202020;
+    font: inherit;
+}
+
+.expectativas-campo textarea {
+    min-height: 40px;
+    resize: vertical;
+}
+
+.expectativas-campo textarea:focus,
+.expectativas-campo input:focus,
+.expectativas-outros-detalhe:focus {
+    outline: none;
+    border-color: #555;
+    box-shadow: 0 0 0 2px rgb(0 0 0 / 10%);
+}
+
+.expectativas-grupo {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.expectativas-grupo legend {
+    margin-bottom: 5px;
+    padding: 0;
+    color: #171717;
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+.expectativas-opcoes {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 14px;
+}
+
+.expectativas-opcoes label {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: #171717;
+    font-size: 11px;
+    line-height: 1.5;
+    cursor: pointer;
+}
+
+.expectativas-opcoes input[type="checkbox"],
+.expectativas-opcoes input[type="radio"] {
+    width: 13px;
+    height: 13px;
+    flex-shrink: 0;
+    margin: 0;
+    accent-color: #333;
+}
+
+.expectativas-opcoes .expectativas-outros {
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+}
+
+.expectativas-outros-detalhe {
+    flex: 1 1 90px;
+    min-height: 28px;
+    margin-left: 3px;
+}
+
+.expectativas-termo {
+    margin: -4px 0 0;
+    color: #171717;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.expectativas-termo-opcoes {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+@media (max-width: 760px) {
+    .expectativas-colunas {
+        grid-template-columns: 1fr;
+        gap: 18px;
+    }
+}
