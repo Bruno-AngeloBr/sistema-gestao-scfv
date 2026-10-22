@@ -1,61 +1,35 @@
-
 .composicao-familiar {
     display: flex;
+    width: 100%;
     flex-direction: column;
-    gap: 24px;
-    color: #29352c;
+    gap: 14px;
+    color: #171717;
 }
 
 .composicao-familiar .composicao-titulo {
     margin: 0;
-    padding-bottom: 14px;
-    border-bottom: 1px solid #e1e7e1;
-    color: #26382b;
-    font-size: 22px;
+    padding: 0;
+    border: 0;
+    color: #171717;
+    font-size: 15px;
     font-weight: 700;
     line-height: 1.4;
 }
 
-.composicao-familiar .composicao-descricao {
-    margin: -12px 0 0;
-    color: #68736a;
-    font-size: 14px;
-    line-height: 1.6;
-}
-
 .composicao-familiar .composicao-bloco {
     min-width: 0;
-    padding: 20px;
-    border: 1px solid #e1e7e1;
-    border-radius: 8px;
-    background-color: #ffffff;
-}
-
-.composicao-familiar .composicao-bloco h3 {
-    margin: 0 0 18px;
-    padding-bottom: 12px;
-    border-bottom: 1px solid #edf0ed;
-    color: #315b3b;
-    font-size: 17px;
-    font-weight: 600;
-}
-
-.composicao-familiar .composicao-ajuda,
-.composicao-familiar .composicao-nota {
-    color: #68736a;
-    font-size: 13px;
-    line-height: 1.6;
+    padding: 0;
+    border: 0;
+    background: transparent;
 }
 
 .composicao-familiar .composicao-ajuda {
-    margin: -6px 0 16px;
+    display: block;
+    margin: 0 0 4px;
+    color: #171717;
+    font-size: 12px;
+    line-height: 1.4;
 }
-
-.composicao-familiar .composicao-nota {
-    margin: 14px 0 0;
-}
-
-/* Tabela de moradores */
 
 .composicao-familiar .composicao-tabela-wrapper {
     width: 100%;
@@ -64,134 +38,63 @@
 
 .composicao-familiar .composicao-tabela {
     width: 100%;
-    min-width: 620px;
-    border-collapse: collapse;
+    min-width: 530px;
+    border-collapse: separate;
+    border-spacing: 2px 3px;
     text-align: left;
 }
 
 .composicao-familiar .composicao-tabela th {
-    padding: 12px 10px;
-    border-bottom: 1px solid #dce4dc;
-    background-color: #f5f8f5;
-    color: #39453c;
-    font-size: 13px;
-    font-weight: 600;
+    padding: 3px 8px;
+    color: #171717;
+    font-size: 11px;
+    font-weight: 400;
+    text-align: center;
 }
 
 .composicao-familiar .composicao-tabela td {
-    padding: 8px;
-    border-bottom: 1px solid #edf0ed;
+    padding: 0;
 }
 
 .composicao-familiar .composicao-tabela input {
     width: 100%;
     min-width: 0;
-    min-height: 40px;
-    padding: 9px 10px;
-    box-sizing: border-box;
-    border: 1px solid #cfd8cf;
-    border-radius: 5px;
-    background-color: #ffffff;
-    color: #29352c;
+    min-height: 27px;
+    padding: 4px 7px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: #d9d9d9;
+    color: #202020;
     font-family: inherit;
-    font-size: 13px;
+    font-size: 12px;
 }
 
 .composicao-familiar .composicao-tabela input:focus,
-.composicao-familiar .composicao-campo input:focus,
 .composicao-familiar .composicao-campo textarea:focus {
-    border-color: #477653;
     outline: none;
-    box-shadow: 0 0 0 3px rgb(71 118 83 / 14%);
+    border-color: #555;
+    box-shadow: 0 0 0 2px rgb(0 0 0 / 10%);
 }
-
-/* Campos de texto */
 
 .composicao-familiar .composicao-campo {
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    color: #39453c;
-    font-size: 14px;
-    font-weight: 500;
-    line-height: 1.5;
+    gap: 4px;
+    color: #171717;
+    font-size: 12px;
+    line-height: 1.4;
 }
 
-.composicao-familiar .composicao-campo input,
 .composicao-familiar .composicao-campo textarea {
     width: 100%;
-    min-height: 42px;
-    padding: 10px 12px;
-    box-sizing: border-box;
-    border: 1px solid #cfd8cf;
-    border-radius: 6px;
-    background-color: #ffffff;
-    color: #29352c;
-    font-family: inherit;
-    font-size: 14px;
-    font-weight: 400;
-}
-
-.composicao-familiar .composicao-campo textarea {
-    min-height: 100px;
-    resize: vertical;
-}
-
-/* Pergunta Sim/Não */
-
-.composicao-familiar .composicao-pergunta {
     min-width: 0;
-    margin: 0 0 20px;
-    padding: 0;
-    border: none;
-}
-
-.composicao-familiar .composicao-pergunta legend {
-    margin-bottom: 14px;
-    color: #39453c;
-    font-size: 14px;
-    font-weight: 600;
-    line-height: 1.5;
-}
-
-.composicao-familiar .composicao-opcoes {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 14px 28px;
-}
-
-.composicao-familiar .composicao-opcoes label {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    color: #39453c;
-    font-size: 14px;
-    cursor: pointer;
-}
-
-.composicao-familiar .composicao-opcoes input {
-    width: 16px;
-    height: 16px;
-    margin: 0;
-    accent-color: #477653;
-}
-
-/* Telas menores */
-
-@media (max-width: 700px) {
-    .composicao-familiar {
-        gap: 18px;
-    }
-
-    .composicao-familiar .composicao-titulo {
-        font-size: 19px;
-    }
-
-    .composicao-familiar .composicao-bloco {
-        padding: 16px;
-    }
-
-    .composicao-familiar .composicao-tabela {
-        min-width: 620px;
-    }
+    min-height: 40px;
+    padding: 6px 8px;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    background: #d9d9d9;
+    color: #202020;
+    font-family: inherit;
+    font-size: 12px;
+    resize: vertical;
 }

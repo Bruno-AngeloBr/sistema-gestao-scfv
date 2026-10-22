@@ -23,13 +23,20 @@ const evolucoesExemplo = [
     },
 ]
 
+const participantesExemplo = ['Ana Oliveira', 'Carlos Santos', 'Maria Souza']
+
 function Evolucao() {
     const navigate = useNavigate()
 
+    const [evolucoes, setEvolucoes] = useState(evolucoesExemplo)
     const [busca, setBusca] = useState('')
     const [ordem, setOrdem] = useState('az')
+    const [participante, setParticipante] = useState('')
+    const [data, setData] = useState('')
+    const [registro, setRegistro] = useState('')
+    const [mensagem, setMensagem] = useState('')
 
-    const evolucoesFiltradas = evolucoesExemplo
+    const evolucoesFiltradas = evolucoes
         .filter((evolucao) =>
             evolucao.nome.toLowerCase().includes(busca.toLowerCase())
         )
@@ -38,6 +45,25 @@ function Evolucao() {
 
             return ordem === 'az' ? comparacao : -comparacao
         })
+
+    function registrarEvolucao(event) {
+        event.preventDefault()
+
+        setEvolucoes((anteriores) => [
+            {
+                id: Date.now(),
+                nome: participante,
+                data: data.split('-').reverse().join('/'),
+                registro: registro.trim(),
+            },
+            ...anteriores,
+        ])
+        setBusca('')
+        setParticipante('')
+        setData('')
+        setRegistro('')
+        setMensagem('Registro incluído nesta demonstração. O salvamento será integrado posteriormente.')
+    }
 
     return (
         <section className="evolucao-page">
@@ -48,6 +74,51 @@ function Evolucao() {
                     crianças e dos adolescentes.
                 </p>
             </header>
+
+            <form className="evolucao-formulario" onSubmit={registrarEvolucao}>
+                <h2>Registrar evolução</h2>
+                <div className="evolucao-form-grid">
+                    <label className="evolucao-campo">
+                        Participante
+                        <select
+                            value={participante}
+                            onChange={(event) => setParticipante(event.target.value)}
+                            required
+                        >
+                            <option value="">Selecione</option>
+                            {participantesExemplo.map((nome) => (
+                                <option key={nome} value={nome}>{nome}</option>
+                            ))}
+                        </select>
+                    </label>
+
+                    <label className="evolucao-campo">
+                        Data
+                        <input
+                            type="date"
+                            value={data}
+                            onChange={(event) => setData(event.target.value)}
+                            required
+                        />
+                    </label>
+                </div>
+
+                <label className="evolucao-campo evolucao-registro">
+                    Registro de evolução
+                    <textarea
+                        rows="6"
+                        value={registro}
+                        onChange={(event) => setRegistro(event.target.value)}
+                        required
+                    />
+                </label>
+
+                {mensagem && <p className="evolucao-mensagem" role="status">{mensagem}</p>}
+
+                <button type="submit" className="evolucao-botao evolucao-botao-principal">
+                    Registrar evolução
+                </button>
+            </form>
 
             <div className="evolucao-filtros">
                 <div className="evolucao-campo">

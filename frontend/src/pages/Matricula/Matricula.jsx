@@ -110,7 +110,9 @@ function Matricula() {
 
     return (
         <main className="matricula-container">
-            <h1>Ficha de Matrícula e Entrevista Psicossocial</h1>
+            <h1>
+                Ficha de Matrícula e Entrevista Psicossocial — SCFV (03–15 anos)
+            </h1>
 
             <p className="matricula-subtitulo">
                 Serviço de Convivência e Fortalecimento de Vínculos (SCFV)

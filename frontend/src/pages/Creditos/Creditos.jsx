@@ -1,10 +1,54 @@
-function Criditos() {
+import './Creditos.css'
+
+const integrantes = [
+    'Bruno Ângelo de Camargo Abreu',
+    'Cézar Augusto de Alice Vieira',
+    'Eduardo Merlin Simão',
+    'Fábio Issamu Takizawa',
+    'Yngrid Talita Ferreira Florêncio Peres',
+]
+
+function Creditos() {
     return (
-        <main>
-            <h1>Creditos</h1>
-            <p>Página de creditos em desenvolvimento.</p>
+        <main className="creditos-page">
+            <header className="creditos-heading">
+                <p>Projeto de Extensão · Fábrica de Software</p>
+                <h1>Gestão do SCFV</h1>
+                <span>Fundação Amigos de João Bidu</span>
+            </header>
+
+            <section className="creditos-projeto">
+                <h2>Sobre o projeto</h2>
+                <p>
+                    Uma plataforma online para apoiar a gestão interna do
+                    Serviço de Convivência e Fortalecimento de Vínculos,
+                    centralizando informações das crianças e dos adolescentes
+                    atendidos pela Fundação.
+                </p>
+            </section>
+
+            <section className="creditos-equipe">
+                <h2>Integrantes</h2>
+                <ul>
+                    {integrantes.map((integrante) => (
+                        <li key={integrante}>{integrante}</li>
+                    ))}
+                </ul>
+            </section>
+
+            <section className="creditos-orientacao">
+                <h2>Coordenação e colaboração</h2>
+                <p>
+                    <strong>Professor coordenador:</strong> Prof. Dr. Elvio
+                    Gilberto da Silva
+                </p>
+                <p>
+                    <strong>Professores colaboradores:</strong> Prof. Me. Luis
+                    Felipe Grael Tinós e Profª. Esp. Camila Pellizon Floret
+                </p>
+            </section>
         </main>
     )
 }
 
-export default Criditos
+export default Creditos

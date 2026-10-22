@@ -10,6 +10,7 @@ const alunosExemplo = [
         nascimento: '15/03/2012',
         periodo: 'Manhã',
         frequencia: 92,
+        bairro: 'Centro',
     },
     {
         id: 2,
@@ -17,6 +18,7 @@ const alunosExemplo = [
         nascimento: '22/08/2011',
         periodo: 'Tarde',
         frequencia: 85,
+        bairro: 'Vila Nova',
     },
     {
         id: 3,
@@ -24,6 +26,7 @@ const alunosExemplo = [
         nascimento: '10/01/2013',
         periodo: 'Manhã',
         frequencia: 96,
+        bairro: 'Centro',
     },
 ]
 
@@ -109,7 +112,7 @@ function Declaracoes() {
             <div className="declaracoes-documento">
                 <div className="declaracoes-documento-topo">
                     <div className="declaracoes-logo">
-                        LOGO
+                        <span>S</span><span>C</span><span>F</span><span>V</span>
                     </div>
 
                     <div className="declaracoes-instituicao">
@@ -142,8 +145,8 @@ function Declaracoes() {
                                     <strong>{alunoSelecionado.nascimento}</strong>,
                                     frequenta o Serviço de Convivência e
                                     Fortalecimento de Vínculos (SCFV) da
-                                    Fundação Amigos de João Bidú, no período
-                                    da <strong>{alunoSelecionado.periodo.toLowerCase()}</strong>.
+                                    Fundação Amigos de João Bidú, no período da{' '}
+                                    <strong>{alunoSelecionado.periodo.toLowerCase()}</strong>.
                                 </p>
                             ) : (
                                 <p className="declaracoes-texto">
@@ -168,7 +171,7 @@ function Declaracoes() {
                             )}
 
                             <div className="declaracoes-local-data">
-                                Bauru, ____ de __________________ de ______.
+                                Bairro <strong>{alunoSelecionado.bairro}</strong> — Bauru, ____ de __________________ de ______.
                             </div>
 
                             <div className="declaracoes-assinatura">

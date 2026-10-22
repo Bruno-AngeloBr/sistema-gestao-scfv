@@ -1,210 +1,292 @@
+import './Desenvolvimento.css'
+
 function Desenvolvimento() {
     return (
-        <section>
-            <h2>8. Desenvolvimento e Comportamento</h2>
+        <section className="desenvolvimento">
+            <div className="desenvolvimento-colunas">
+                <div className="desenvolvimento-coluna">
+                    <h2>8. Desenvolvimento e Comportamento</h2>
 
-            
+                    <label className="desenvolvimento-campo">
+                        Como você descreveria a criança/adolescente?
+                        <textarea name="descricaoParticipante" rows="2" />
+                    </label>
 
-            
+                    <fieldset className="desenvolvimento-grupo">
+                        <legend>Ele(a) expressa sentimentos com facilidade?</legend>
+                        <div className="desenvolvimento-opcoes">
+                            <label>
+                                <input
+                                    type="radio"
+                                    name="expressaSentimentos"
+                                    value="sim"
+                                />
+                                Sim
+                            </label>
+                            <label>
+                                <input
+                                    type="radio"
+                                    name="expressaSentimentos"
+                                    value="nao"
+                                />
+                                Não
+                            </label>
+                        </div>
+                    </fieldset>
 
-            <div>
-                <label>
-                    Como você descreveria a criança/adolescente?
-                    <textarea />
-                </label>
-            </div>
+                    <fieldset className="desenvolvimento-grupo">
+                        <legend>Apresenta:</legend>
+                        <div className="desenvolvimento-opcoes">
+                            <label>
+                                <input
+                                    type="checkbox"
+                                    name="comportamentos"
+                                    value="timidez"
+                                />
+                                Timidez excessiva
+                            </label>
+                            <label>
+                                <input
+                                    type="checkbox"
+                                    name="comportamentos"
+                                    value="agressividade"
+                                />
+                                Agressividade
+                            </label>
+                            <label>
+                                <input
+                                    type="checkbox"
+                                    name="comportamentos"
+                                    value="isolamento"
+                                />
+                                Isolamento
+                            </label>
+                            <label>
+                                <input
+                                    type="checkbox"
+                                    name="comportamentos"
+                                    value="agitacao"
+                                />
+                                Agitação
+                            </label>
+                            <label>
+                                <input
+                                    type="checkbox"
+                                    name="comportamentos"
+                                    value="ansiedade"
+                                />
+                                Ansiedade
+                            </label>
+                            <label className="desenvolvimento-outros">
+                                <input
+                                    type="checkbox"
+                                    name="comportamentos"
+                                    value="outros"
+                                />
+                                Outros
+                                <input
+                                    className="desenvolvimento-outros-detalhe"
+                                    type="text"
+                                    name="outrosComportamentos"
+                                    aria-label="Descreva outros comportamentos"
+                                />
+                            </label>
+                        </div>
+                    </fieldset>
 
-            
+                    <label className="desenvolvimento-campo">
+                        Houve mudanças recentes de comportamento?
+                        <textarea
+                            name="mudancasComportamento"
+                            rows="2"
+                        />
+                    </label>
 
-            <div>
-                <p>Ele(a) expressa sentimentos com facilidade?</p>
+                    <label className="desenvolvimento-campo">
+                        Como reage a regras e limites?
+                        <textarea name="reacaoRegras" rows="2" />
+                    </label>
 
-                <label>
-                    <input type="radio" name="expressa_sentimentos" value="sim" />
-                    Sim
-                </label>
+                    <h2>9. Vínculos Familiares</h2>
 
-                <label>
-                    <input type="radio" name="expressa_sentimentos" value="nao" />
-                    Não
-                </label>
-            </div>
+                    <label className="desenvolvimento-campo">
+                        Como é a relação da criança/adolescente com os
+                        responsáveis?
+                        <textarea name="relacaoResponsaveis" rows="2" />
+                    </label>
+                </div>
 
-            <div>
-                <p>Apresenta:</p>
+                <div className="desenvolvimento-coluna">
+                    <fieldset className="desenvolvimento-grupo">
+                        <legend>
+                            Existem momentos de convivência em família? Quais?
+                        </legend>
+                        <textarea
+                            name="convivenciaFamiliar"
+                            rows="2"
+                            aria-label="Momentos de convivência em família"
+                        />
+                    </fieldset>
 
-                <label>
-                    <input type="checkbox" value="timidez" />
-                    Timidez excessiva
-                </label>
+                    <label className="desenvolvimento-campo">
+                        Há conflitos frequentes? Como são resolvidos?
+                        <textarea name="conflitosFamiliares" rows="2" />
+                    </label>
 
-                <label>
-                    <input type="checkbox" value="agressividade" />
-                    Agressividade
-                </label>
+                    <h2>10. Situações de Atenção (abordagem sensível)</h2>
 
-                <label>
-                    <input type="checkbox" value="isolamento" />
-                    Isolamento
-                </label>
+                    <fieldset className="desenvolvimento-grupo">
+                        <legend>
+                            A família já passou ou passa por alguma situação
+                            difícil recente?
+                        </legend>
+                        <div className="desenvolvimento-opcoes">
+                            <label>
+                                <input
+                                    type="radio"
+                                    name="situacaoDificil"
+                                    value="sim"
+                                />
+                                Sim
+                            </label>
+                            <label>
+                                <input
+                                    type="radio"
+                                    name="situacaoDificil"
+                                    value="nao"
+                                />
+                                Não
+                            </label>
+                        </div>
+                    </fieldset>
 
-                <label>
-                    <input type="checkbox" value="outros" />
-                    Outros
-                </label>
-            </div>
+                    <fieldset className="desenvolvimento-grupo">
+                        <legend>Já houve:</legend>
+                        <div className="desenvolvimento-opcoes">
+                            <label>
+                                <input
+                                    type="checkbox"
+                                    name="situacoesAtencao"
+                                    value="violencia-domestica"
+                                />
+                                Violência doméstica
+                            </label>
+                            <label>
+                                <input
+                                    type="checkbox"
+                                    name="situacoesAtencao"
+                                    value="negligencia"
+                                />
+                                Negligência
+                            </label>
+                            <label>
+                                <input
+                                    type="checkbox"
+                                    name="situacoesAtencao"
+                                    value="trabalho-infantil"
+                                />
+                                Trabalho infantil
+                            </label>
+                            <label>
+                                <input
+                                    type="checkbox"
+                                    name="situacoesAtencao"
+                                    value="separacoes-conflituosas"
+                                />
+                                Separações conflituosas
+                            </label>
+                            <label>
+                                <input
+                                    type="checkbox"
+                                    name="situacoesAtencao"
+                                    value="alcool-drogas"
+                                />
+                                Uso de álcool/drogas na família
+                            </label>
+                            <label>
+                                <input
+                                    type="checkbox"
+                                    name="situacoesAtencao"
+                                    value="membros-reclusos"
+                                />
+                                Familiares reclusos ou egressos do sistema
+                                prisional
+                            </label>
+                            <label className="desenvolvimento-outros">
+                                <input
+                                    type="checkbox"
+                                    name="situacoesAtencao"
+                                    value="outros"
+                                />
+                                Outros
+                                <input
+                                    className="desenvolvimento-outros-detalhe"
+                                    type="text"
+                                    name="outrasSituacoesAtencao"
+                                    aria-label="Descreva outras situações de atenção"
+                                />
+                            </label>
+                        </div>
+                    </fieldset>
 
-            <div>
-                <p>Houve mudanças recentes de comportamento?</p>
+                    <fieldset className="desenvolvimento-grupo">
+                        <legend>A família já foi acompanhada por:</legend>
+                        <div className="desenvolvimento-opcoes">
+                            <label>
+                                <input
+                                    type="checkbox"
+                                    name="servicosAcompanhamento"
+                                    value="cras"
+                                />
+                                CRAS
+                            </label>
+                            <label>
+                                <input
+                                    type="checkbox"
+                                    name="servicosAcompanhamento"
+                                    value="creas"
+                                />
+                                CREAS
+                            </label>
+                            <label>
+                                <input
+                                    type="checkbox"
+                                    name="servicosAcompanhamento"
+                                    value="conselho-tutelar"
+                                />
+                                Conselho tutelar
+                            </label>
+                            <label>
+                                <input
+                                    type="checkbox"
+                                    name="servicosAcompanhamento"
+                                    value="saude"
+                                />
+                                Saúde
+                            </label>
+                            <label className="desenvolvimento-outros">
+                                <input
+                                    type="checkbox"
+                                    name="servicosAcompanhamento"
+                                    value="outros"
+                                />
+                                Outros
+                                <input
+                                    className="desenvolvimento-outros-detalhe"
+                                    type="text"
+                                    name="outrosServicosAcompanhamento"
+                                    aria-label="Descreva outros serviços de acompanhamento"
+                                />
+                            </label>
+                        </div>
+                    </fieldset>
 
-                <label>
-                    <input type="checkbox" value="agitacao" />
-                    Agitação
-                </label>
-
-                <label>
-                    <input type="checkbox" value="ansiedade" />
-                    Ansiedade
-                </label>
-            </div>
-
-            <div>
-                <label>
-                    Como reage a regras e limites?
-                    <textarea />
-                </label>
-            </div>
-
-            <h2>9. Vínculos Familiares</h2>
-
-            <div>
-                <label>
-                    Como é a relação da criança/adolescente com os responsáveis?
-                    <textarea />
-                </label>
-            </div>
-            
-            
-            
-            <div>
-                <p>Existem momentos de convivência em família?</p>
-
-                <label>
-                    <input type="radio" name="convivencia_familiar" value="sim" />
-                    Sim
-                </label>
-
-                <label>
-                    <input type="radio" name="convivencia_familiar" value="nao" />
-                    Não
-                </label>
-            </div>
-            
-            <div>
-                <label>
-                    Quais?
-                    <textarea />
-                </label>
-            </div>
-            
-            <div>
-                <label>
-                    Há conflitos frequentes? Como são resolvidos?
-                    <textarea />
-                </label>
-            </div>
-            
-            
-            
-            
-            
-
-            
-
-            <h2>10. Situações de Atenção</h2>
-
-            <div>
-                <p>A família já passou ou passa por alguma situação difícil recente?</p>
-
-                <label>
-                    <input type="radio" name="situacao_dificil" value="sim" />
-                    Sim
-                </label>
-
-                <label>
-                    <input type="radio" name="situacao_dificil" value="nao" />
-                    Não
-                </label>
-            </div>
-
-            <div>
-                <p>Já houve:</p>
-
-                <label>
-                    <input type="checkbox" value="violencia_domestica" />
-                    Violência doméstica
-                </label>
-
-                <label>
-                    <input type="checkbox" value="negligencia" />
-                    Negligência
-                </label>
-
-                <label>
-                    <input type="checkbox" value="trabalho_infantil" />
-                    Trabalho infantil
-                </label>
-
-                <label>
-                    <input type="checkbox" value="separacoes_conflituosas" />
-                    Separações conflituosas
-                </label>
-
-                <label>
-                    <input type="checkbox" value="alcool_drogas" />
-                    Uso de álcool/drogas na família
-                </label>
-
-                <label>
-                    <input type="checkbox" value="membros_reclusos" />
-                    Famílias com membros reclusos ou egressos do sistema prisional
-                </label>
-
-                <label>
-                    <input type="checkbox" value="outros" />
-                    Outros
-                </label>
-            </div>
-
-            <div>
-                <p>A família já foi acompanhada por:</p>
-
-                <label>
-                    <input type="checkbox" value="cras" />
-                    CRAS
-                </label>
-
-                <label>
-                    <input type="checkbox" value="creas" />
-                    CREAS
-                </label>
-
-                <label>
-                    <input type="checkbox" value="conselho_tutelar" />
-                    Conselho Tutelar
-                </label>
-
-                <label>
-                    <input type="checkbox" value="outros" />
-                    Outros
-                </label>
-            </div>
-
-            <div>
-                <label>
-                    Existe algo importante que a equipe precisa saber para melhor acolher?
-                    <textarea />
-                </label>
+                    <label className="desenvolvimento-campo">
+                        Existe algo importante que a equipe precisa saber para
+                        melhor acolher?
+                        <textarea name="informacoesAcolhimento" rows="2" />
+                    </label>
+                </div>
             </div>
         </section>
     )
