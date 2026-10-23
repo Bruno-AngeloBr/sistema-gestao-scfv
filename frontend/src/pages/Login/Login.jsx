@@ -2,6 +2,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import './Login.css'
+import { requisicaoApi } from '../../services/api'
 
 function Login() {
     const navigate = useNavigate()
@@ -11,12 +12,44 @@ function Login() {
     const [mostrarSenha, setMostrarSenha] = useState(false)
     const [mensagem, setMensagem] = useState('')
 
-    function entrar(event) {
-        event.preventDefault()
+    // function entrar(event) {
+    //     event.preventDefault()
 
-        setMensagem(
-            'A autenticação será conectada ao backend do sistema.'
-        )
+    //     setMensagem(
+    //         'A autenticação será conectada ao backend do sistema.'
+    //     )
+    // }
+
+    async function entrar(event) {
+        event.preventDefault()
+        setMensagem('')
+
+        try {
+            const dados = await requisicaoApi('/api/Auth/login', {
+                method: 'POST',
+                body: JSON.stringify({
+                    nome: usuario,
+                    senha: senha,
+                }),
+            })
+
+            sessionStorage.setItem('token', dados.token)
+
+            sessionStorage.setItem(
+                'usuario',
+                JSON.stringify({
+                    id: dados.id,
+                    nome: dados.nome,
+                    perfil: dados.perfil,
+                })
+            )
+
+            navigate('/dashboard')
+        } catch (erro) {
+            setMensagem(
+                erro.message || 'Não foi possível realizar o login.'
+            )
+        }
     }
 
     function recuperarSenha() {
