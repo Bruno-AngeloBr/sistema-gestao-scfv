@@ -20,6 +20,7 @@ import Desligamento from './pages/Desligamento/Desligamento'
 import Usuarios from './pages/Usuarios/Usuarios'
 import Creditos from './pages/Creditos/Creditos'
 import Turmas from './pages/Turmas/Turmas'
+import ProtectedRoute from './components/ProtectedRoute'
 
 function App() {
     return (
@@ -35,61 +36,63 @@ function App() {
                     element={<Login />}
                 />
 
-                <Route element={<MainLayout />}>
-                    <Route
-                        path="/dashboard"
-                        element={<Dashboard />}
-                    />
+                <Route element={<ProtectedRoute />}>
+                    <Route element={<MainLayout />}>
+                        <Route
+                            path="/dashboard"
+                            element={<Dashboard />}
+                        />
 
-                    <Route
-                        path="/matricula"
-                        element={<Matricula />}
-                    />
+                        <Route
+                            path="/matricula"
+                            element={<Matricula />}
+                        />
 
-                    <Route
-                        path="/alunos"
-                        element={<Alunos />}
-                    />
+                        <Route
+                            path="/alunos"
+                            element={<Alunos />}
+                        />
 
-                    <Route
-                        path="/chamada"
-                        element={<Chamada />}
-                    />
+                        <Route
+                            path="/chamada"
+                            element={<Chamada />}
+                        />
 
-                    <Route
-                        path="/relatorios"
-                        element={<Relatorios />}
-                    />
+                        <Route
+                            path="/relatorios"
+                            element={<Relatorios />}
+                        />
 
-                    <Route
-                        path="/declaracoes"
-                        element={<Declaracoes />}
-                    />
+                        <Route
+                            path="/declaracoes"
+                            element={<Declaracoes />}
+                        />
 
-                    <Route
-                        path="/evolucao"
-                        element={<Evolucao />}
-                    />
+                        <Route
+                            path="/evolucao"
+                            element={<Evolucao />}
+                        />
 
-                    <Route
-                        path="/desligamento"
-                        element={<Desligamento />}
-                    />
+                        <Route
+                            path="/desligamento"
+                            element={<Desligamento />}
+                        />
 
-                    <Route
-                        path="/usuarios"
-                        element={<Usuarios />}
-                    />
+                        <Route
+                            path="/usuarios"
+                            element={<Usuarios />}
+                        />
 
-                    <Route
-                        path="/turmas"
-                        element={<Turmas />}
-                    />
+                        <Route
+                            path="/turmas"
+                            element={<Turmas />}
+                        />
 
-                    <Route
-                        path="/creditos"
-                        element={<Creditos />}
-                    />
+                        <Route
+                            path="/creditos"
+                            element={<Creditos />}
+                        />
+                    </Route>
                 </Route>
             </Routes>
         </BrowserRouter>

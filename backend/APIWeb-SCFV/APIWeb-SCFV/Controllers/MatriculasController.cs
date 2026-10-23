@@ -6,11 +6,13 @@ using APIWeb_SCFV.Models.DTOs.Matriculas;
 using APIWeb_SCFV.Models.Matriculas;
 using APIWeb_SCFV.Models.Enums;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Authorization;
 
 namespace APIWeb_SCFV.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [Authorize]
     public class MatriculasController : ControllerBase
     {
         private readonly AppDbContext _context;
