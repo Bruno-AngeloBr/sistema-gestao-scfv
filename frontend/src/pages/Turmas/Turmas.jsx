@@ -1,6 +1,7 @@
 
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { alunosExemplo } from '../../data/alunos'
 import './Turmas.css'
 
 const faixasEtarias = [
@@ -61,9 +62,10 @@ function Turmas() {
     const [filtroFaixa, setFiltroFaixa] = useState('')
     const [filtroEducador, setFiltroEducador] = useState('')
     const [filtroPeriodo, setFiltroPeriodo] = useState('')
-    const [participanteNome, setParticipanteNome] = useState('')
+    const [buscaAluno, setBuscaAluno] = useState('')
+    const [alunoInscricaoId, setAlunoInscricaoId] = useState('')
     const [turmaInscricao, setTurmaInscricao] = useState('')
-    const [atividadeInscricao, setAtividadeInscricao] = useState('')
+    const [atividadesInscricao, setAtividadesInscricao] = useState([])
 
     const [formulario, setFormulario] = useState({
         faixaEtaria: '',
@@ -73,6 +75,16 @@ function Turmas() {
 
     const turmaInscricaoAtual = turmas.find(
         (turma) => String(turma.id) === turmaInscricao
+    )
+
+    const alunosFiltrados = alunosExemplo.filter((aluno) =>
+        aluno.nome.toLocaleLowerCase('pt-BR').includes(
+            buscaAluno.trim().toLocaleLowerCase('pt-BR')
+        )
+    )
+
+    const alunoInscricao = alunosExemplo.find(
+        (aluno) => String(aluno.id) === alunoInscricaoId
     )
 
     const turmasFiltradas = turmas.filter((turma) => {
@@ -167,21 +179,28 @@ function Turmas() {
         setFiltroFaixa('')
         setFiltroEducador('')
         setFiltroPeriodo('')
-        setParticipanteNome('')
+        setBuscaAluno('')
+        setAlunoInscricaoId('')
         setTurmaInscricao('')
-        setAtividadeInscricao('')
+        setAtividadesInscricao([])
     }
 
     function inscreverParticipante(event) {
         event.preventDefault()
         setMensagem('')
 
-        if (!participanteNome.trim() || !turmaInscricaoAtual || !atividadeInscricao) {
-            setMensagem('Preencha o nome, a turma e selecione uma atividade.')
+        if (
+            !alunoInscricao ||
+            !turmaInscricaoAtual ||
+            atividadesInscricao.length === 0
+        ) {
+            setMensagem('Selecione um aluno, uma turma e pelo menos uma atividade.')
             return
         }
 
-        setMensagem('Seleção pronta para integração com o cadastro do participante.')
+        setMensagem(
+            `Seleção pronta para integração com o cadastro de ${alunoInscricao.nome}: ${atividadesInscricao.join(', ')}.`
+        )
     }
 
     return (
@@ -478,18 +497,47 @@ function Turmas() {
                 <section className="turmas-card">
                     <div className="turmas-card-heading">
                         <h2>Cadastro de turma/atividades</h2>
-                        <p>Selecione o participante, a turma e uma atividade com vaga disponível.</p>
+                        <p>Encontre o aluno, selecione a turma e escolha as atividades com vagas disponíveis.</p>
                     </div>
 
                     <form className="turmas-inscricao" onSubmit={inscreverParticipante}>
                         <label className="turmas-campo">
-                            Nome:
+                            Buscar aluno:
                             <input
                                 type="text"
-                                value={participanteNome}
-                                onChange={(event) => setParticipanteNome(event.target.value)}
-                                required
+                                value={buscaAluno}
+                                onChange={(event) => {
+                                    setBuscaAluno(event.target.value)
+                                    setAlunoInscricaoId('')
+                                    setMensagem('')
+                                }}
+                                placeholder="Digite o nome do aluno..."
+                                autoComplete="off"
                             />
+                        </label>
+
+                        <label className="turmas-campo">
+                            Aluno cadastrado:
+                            <select
+                                value={alunoInscricaoId}
+                                onChange={(event) => {
+                                    setAlunoInscricaoId(event.target.value)
+                                    setMensagem('')
+                                }}
+                                required
+                            >
+                                <option value="">Selecione um aluno</option>
+                                {alunosFiltrados.map((aluno) => (
+                                    <option key={aluno.id} value={aluno.id}>
+                                        {aluno.nome}
+                                    </option>
+                                ))}
+                                {alunosFiltrados.length === 0 && (
+                                    <option value="" disabled>
+                                        Nenhum aluno encontrado
+                                    </option>
+                                )}
+                            </select>
                         </label>
 
                         <label className="turmas-campo">
@@ -498,7 +546,7 @@ function Turmas() {
                                 value={turmaInscricao}
                                 onChange={(event) => {
                                     setTurmaInscricao(event.target.value)
-                                    setAtividadeInscricao('')
+                                    setAtividadesInscricao([])
                                     setMensagem('')
                                 }}
                                 required
@@ -516,7 +564,11 @@ function Turmas() {
                             <fieldset className="turmas-inscricao-atividades">
                                 <legend>Escolher atividades</legend>
                                 <span className="turmas-inscricao-vagas-titulo">Vagas restantes</span>
-                                {turmaInscricaoAtual.atividades.map((atividade) => {
+                                {turmaInscricaoAtual.atividades.length === 0 ? (
+                                    <p className="turmas-mensagem">
+                                        Esta turma ainda não possui atividades configuradas.
+                                    </p>
+                                ) : turmaInscricaoAtual.atividades.map((atividade) => {
                                     const vagas = Math.max(
                                         0,
                                         atividade.vagasMaximas - atividade.vagasOcupadas
@@ -528,13 +580,21 @@ function Turmas() {
                                             key={atividade.nome}
                                         >
                                             <input
-                                                type="radio"
-                                                name="atividadeInscricao"
+                                                type="checkbox"
+                                                name="atividadesInscricao"
                                                 value={atividade.nome}
-                                                checked={atividadeInscricao === atividade.nome}
+                                                checked={atividadesInscricao.includes(atividade.nome)}
                                                 disabled={vagas === 0}
-                                                onChange={(event) => setAtividadeInscricao(event.target.value)}
-                                                required
+                                                onChange={(event) => {
+                                                    setAtividadesInscricao((atuais) =>
+                                                        event.target.checked
+                                                            ? [...atuais, atividade.nome]
+                                                            : atuais.filter(
+                                                                  (nome) => nome !== atividade.nome
+                                                              )
+                                                    )
+                                                    setMensagem('')
+                                                }}
                                             />
                                             <span>{atividade.nome}</span>
                                             <span>{vagas}</span>

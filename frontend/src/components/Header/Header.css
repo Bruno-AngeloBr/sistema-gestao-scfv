@@ -18,45 +18,11 @@
 }
 
 .header-logo {
-    display: flex;
-    width: 110px;
+    display: block;
+    width: 100px;
+    height: 76px;
     flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
-    gap: 2px;
-    color: #477b45;
-    font-size: 21px;
-    font-weight: 900;
-    letter-spacing: -1px;
-    line-height: 1;
-}
-
-.header-logo span:nth-child(2) {
-    color: #332f98;
-}
-
-.header-logo span:nth-child(3) {
-    color: #e4c51b;
-}
-
-.header-logo span:nth-child(4) {
-    color: #d12b2b;
-}
-
-.header-logo::after {
-    content: "";
-    position: absolute;
-    width: 82px;
-    height: 28px;
-    margin-top: 36px;
-    border-bottom: 2px solid #bd2175;
-    border-radius: 0 0 50% 50%;
-    pointer-events: none;
-}
-
-.header-logo {
-    position: relative;
-    flex-shrink: 0;
+    object-fit: contain;
 }
 
 .header-title {
@@ -96,8 +62,8 @@
     }
 
     .header-logo {
-        width: 64px;
-        font-size: 17px;
+        width: 68px;
+        height: 54px;
     }
 
     .header-title {
@@ -118,8 +84,8 @@
     }
 
     .header-logo {
-        width: 48px;
-        font-size: 14px;
+        width: 52px;
+        height: 44px;
     }
 
     .header-title {

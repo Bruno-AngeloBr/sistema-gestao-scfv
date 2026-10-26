@@ -1,5 +1,6 @@
 
 import './Dashboard.css'
+import bannerCriancas from '../../assets/criancas-scfv.png'
 
 function Dashboard() {
     return (
@@ -24,6 +25,11 @@ function Dashboard() {
                     Fortalecimento de Vínculos.
                 </p>
             </section>
+            <img
+                className="dashboard-banner"
+                src={bannerCriancas}
+                alt=""
+            />
         </main>
     )
 }
