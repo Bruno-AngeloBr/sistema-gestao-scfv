@@ -13,7 +13,6 @@
         public string Bairro { get; set; }
 
         // Necessidade
-        public bool PossuiNecessidade { get; set; }
         public string? DescricaoNecessidade { get; set; }
 
         // Dados dos responsáveis

@@ -74,7 +74,6 @@ namespace APIWeb_SCFV.Controllers
             {
                 Endereco = dto.Identificacao.Endereco,
                 Bairro = dto.Identificacao.Bairro,
-                PossuiNecessidade = dto.Identificacao.PossuiNecessidade,
                 DescricaoNecessidade = dto.Identificacao.DescricaoNecessidade,
 
                 NomeDoResponsavel1 = dto.Identificacao.NomeDoResponsavel1,
@@ -160,7 +159,6 @@ namespace APIWeb_SCFV.Controllers
                     {
                         m.Identificacao.Endereco,
                         m.Identificacao.Bairro,
-                        m.Identificacao.PossuiNecessidade,
                         m.Identificacao.DescricaoNecessidade,
 
                         m.Identificacao.NomeDoResponsavel1,

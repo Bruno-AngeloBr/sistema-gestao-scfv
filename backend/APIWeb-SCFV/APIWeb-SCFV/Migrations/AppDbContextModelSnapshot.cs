@@ -555,9 +555,6 @@ namespace APIWeb_SCFV.Migrations
                     b.Property<bool>("Outros")
                         .HasColumnType("tinyint(1)");
 
-                    b.Property<bool>("PossuiNecessidade")
-                        .HasColumnType("tinyint(1)");
-
                     b.Property<string>("PrincipalResponsavelDiaADia")
                         .IsRequired()
                         .HasColumnType("longtext");
