@@ -1,4 +1,6 @@
 import './Creditos.css'
+import logoUnisagrado from '../../assets/unisagrado.png'
+import logoUnisagradoExtensao from '../../assets/unisagrado-extensao.png'
 
 const integrantes = [
     'Bruno Ângelo de Camargo Abreu',
@@ -47,6 +49,17 @@ function Creditos() {
                     Felipe Grael Tinós e Profª. Esp. Camila Pellizon Floret
                 </p>
             </section>
+
+            <footer className="creditos-marcas">
+                <img
+                    src={logoUnisagrado}
+                    alt="Unisagrado — Ensino Superior de Excelência"
+                />
+                <img
+                    src={logoUnisagradoExtensao}
+                    alt="Unisagrado — Coordenadoria de Extensão"
+                />
+            </footer>
         </main>
     )
 }

@@ -8,7 +8,6 @@ import CondicoesDeVida from './sections/CondicoesDeVida'
 import Desenvolvimento from './sections/Desenvolvimento'
 import Expectativas from './sections/Expectativas'
 import ChecklistTecnico from './sections/ChecklistTecnico'
-import Atividades from './sections/Atividades'
 
 import './Matricula.css'
 
@@ -26,8 +25,7 @@ function Matricula() {
         { nome: 'Condições de Vida e Rotina', componente: <CondicoesDeVida /> },
         { nome: 'Desenvolvimento e Comportamento', componente: <Desenvolvimento /> },
         { nome: 'Expectativas', componente: <Expectativas /> },
-        { nome: 'Checklist Técnico', componente: <ChecklistTecnico /> },
-        { nome: 'Atividades', componente: <Atividades /> }
+        { nome: 'Checklist Técnico', componente: <ChecklistTecnico /> }
     ]
 
     function trocarSecao(indice) {

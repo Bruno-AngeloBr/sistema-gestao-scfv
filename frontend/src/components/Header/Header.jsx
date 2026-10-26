@@ -1,14 +1,14 @@
 import './Header.css'
+import logoFundacao from '../../assets/fundacao-amigos.png'
 
 function Header() {
     return (
         <header className="header">
-            <div className="header-logo" aria-label="Identidade do SCFV">
-                <span>S</span>
-                <span>C</span>
-                <span>F</span>
-                <span>V</span>
-            </div>
+            <img
+                className="header-logo"
+                src={logoFundacao}
+                alt="Fundação Amigos de João Bidu"
+            />
 
             <h1 className="header-title">
                 FUNDAÇÃO AMIGOS DE JOÃO BIDÚ

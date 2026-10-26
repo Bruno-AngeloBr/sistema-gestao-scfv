@@ -3,6 +3,8 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import './Login.css'
 import { requisicaoApi } from '../../services/api'
+import logoFundacao from '../../assets/fundacao-amigos.png'
+import bannerCriancas from '../../assets/criancas-scfv.png'
 
 function Login() {
     const navigate = useNavigate()
@@ -61,11 +63,20 @@ function Login() {
     return (
         <main className="login-page">
             <header className="login-brand">
-                <div className="login-logo" aria-label="Fundação Amigos de João Bidú">
-                    FUNDAÇÃO
-                    <strong>AMIGOS DE JOÃO BIDÚ</strong>
-                </div>
-                <h1>CADASTRO DE USUÁRIOS</h1>
+                <img
+                    className="login-logo"
+                    src={logoFundacao}
+                    alt="Fundação Amigos de João Bidu"
+                />
+                <h1 className="login-title">
+                    Acesso ao sistema de gestão do SCFV
+                </h1>
+                <span className="login-scfv" aria-label="SCFV">
+                    <span>S</span>
+                    <span>C</span>
+                    <span>F</span>
+                    <span>V</span>
+                </span>
             </header>
 
             <section className="login-container">
@@ -146,12 +157,6 @@ function Login() {
                 </form>
 
                 <div className="login-footer">
-                    <span className="login-scfv" aria-label="SCFV">
-                        <span>S</span>
-                        <span>C</span>
-                        <span>F</span>
-                        <span>V</span>
-                    </span>
                     <button
                         type="button"
                         className="login-back"
@@ -161,6 +166,11 @@ function Login() {
                     </button>
                 </div>
             </section>
+            <img
+                className="login-banner"
+                src={bannerCriancas}
+                alt=""
+            />
         </main>
     )
 }
