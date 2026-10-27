@@ -68,12 +68,7 @@ function Identificacao() {
                         Bairro
                         <input type="text" name="bairro" required/>
                     </label>
-
-                    <label className="campo-identificacao">
-                        Turma no SCFV
-                        <input type="text" name="turmaSCFV" required/>
-                    </label>
-
+                    
                     <label className="campo-identificacao campo-largo">
                         A criança ou adolescente possui alguma necessidade
                         específica? Qual?

@@ -76,6 +76,7 @@ builder.Services.AddSwaggerGen(options =>
     });
 });
 
+
 builder.Services.AddDbContext<AppDbContext>(options =>
 {
     options.UseMySql(

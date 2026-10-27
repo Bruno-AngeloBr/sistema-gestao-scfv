@@ -27,8 +27,6 @@ namespace APIWeb_SCFV.Models.DTOs.Matriculas
 
         public string Bairro { get; set; } = string.Empty;
 
-        public bool PossuiNecessidade { get; set; }
-
         public string? DescricaoNecessidade { get; set; }
 
         public string NomeDoResponsavel1 { get; set; } = string.Empty;
