@@ -229,6 +229,120 @@ function Matricula() {
             orientacoesEspecificas: textoSaude('orientacoesEquipe') || null
         };
 
+        // Composicao familiar
+        const textoFamiliar = (nome) =>
+            String(dados.get(nome) ?? '').trim();
+
+        const familiares = [1, 2, 3, 4, 5]
+            .map((numero) => {
+                const nome = textoFamiliar(`moradorNome${numero}`);
+                const vinculo = textoFamiliar(`moradorVinculo${numero}`);
+                const idadeTexto = textoFamiliar(`moradorIdade${numero}`);
+                const escolaridade = textoFamiliar(`moradorEscolaridade${numero}`);
+
+                // Ignora linhas totalmente vazias.
+                if (!nome && !vinculo && !idadeTexto && !escolaridade) {
+                    return null;
+                }
+
+                return {
+                    nome,
+                    vinculo,
+                    idade: idadeTexto ? Number(idadeTexto) : 0,
+                    escolaridade: escolaridade || null
+                };
+            })
+            .filter((familiar) => familiar !== null);
+
+        const payloadComposicaoFamiliar = {
+            descricaoOrganizacaoFamilia:
+                textoFamiliar('organizacaoFamiliar') || null,
+
+            outrasPessoasQueAuxiliam:
+                textoFamiliar('detalhesRedeApoio') || null,
+
+            membrosEmSituacaoDeDificuldade:
+                textoFamiliar('situacoesFamiliares') || null,
+
+            familiares
+        };
+
+        // Condicoes Vida e Rotina       
+        const textoCondicoes = (nome) =>
+            String(dados.get(nome) ?? '').trim();
+
+        const dificuldades = dados.getAll('dificuldadesFamilia');
+
+        const payloadCondicoesVida = {
+            tipoMoradiaPropria:
+                textoCondicoes('tipoMoradia') === 'propria',
+
+            tipoMoradiaAlugada:
+                textoCondicoes('tipoMoradia') === 'alugada',
+
+            tipoMoradiaCedida:
+                textoCondicoes('tipoMoradia') === 'cedida',
+
+            numeroDeComodos:
+                Number(textoCondicoes('quantidadeComodos')) || 0,
+
+            descricaoRotinaDiaria:
+                textoCondicoes('rotinaDiaria') || null,
+
+            comQuemFicaForaDaEscola:
+                textoCondicoes('cuidadorPeriodo') || null,
+
+            dificuldadeFamiliaFinanceira:
+                dificuldades.includes('financeira'),
+
+            dificuldadeFamiliaMoradia:
+                dificuldades.includes('moradia'),
+
+            dificuldadeFamiliaAlimentacao:
+                dificuldades.includes('alimentacao'),
+
+            dificuldadeFamiliaAcessoServicos:
+                dificuldades.includes('acesso-servicos'),
+
+            dificuldadeFamiliaOutro:
+                dificuldades.includes('outros')
+                    ? textoCondicoes('outraDificuldade') || 'Outros'
+                    : null,
+
+            familiaPossuiRedeApoio:
+                textoCondicoes('redeApoio') || null,
+
+            possuiMatriculaEscola:
+                textoCondicoes('matriculadoEscola') === 'sim',
+
+            anoSerie:
+                textoCondicoes('anoSerie') || null,
+
+            turno:
+                textoCondicoes('turnoEscolar') || null,
+
+            frequentaEscolaRegularmente:
+                textoCondicoes('frequenciaRegular') === 'sim',
+
+            apresentouFaltasFrequentes:
+                textoCondicoes('faltasFrequentes') === 'sim',
+
+            descricaoMotivo:
+                textoCondicoes('motivoFaltas') || null,
+
+            descricaoDificuldadeAprendizagem:
+                textoCondicoes('dificuldadesAprendizagem') || null,
+
+            descricaoProblemaComportamento:
+                textoCondicoes('problemasComportamento') || null,
+
+            descricaoEscolaJaAcionouPais:
+                textoCondicoes('contatoEscola') || null,
+
+            relacaoColegasProfessores:
+                textoCondicoes('relacaoEscola') || null
+        };
+
         // 6. Enviar para o backend
         setSalvando(true)
         setMensagem('')
@@ -254,7 +368,19 @@ function Matricula() {
                 method: 'PUT',
                 body: JSON.stringify(payloadSaude)
             });
-            
+
+            await requisicaoApi(`/api/Matriculas/${matriculaId}/composicao-familiar`, {
+                    method: 'PUT',
+                    body: JSON.stringify(payloadComposicaoFamiliar)
+                }
+            );
+
+            await requisicaoApi(`/api/Matriculas/${matriculaId}/condicoes-vida-rotina`, {
+                    method: 'PUT',
+                    body: JSON.stringify(payloadCondicoesVida)
+                }
+            );
+
             setTipoMensagem('sucesso')
             setMensagem(
                 `Matrícula inicial salva com sucesso! Número: ${resposta.matriculaId}.`
