@@ -193,6 +193,42 @@ function Matricula() {
             return
         }
 
+        // Saúde
+
+        const textoSaude = (nome) =>
+        String(dados.get(nome) ?? '').trim();
+
+        const acompanhamentos = dados.getAll('acompanhamentos');
+        const diagnosticos = dados.getAll('diagnosticos');
+
+        const payloadSaude = {
+            possuiAlergia: textoSaude('possuiAlergia') === 'sim',
+            descricaoAlergia: textoSaude('detalhesAlergia') || null,
+
+            usaMedicacaoContinua: textoSaude('usaMedicacao') === 'sim',
+            descricaoMedicacao: textoSaude('detalhesMedicacao') || null,
+
+            possuiCondicaoSaude: textoSaude('possuiCondicaoSaude') === 'sim',
+            descricaoCondicaoSaude: textoSaude('detalhesCondicaoSaude') || null,
+
+            teveInternacao: textoSaude('teveInternacao') === 'sim',
+            descricaoInternacao: textoSaude('detalhesInternacao') || null,
+
+            acompanhamentoPsicologo: acompanhamentos.includes('psicologo'),
+            acompanhamentoPsiquiatra: acompanhamentos.includes('psiquiatra'),
+            acompanhamentoNeurologista: acompanhamentos.includes('neurologista'),
+            outroAcompanhamento: textoSaude('outroAcompanhamento') || null,
+
+            possuiLaudoDiagnostico: diagnosticos.length > 0,
+            tdah: diagnosticos.includes('tdah'),
+            tea: diagnosticos.includes('tea'),
+            di: diagnosticos.includes('di'),
+            toc: diagnosticos.includes('toc'),
+            outroDiagnostico: textoSaude('outroDiagnostico') || null,
+
+            orientacoesEspecificas: textoSaude('orientacoesEquipe') || null
+        };
+
         // 6. Enviar para o backend
         setSalvando(true)
         setMensagem('')
@@ -210,7 +246,15 @@ function Matricula() {
                 )
             }
 
+            const matriculaId = resposta.matriculaId;
             setMatriculaId(resposta.matriculaId)
+
+            // Salvar os dados da seção Saúde
+            await requisicaoApi(`/api/Matriculas/${matriculaId}/saude`, {
+                method: 'PUT',
+                body: JSON.stringify(payloadSaude)
+            });
+            
             setTipoMensagem('sucesso')
             setMensagem(
                 `Matrícula inicial salva com sucesso! Número: ${resposta.matriculaId}.`
