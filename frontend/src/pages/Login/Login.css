@@ -187,29 +187,6 @@
     line-height: 1.5;
 }
 
-.login-footer {
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    min-height: 32px;
-    padding-top: 4px;
-}
-
-.login-back {
-    padding: 6px 10px;
-    border: 1px solid #d5ddd7;
-    border-radius: 5px;
-    background: #fff;
-    color: #4c5b50;
-    font-size: 12px;
-    cursor: pointer;
-}
-
-.login-back:hover {
-    background: #f3f6f3;
-}
-
 .login-banner {
     display: block;
     width: min(100%, 100vw);

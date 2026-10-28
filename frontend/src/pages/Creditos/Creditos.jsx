@@ -4,7 +4,6 @@ import logoUnisagradoExtensao from '../../assets/unisagrado-extensao.png'
 
 const integrantes = [
     'Bruno Ângelo de Camargo Abreu',
-    'Cézar Augusto de Alice Vieira',
     'Eduardo Merlin Simão',
     'Fábio Issamu Takizawa',
     'Yngrid Talita Ferreira Florêncio Peres',
