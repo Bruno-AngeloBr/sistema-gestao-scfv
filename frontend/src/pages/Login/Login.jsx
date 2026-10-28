@@ -155,16 +155,6 @@ function Login() {
                         Entrar
                     </button>
                 </form>
-
-                <div className="login-footer">
-                    <button
-                        type="button"
-                        className="login-back"
-                        onClick={() => navigate(-1)}
-                    >
-                        Voltar
-                    </button>
-                </div>
             </section>
             <img
                 className="login-banner"

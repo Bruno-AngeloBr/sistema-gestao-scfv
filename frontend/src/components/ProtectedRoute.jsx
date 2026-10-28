@@ -5,7 +5,7 @@ function ProtectedRoute() {
     const token = sessionStorage.getItem('token')
 
     if (!token) {
-        return <Navigate to="/login" replace />
+        //return <Navigate to="/login" replace />
     }
 
     return <Outlet />
