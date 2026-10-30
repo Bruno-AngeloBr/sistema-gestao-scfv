@@ -77,6 +77,10 @@ namespace APIWeb_SCFV.Migrations
                     b.Property<bool>("BaixaFrequenciaEscolar")
                         .HasColumnType("tinyint(1)");
 
+                    b.Property<string>("ClassificacaoTecnica")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
                     b.Property<bool>("ConflitosFamiliares")
                         .HasColumnType("tinyint(1)");
 
@@ -396,9 +400,6 @@ namespace APIWeb_SCFV.Migrations
                     b.Property<bool>("ABDA")
                         .HasColumnType("tinyint(1)");
 
-                    b.Property<bool>("AceitarTermoResponsabilidade")
-                        .HasColumnType("tinyint(1)");
-
                     b.Property<string>("AtividadeOutros")
                         .HasColumnType("longtext");
 
@@ -421,8 +422,17 @@ namespace APIWeb_SCFV.Migrations
                         .IsRequired()
                         .HasColumnType("longtext");
 
+                    b.Property<bool>("InformarAusenciasDesistencia")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<bool>("ManterDadosAtualizados")
+                        .HasColumnType("tinyint(1)");
+
                     b.Property<int>("MatriculaId")
                         .HasColumnType("int");
+
+                    b.Property<bool>("ParticiparAtividadesPropostas")
+                        .HasColumnType("tinyint(1)");
 
                     b.Property<string>("PorqueDaInscricao")
                         .IsRequired()
@@ -439,6 +449,9 @@ namespace APIWeb_SCFV.Migrations
                         .HasColumnType("tinyint(1)");
 
                     b.Property<bool>("PrefereWhatsapp")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<bool>("RespeitarNormasServico")
                         .HasColumnType("tinyint(1)");
 
                     b.Property<bool>("Robotica")

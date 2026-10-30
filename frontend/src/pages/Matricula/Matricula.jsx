@@ -343,6 +343,199 @@ function Matricula() {
                 textoCondicoes('relacaoEscola') || null
         };
 
+        // Desenvolvimento e Comportamento
+        const textoDesenvolvimento = (nome) =>
+            String(dados.get(nome) ?? '').trim();
+
+        const comportamentos = dados.getAll('comportamentos');
+        const situacoesAtencao = dados.getAll('situacoesAtencao');
+        const servicosAcompanhamento = dados.getAll('servicosAcompanhamento');
+
+        const payloadDesenvolvimento = {
+            descricaoGeral:
+                textoDesenvolvimento('descricaoParticipante') || null,
+
+            expressaSentimentoComFacilidade:
+                textoDesenvolvimento('expressaSentimentos') === 'sim',
+
+            timidezExcessiva: comportamentos.includes('timidez'),
+            agressividade: comportamentos.includes('agressividade'),
+            isolamento: comportamentos.includes('isolamento'),
+            agitacao: comportamentos.includes('agitacao'),
+            ansiedade: comportamentos.includes('ansiedade'),
+
+            apresentaOutros: comportamentos.includes('outros')
+                ? textoDesenvolvimento('outrosComportamentos') || 'Outros'
+                : null,
+
+            possuiMudancasRecentes:
+                textoDesenvolvimento('mudancasComportamento') || null,
+
+            comoReageRegras:
+                textoDesenvolvimento('reacaoRegras') || null,
+
+            relacaoComResponsaveis:
+                textoDesenvolvimento('relacaoResponsaveis') || null,
+
+            possuiMomentosFamilia:
+                textoDesenvolvimento('convivenciaFamiliar') || null,
+
+            possuiConflitosFrequentes:
+                textoDesenvolvimento('conflitosFamiliares') || null,
+
+            familiaPossuiSituacaoRuimRecente:
+                textoDesenvolvimento('situacaoDificil') === 'sim',
+
+            houveViolenciaDomestica:
+                situacoesAtencao.includes('violencia-domestica'),
+
+            houveNegligencia:
+                situacoesAtencao.includes('negligencia'),
+
+            houveTrabalhoInfantil:
+                situacoesAtencao.includes('trabalho-infantil'),
+
+            houveUsoDeDrogasAlcool:
+                situacoesAtencao.includes('alcool-drogas'),
+
+            houveReclusosEgressosDaPrisao:
+                situacoesAtencao.includes('membros-reclusos'),
+
+            houveOutros: situacoesAtencao.includes('outros')
+                ? textoDesenvolvimento('outrasSituacoesAtencao') || 'Outros'
+                : null,
+
+            familiaFoiAcompanhada: servicosAcompanhamento.length > 0,
+
+            cras: servicosAcompanhamento.includes('cras'),
+            creas: servicosAcompanhamento.includes('creas'),
+
+            conselhoTutelar:
+                servicosAcompanhamento.includes('conselho-tutelar'),
+
+            saude: servicosAcompanhamento.includes('saude'),
+
+            acompanhadaOutros: servicosAcompanhamento.includes('outros')
+                ? textoDesenvolvimento('outrosServicosAcompanhamento') || 'Outros'
+                : null,
+
+            informacaoImportante:
+                textoDesenvolvimento('informacoesAcolhimento') || null
+        };
+
+        // Expectativa
+        const textoExpectativa = (nome) =>
+            String(dados.get(nome) ?? '').trim();
+
+        const preferenciasContato = dados.getAll('preferenciaContato');
+        const outrasInstituicoes = dados.getAll('outraInstituicao');
+        const compromissos = dados.getAll('compromissos');
+
+        const payloadExpectativa = {
+            porqueDaInscricao:
+                textoExpectativa('motivoInscricao'),
+
+            expectativaDeDesenvolvimento:
+                textoExpectativa('expectativasServico'),
+
+            disponibilidadeReunioesAtividades:
+                textoExpectativa('disponibilidadeParticipacao') === 'sim',
+
+            prefereWhatsapp:
+                preferenciasContato.includes('whatsapp'),
+
+            prefereLigacao:
+                preferenciasContato.includes('ligacao'),
+
+            prefereRecado:
+                preferenciasContato.includes('recado'),
+
+            dificuldadeParaParticipar:
+                textoExpectativa('dificuldadeParticipacao'),
+
+            possuiOutraAtividade:
+                textoExpectativa('participaOutraAtividade'),
+
+            abda:
+                outrasInstituicoes.includes('abda'),
+
+            robotica:
+                outrasInstituicoes.includes('robotica'),
+
+            atividadeOutros:
+                outrasInstituicoes.includes('outros')
+                    ? textoExpectativa('outraInstituicaoDescricao') || null
+                    : null,
+
+            diasDaSemana:
+                textoExpectativa('diasOutraAtividade'),
+
+            horario:
+                textoExpectativa('horariosOutraAtividade'),
+
+            manterDadosAtualizados:
+                compromissos.includes('dados-atualizados'),
+
+            informarAusenciasDesistencia:
+                compromissos.includes('informar-ausencias'),
+
+            participarAtividadesPropostas:
+                compromissos.includes('participar-atividades'),
+
+            respeitarNormasServico:
+                compromissos.includes('respeitar-normas')
+        };
+
+        // Checklist Tecnico
+        const textoChecklist = (nome) =>
+            String(dados.get(nome) ?? '').trim();
+
+        const itensChecklist = dados.getAll('checklistTecnico');
+
+        const payloadChecklist = {
+            violacaoDireitos:
+                itensChecklist.includes('violacao_direitos'),
+
+            negligencia:
+                itensChecklist.includes('negligencia'),
+
+            violencia:
+                itensChecklist.includes('violencia'),
+
+            abandono:
+                itensChecklist.includes('abandono'),
+
+            baixaFrequenciaEscolar:
+                itensChecklist.includes('baixa_frequencia'),
+
+            vulnerabilidadeSocioeconomica:
+                itensChecklist.includes('vulnerabilidade'),
+
+            conflitosFamiliares:
+                itensChecklist.includes('conflitos_familiares'),
+
+            sobrecargaResponsavel:
+                itensChecklist.includes('sobrecarga_responsavel'),
+
+            dificuldadeSocializacao:
+                itensChecklist.includes('dificuldade_socializacao'),
+
+            problemasComportamento:
+                itensChecklist.includes('problemas_comportamentais'),
+
+            poucaParticipacaoFamiliar:
+                itensChecklist.includes('pouca_participacao'),
+
+            classificacaoTecnica:
+                textoChecklist('classificacaoTecnica'),
+
+            encaminhamentoSugerido:
+                textoChecklist('encaminhamentosTecnicos'),
+
+            observacaoTecnica:
+                textoChecklist('observacaoTecnica')
+        };
+
         // 6. Enviar para o backend
         setSalvando(true)
         setMensagem('')
@@ -378,6 +571,24 @@ function Matricula() {
             await requisicaoApi(`/api/Matriculas/${matriculaId}/condicoes-vida-rotina`, {
                     method: 'PUT',
                     body: JSON.stringify(payloadCondicoesVida)
+                }
+            );
+
+            await requisicaoApi(`/api/Matriculas/${matriculaId}/desenvolvimento-comportamento`, {
+                    method: 'PUT',
+                    body: JSON.stringify(payloadDesenvolvimento)
+                }
+            );
+
+            await requisicaoApi(`/api/Matriculas/${matriculaId}/expectativa`, {
+                    method: 'PUT',
+                    body: JSON.stringify(payloadExpectativa)
+                }
+            );
+
+            await requisicaoApi(`/api/Matriculas/${matriculaId}/checklist-tecnico`, {
+                    method: 'PUT',
+                    body: JSON.stringify(payloadChecklist)
                 }
             );
 

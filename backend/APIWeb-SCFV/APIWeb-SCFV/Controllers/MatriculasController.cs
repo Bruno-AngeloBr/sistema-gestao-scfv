@@ -310,7 +310,10 @@ namespace APIWeb_SCFV.Controllers
                             m.Expectativa.AtividadeOutros,
                             m.Expectativa.DiasDaSemana,
                             m.Expectativa.Horario,
-                            m.Expectativa.AceitarTermoResponsabilidade
+                            m.Expectativa.ManterDadosAtualizados,
+                            m.Expectativa.InformarAusenciasDesistencia,
+                            m.Expectativa.ParticiparAtividadesPropostas,
+                            m.Expectativa.RespeitarNormasServico
                         },
 
                     ChecklistTecnico = m.ChecklistTecnico == null
@@ -328,6 +331,7 @@ namespace APIWeb_SCFV.Controllers
                             m.ChecklistTecnico.DificuldadeSocializacao,
                             m.ChecklistTecnico.ProblemasComportamento,
                             m.ChecklistTecnico.PoucaParticipacaoFamiliar,
+                            m.ChecklistTecnico.ClassificacaoTecnica,
                             m.ChecklistTecnico.EncaminhamentoSugerido,
                             m.ChecklistTecnico.ObservacaoTecnica
                         }
@@ -678,7 +682,10 @@ namespace APIWeb_SCFV.Controllers
             expectativa.DiasDaSemana = dto.DiasDaSemana;
             expectativa.Horario = dto.Horario;
 
-            expectativa.AceitarTermoResponsabilidade = dto.AceitarTermoResponsabilidade;
+            expectativa.ManterDadosAtualizados = dto.ManterDadosAtualizados;
+            expectativa.InformarAusenciasDesistencia = dto.InformarAusenciasDesistencia;
+            expectativa.ParticiparAtividadesPropostas = dto.ParticiparAtividadesPropostas;
+            expectativa.RespeitarNormasServico = dto.RespeitarNormasServico;
 
             await _context.SaveChangesAsync();
 
@@ -726,6 +733,7 @@ namespace APIWeb_SCFV.Controllers
             checklist.ProblemasComportamento = dto.ProblemasComportamento;
             checklist.PoucaParticipacaoFamiliar = dto.PoucaParticipacaoFamiliar;
 
+            checklist.ClassificacaoTecnica = dto.ClassificacaoTecnica;
             checklist.EncaminhamentoSugerido = dto.EncaminhamentoSugerido;
             checklist.ObservacaoTecnica = dto.ObservacaoTecnica;
 

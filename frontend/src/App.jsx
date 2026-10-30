@@ -21,6 +21,7 @@ import Usuarios from './pages/Usuarios/Usuarios'
 import Creditos from './pages/Creditos/Creditos'
 import Turmas from './pages/Turmas/Turmas'
 import ProtectedRoute from './components/ProtectedRoute'
+import VisualizarMatricula from './pages/Alunos/VisualizarMatricula'
 
 function App() {
     return (
@@ -51,6 +52,11 @@ function App() {
                         <Route
                             path="/alunos"
                             element={<Alunos />}
+                        />
+
+                        <Route
+                            path="/alunos/:id"
+                            element={<VisualizarMatricula />}
                         />
 
                         <Route
