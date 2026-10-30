@@ -20,6 +20,9 @@
         public string DiasDaSemana { get; set; } = string.Empty;
         public string Horario { get; set; } = string.Empty;
 
-        public bool AceitarTermoResponsabilidade { get; set; }
+        public bool ManterDadosAtualizados { get; set; }
+        public bool InformarAusenciasDesistencia { get; set; }
+        public bool ParticiparAtividadesPropostas { get; set; }
+        public bool RespeitarNormasServico { get; set; }
     }
 }
