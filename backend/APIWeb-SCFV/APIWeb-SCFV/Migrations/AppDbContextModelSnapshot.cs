@@ -340,6 +340,9 @@ namespace APIWeb_SCFV.Migrations
                     b.Property<bool>("HouveReclusosEgressosDaPrisao")
                         .HasColumnType("tinyint(1)");
 
+                    b.Property<bool>("HouveSeparacoesConflituosas")
+                        .HasColumnType("tinyint(1)");
+
                     b.Property<bool>("HouveTrabalhoInfantil")
                         .HasColumnType("tinyint(1)");
 

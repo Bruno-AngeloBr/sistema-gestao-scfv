@@ -395,6 +395,9 @@ function Matricula() {
             houveTrabalhoInfantil:
                 situacoesAtencao.includes('trabalho-infantil'),
 
+            houveSeparacoesConflituosas:
+                situacoesAtencao.includes('separacoes-conflituosas'),
+
             houveUsoDeDrogasAlcool:
                 situacoesAtencao.includes('alcool-drogas'),
 
