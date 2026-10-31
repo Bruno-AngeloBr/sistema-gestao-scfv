@@ -39,6 +39,55 @@ namespace APIWeb_SCFV.Migrations
                     b.ToTable("Atividades");
                 });
 
+            modelBuilder.Entity("APIWeb_SCFV.Models.Chamada", b =>
+                {
+                    b.Property<int>("ChamadaId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("ChamadaId"));
+
+                    b.Property<DateTime>("Data")
+                        .HasColumnType("date");
+
+                    b.Property<int>("TurmaAtividadeId")
+                        .HasColumnType("int");
+
+                    b.HasKey("ChamadaId");
+
+                    b.HasIndex("TurmaAtividadeId", "Data")
+                        .IsUnique();
+
+                    b.ToTable("Chamadas");
+                });
+
+            modelBuilder.Entity("APIWeb_SCFV.Models.Frequencia", b =>
+                {
+                    b.Property<int>("FrequenciaId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("FrequenciaId"));
+
+                    b.Property<int>("ChamadaId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("MatriculaId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("Presente")
+                        .HasColumnType("tinyint(1)");
+
+                    b.HasKey("FrequenciaId");
+
+                    b.HasIndex("MatriculaId");
+
+                    b.HasIndex("ChamadaId", "MatriculaId")
+                        .IsUnique();
+
+                    b.ToTable("Frequencias");
+                });
+
             modelBuilder.Entity("APIWeb_SCFV.Models.MatriculaAtividade", b =>
                 {
                     b.Property<int>("MatriculaAtividadeId")
@@ -730,6 +779,9 @@ namespace APIWeb_SCFV.Migrations
 
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("TurmaId"));
 
+                    b.Property<int?>("EducadorId")
+                        .HasColumnType("int");
+
                     b.Property<int>("IdadeMaxima")
                         .HasColumnType("int");
 
@@ -741,6 +793,8 @@ namespace APIWeb_SCFV.Migrations
                         .HasColumnType("longtext");
 
                     b.HasKey("TurmaId");
+
+                    b.HasIndex("EducadorId");
 
                     b.ToTable("Turmas");
                 });
@@ -799,6 +853,36 @@ namespace APIWeb_SCFV.Migrations
                     b.ToTable("Usuarios");
                 });
 
+            modelBuilder.Entity("APIWeb_SCFV.Models.Chamada", b =>
+                {
+                    b.HasOne("APIWeb_SCFV.Models.TurmaAtividade", "TurmaAtividade")
+                        .WithMany("Chamadas")
+                        .HasForeignKey("TurmaAtividadeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("TurmaAtividade");
+                });
+
+            modelBuilder.Entity("APIWeb_SCFV.Models.Frequencia", b =>
+                {
+                    b.HasOne("APIWeb_SCFV.Models.Chamada", "Chamada")
+                        .WithMany("Frequencias")
+                        .HasForeignKey("ChamadaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("APIWeb_SCFV.Models.Matriculas.Matricula", "Matricula")
+                        .WithMany()
+                        .HasForeignKey("MatriculaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Chamada");
+
+                    b.Navigation("Matricula");
+                });
+
             modelBuilder.Entity("APIWeb_SCFV.Models.MatriculaAtividade", b =>
                 {
                     b.HasOne("APIWeb_SCFV.Models.Matriculas.Matricula", "Matricula")
@@ -808,7 +892,7 @@ namespace APIWeb_SCFV.Migrations
                         .IsRequired();
 
                     b.HasOne("APIWeb_SCFV.Models.TurmaAtividade", "TurmaAtividade")
-                        .WithMany()
+                        .WithMany("MatriculasAtividades")
                         .HasForeignKey("TurmaAtividadeId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -913,7 +997,8 @@ namespace APIWeb_SCFV.Migrations
 
                     b.HasOne("APIWeb_SCFV.Models.Turma", "Turma")
                         .WithMany("Matriculas")
-                        .HasForeignKey("TurmaId");
+                        .HasForeignKey("TurmaId")
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("Crianca");
 
@@ -931,18 +1016,28 @@ namespace APIWeb_SCFV.Migrations
                     b.Navigation("Matricula");
                 });
 
+            modelBuilder.Entity("APIWeb_SCFV.Models.Turma", b =>
+                {
+                    b.HasOne("APIWeb_SCFV.Models.Usuario", "Educador")
+                        .WithMany()
+                        .HasForeignKey("EducadorId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Educador");
+                });
+
             modelBuilder.Entity("APIWeb_SCFV.Models.TurmaAtividade", b =>
                 {
                     b.HasOne("APIWeb_SCFV.Models.Atividade", "Atividade")
                         .WithMany("TurmasAtividades")
                         .HasForeignKey("AtividadeId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("APIWeb_SCFV.Models.Turma", "Turma")
                         .WithMany("TurmasAtividades")
                         .HasForeignKey("TurmaId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Atividade");
@@ -953,6 +1048,11 @@ namespace APIWeb_SCFV.Migrations
             modelBuilder.Entity("APIWeb_SCFV.Models.Atividade", b =>
                 {
                     b.Navigation("TurmasAtividades");
+                });
+
+            modelBuilder.Entity("APIWeb_SCFV.Models.Chamada", b =>
+                {
+                    b.Navigation("Frequencias");
                 });
 
             modelBuilder.Entity("APIWeb_SCFV.Models.Matriculas.ComposicaoFamiliar", b =>
@@ -990,6 +1090,13 @@ namespace APIWeb_SCFV.Migrations
                     b.Navigation("Matriculas");
 
                     b.Navigation("TurmasAtividades");
+                });
+
+            modelBuilder.Entity("APIWeb_SCFV.Models.TurmaAtividade", b =>
+                {
+                    b.Navigation("Chamadas");
+
+                    b.Navigation("MatriculasAtividades");
                 });
 #pragma warning restore 612, 618
         }

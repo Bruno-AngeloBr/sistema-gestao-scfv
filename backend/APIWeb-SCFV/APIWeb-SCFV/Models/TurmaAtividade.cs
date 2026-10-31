@@ -12,5 +12,8 @@ namespace APIWeb_SCFV.Models
 
         public Turma Turma { get; set; } = null!;
         public Atividade Atividade { get; set; } = null!;
+
+        public List<MatriculaAtividade> MatriculasAtividades { get; set; } = new();
+        public List<Chamada> Chamadas { get; set; } = new();
     }
 }
