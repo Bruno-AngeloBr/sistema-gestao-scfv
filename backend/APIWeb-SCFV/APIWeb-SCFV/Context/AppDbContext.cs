@@ -34,6 +34,10 @@ namespace APIWeb_SCFV.Context
         public DbSet<TurmaAtividade> TurmasAtividades { get; set; }
         public DbSet<MatriculaAtividade> MatriculasAtividades { get; set; }
 
+        // Frequência e chamada
+        public DbSet<Chamada> Chamadas { get; set; }
+        public DbSet<Frequencia> Frequencias { get; set; }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
@@ -97,6 +101,69 @@ namespace APIWeb_SCFV.Context
                     ta.DiaSemana,
                     ta.Periodo
                 })
+                .IsUnique();
+
+            // Educador responsável pela turma
+            modelBuilder.Entity<Turma>()
+                .HasOne(t => t.Educador)
+                .WithMany()
+                .HasForeignKey(t => t.EducadorId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Matrícula pertence a uma turma (opcional)
+            modelBuilder.Entity<Matricula>()
+                .HasOne(m => m.Turma)
+                .WithMany(t => t.Matriculas)
+                .HasForeignKey(m => m.TurmaId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // TurmaAtividade pertence a uma turma
+            modelBuilder.Entity<TurmaAtividade>()
+                .HasOne(ta => ta.Turma)
+                .WithMany(t => t.TurmasAtividades)
+                .HasForeignKey(ta => ta.TurmaId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // TurmaAtividade pertence a uma atividade
+            modelBuilder.Entity<TurmaAtividade>()
+                .HasOne(ta => ta.Atividade)
+                .WithMany(a => a.TurmasAtividades)
+                .HasForeignKey(ta => ta.AtividadeId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Chamada pertence a uma TurmaAtividade
+            modelBuilder.Entity<Chamada>()
+                .HasOne(c => c.TurmaAtividade)
+                .WithMany(ta => ta.Chamadas)
+                .HasForeignKey(c => c.TurmaAtividadeId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Frequência pertence a uma chamada
+            modelBuilder.Entity<Frequencia>()
+                .HasOne(f => f.Chamada)
+                .WithMany(c => c.Frequencias)
+                .HasForeignKey(f => f.ChamadaId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            // Frequência pertence a uma matrícula
+            modelBuilder.Entity<Frequencia>()
+                .HasOne(f => f.Matricula)
+                .WithMany()
+                .HasForeignKey(f => f.MatriculaId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Uma matrícula só pode aparecer uma vez em cada chamada
+            modelBuilder.Entity<Frequencia>()
+                .HasIndex(f => new { f.ChamadaId, f.MatriculaId })
+                .IsUnique();
+
+            // Uma atividade só pode ter uma chamada por data
+            modelBuilder.Entity<Chamada>()
+                .Property(c => c.Data)
+                .HasColumnType("date");
+
+            modelBuilder.Entity<Chamada>()
+                .HasIndex(c => new { c.TurmaAtividadeId, c.Data })
                 .IsUnique();
         }
     }
