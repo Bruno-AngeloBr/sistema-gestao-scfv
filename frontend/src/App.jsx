@@ -60,6 +60,11 @@ function App() {
                         />
 
                         <Route
+                            path="/alunos/:id/editar"
+                            element={<Matricula />}
+                        />
+
+                        <Route
                             path="/chamada"
                             element={<Chamada />}
                         />

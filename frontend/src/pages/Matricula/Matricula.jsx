@@ -1,5 +1,6 @@
 
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { useParams, useNavigate } from 'react-router-dom'
 import { requisicaoApi } from '../../services/api'
 
 import Identificacao from './sections/Identificacao'
@@ -19,6 +20,14 @@ function Matricula() {
     const [salvando, setSalvando] = useState(false)
     const [matriculaId, setMatriculaId] = useState(null)
 
+    // Para edição de matrícula
+    const { id } = useParams()
+    const navigate = useNavigate()
+
+    const modoEdicao = Boolean(id)
+
+    const [carregando, setCarregando] = useState(modoEdicao)
+
     const formularioRef = useRef(null)
 
     const secoes = [
@@ -31,6 +40,294 @@ function Matricula() {
         { nome: 'Checklist Técnico', componente: <ChecklistTecnico /> }
     ]
 
+    // Preenchimento de dados para edição
+    function preencherFormulario(matricula) {
+        const formulario = formularioRef.current
+        if (!formulario) return
+
+        // Preenche campos de texto, números e datas.
+        const campos = {
+            // Identificação
+            nomeCompleto: matricula.crianca?.nomeCompleto,
+            dataNascimento: matricula.crianca?.dataNascimento?.substring(0, 10),
+            idade: matricula.crianca?.idade,
+            sexo: matricula.crianca?.sexo,
+            rgCrianca: matricula.crianca?.rg,
+            cpfCrianca: matricula.crianca?.cpf,
+
+            endereco: matricula.identificacao?.endereco,
+            bairro: matricula.identificacao?.bairro,
+            necessidadeEspecifica: matricula.identificacao?.descricaoNecessidade,
+            nomeResponsavel1: matricula.identificacao?.nomeDoResponsavel1,
+            parentesco1: matricula.identificacao?.grauParentescoResponsavel1,
+            telefone1: matricula.identificacao?.telefoneDoResponsavel1,
+            rgResponsavel1: matricula.identificacao?.rgResponsavel1,
+            cpfResponsavel1: matricula.identificacao?.cpfResponsavel1,
+            profissao1: matricula.identificacao?.profissaoResponsavel1,
+            trabalho1: matricula.identificacao?.localDeTrabalhoResponsavel1,
+            renda1: matricula.identificacao?.rendaMensalResponsavel1,
+            nomeResponsavel2: matricula.identificacao?.nomeDoResponsavel2,
+            parentesco2: matricula.identificacao?.grauParentescoResponsavel2,
+            telefone2: matricula.identificacao?.telefoneResponsavel2,
+            rgResponsavel2: matricula.identificacao?.rgResponsavel2,
+            cpfResponsavel2: matricula.identificacao?.cpfResponsavel2,
+            profissao2: matricula.identificacao?.profissaoResponsavel2,
+            trabalho2: matricula.identificacao?.localDeTrabalhoResponsavel2,
+            renda2: matricula.identificacao?.rendaMensalResponsavel2,
+            responsavelCuidados: matricula.identificacao?.principalResponsavelDiaADia,
+            nis: matricula.identificacao?.numeroNIS,
+            valorBeneficios: matricula.identificacao?.valorBeneficio,
+
+            // Saúde
+            detalhesAlergia: matricula.saude?.descricaoAlergia,
+            detalhesMedicacao: matricula.saude?.descricaoMedicacao,
+            detalhesCondicaoSaude: matricula.saude?.descricaoCondicaoSaude,
+            detalhesInternacao: matricula.saude?.descricaoInternacao,
+            outroAcompanhamento: matricula.saude?.outroAcompanhamento,
+            outroDiagnostico: matricula.saude?.outroDiagnostico,
+            orientacoesEquipe: matricula.saude?.orientacoesEspecificas,
+
+            // Composição familiar
+            organizacaoFamiliar: matricula.composicaoFamiliar?.descricaoOrganizacaoFamilia,
+            detalhesRedeApoio: matricula.composicaoFamiliar?.outrasPessoasQueAuxiliam,
+            situacoesFamiliares: matricula.composicaoFamiliar?.membrosEmSituacaoDeDificuldade,
+
+            // Condições de vida
+            quantidadeComodos: matricula.condicoesVidaRotina?.numeroDeComodos,
+            rotinaDiaria: matricula.condicoesVidaRotina?.descricaoRotinaDiaria,
+            cuidadorPeriodo: matricula.condicoesVidaRotina?.comQuemFicaForaDaEscola,
+            outraDificuldade: matricula.condicoesVidaRotina?.dificuldadeFamiliaOutro,
+            redeApoio: matricula.condicoesVidaRotina?.familiaPossuiRedeApoio,
+            anoSerie: matricula.condicoesVidaRotina?.anoSerie,
+            turnoEscolar: matricula.condicoesVidaRotina?.turno,
+            motivoFaltas: matricula.condicoesVidaRotina?.descricaoMotivo,
+            dificuldadesAprendizagem: matricula.condicoesVidaRotina?.descricaoDificuldadeAprendizagem,
+            problemasComportamento: matricula.condicoesVidaRotina?.descricaoProblemaComportamento,
+            contatoEscola: matricula.condicoesVidaRotina?.descricaoEscolaJaAcionouPais,
+            relacaoEscola: matricula.condicoesVidaRotina?.relacaoColegasProfessores,
+
+            // Desenvolvimento
+            descricaoParticipante: matricula.desenvolvimentoComportamento?.descricaoGeral,
+            outrosComportamentos: matricula.desenvolvimentoComportamento?.apresentaOutros,
+            mudancasComportamento: matricula.desenvolvimentoComportamento?.possuiMudancasRecentes,
+            reacaoRegras: matricula.desenvolvimentoComportamento?.comoReageRegras,
+            relacaoResponsaveis: matricula.desenvolvimentoComportamento?.relacaoComResponsaveis,
+            convivenciaFamiliar: matricula.desenvolvimentoComportamento?.possuiMomentosFamilia,
+            conflitosFamiliares: matricula.desenvolvimentoComportamento?.possuiConflitosFrequentes,
+            outrasSituacoesAtencao: matricula.desenvolvimentoComportamento?.houveOutros,
+            outrosServicosAcompanhamento: matricula.desenvolvimentoComportamento?.acompanhadaOutros,
+            informacoesAcolhimento: matricula.desenvolvimentoComportamento?.informacaoImportante,
+
+            // Expectativas
+            motivoInscricao: matricula.expectativa?.porqueDaInscricao,
+            expectativasServico: matricula.expectativa?.expectativaDeDesenvolvimento,
+            dificuldadeParticipacao: matricula.expectativa?.dificuldadeParaParticipar,
+            outraInstituicaoDescricao: matricula.expectativa?.atividadeOutros,
+            diasOutraAtividade: matricula.expectativa?.diasDaSemana,
+            horariosOutraAtividade: matricula.expectativa?.horario,
+
+            // Checklist
+            classificacaoTecnica: matricula.checklistTecnico?.classificacaoTecnica,
+            encaminhamentosTecnicos: matricula.checklistTecnico?.encaminhamentoSugerido,
+            observacaoTecnica: matricula.checklistTecnico?.observacaoTecnica
+        }
+
+        Object.entries(campos).forEach(([nome, valor]) => {
+            const campo = formulario.elements.namedItem(nome)
+
+            if (campo && valor !== null && valor !== undefined) {
+                campo.value = valor
+            }
+        })
+
+        // Preenche grupos de radio.
+        const radios = {
+            sexo: matricula.crianca?.sexo,
+
+            possuiAlergia: matricula.saude?.possuiAlergia ? 'sim' : 'nao',
+            usaMedicacao: matricula.saude?.usaMedicacaoContinua ? 'sim' : 'nao',
+            possuiCondicaoSaude: matricula.saude?.possuiCondicaoSaude ? 'sim' : 'nao',
+            teveInternacao: matricula.saude?.teveInternacao ? 'sim' : 'nao',
+
+            tipoMoradia: matricula.condicoesVidaRotina?.tipoMoradiaPropria
+                ? 'propria'
+                : matricula.condicoesVidaRotina?.tipoMoradiaAlugada
+                    ? 'alugada'
+                    : matricula.condicoesVidaRotina?.tipoMoradiaCedida
+                        ? 'cedida'
+                        : '',
+
+            matriculadoEscola: matricula.condicoesVidaRotina?.possuiMatriculaEscola ? 'sim' : 'nao',
+            frequenciaRegular: matricula.condicoesVidaRotina?.frequentaEscolaRegularmente ? 'sim' : 'nao',
+            faltasFrequentes: matricula.condicoesVidaRotina?.apresentouFaltasFrequentes ? 'sim' : 'nao',
+
+            expressaSentimentos: matricula.desenvolvimentoComportamento?.expressaSentimentoComFacilidade ? 'sim' : 'nao',
+            situacaoDificil: matricula.desenvolvimentoComportamento?.familiaPossuiSituacaoRuimRecente ? 'sim' : 'nao',
+
+            disponibilidadeParticipacao: matricula.expectativa?.disponibilidadeReunioesAtividades ? 'sim' : 'nao',
+            participaOutraAtividade: matricula.expectativa?.possuiOutraAtividade
+        }
+
+        Object.entries(radios).forEach(([nome, valor]) => {
+            if (valor === null || valor === undefined || valor === '') return
+
+            const opcoes = formulario.querySelectorAll(
+                `input[type="radio"][name="${nome}"]`
+            )
+
+            opcoes.forEach(opcao => {
+                opcao.checked = opcao.value === String(valor)
+            })
+        })
+
+        // Preenche grupos de checkboxes.
+        const grupos = {
+            beneficios: [
+                matricula.identificacao?.bolsaFamilia ? 'bolsa-familia' : null,
+                matricula.identificacao?.bpc ? 'bpc' : null,
+                matricula.identificacao?.auxilioBrasil ? 'auxilio-brasil' : null,
+                matricula.identificacao?.outros ? 'outros' : null
+            ],
+
+            acompanhamentos: [
+                matricula.saude?.acompanhamentoPsicologo ? 'psicologo' : null,
+                matricula.saude?.acompanhamentoPsiquiatra ? 'psiquiatra' : null,
+                matricula.saude?.acompanhamentoNeurologista ? 'neurologista' : null,
+                matricula.saude?.outroAcompanhamento ? 'outro' : null
+            ],
+
+            diagnosticos: [
+                matricula.saude?.tdah ? 'tdah' : null,
+                matricula.saude?.tea ? 'tea' : null,
+                matricula.saude?.di ? 'di' : null,
+                matricula.saude?.toc ? 'toc' : null,
+                matricula.saude?.outroDiagnostico ? 'outro' : null
+            ],
+
+            dificuldadesFamilia: [
+                matricula.condicoesVidaRotina?.dificuldadeFamiliaFinanceira ? 'financeira' : null,
+                matricula.condicoesVidaRotina?.dificuldadeFamiliaMoradia ? 'moradia' : null,
+                matricula.condicoesVidaRotina?.dificuldadeFamiliaAlimentacao ? 'alimentacao' : null,
+                matricula.condicoesVidaRotina?.dificuldadeFamiliaAcessoServicos ? 'acesso-servicos' : null,
+                matricula.condicoesVidaRotina?.dificuldadeFamiliaOutro ? 'outros' : null
+            ],
+
+            comportamentos: [
+                matricula.desenvolvimentoComportamento?.timidezExcessiva ? 'timidez' : null,
+                matricula.desenvolvimentoComportamento?.agressividade ? 'agressividade' : null,
+                matricula.desenvolvimentoComportamento?.isolamento ? 'isolamento' : null,
+                matricula.desenvolvimentoComportamento?.agitacao ? 'agitacao' : null,
+                matricula.desenvolvimentoComportamento?.ansiedade ? 'ansiedade' : null,
+                matricula.desenvolvimentoComportamento?.apresentaOutros ? 'outros' : null
+            ],
+
+            situacoesAtencao: [
+                matricula.desenvolvimentoComportamento?.houveViolenciaDomestica ? 'violencia-domestica' : null,
+                matricula.desenvolvimentoComportamento?.houveNegligencia ? 'negligencia' : null,
+                matricula.desenvolvimentoComportamento?.houveTrabalhoInfantil ? 'trabalho-infantil' : null,
+                matricula.desenvolvimentoComportamento?.houveSeparacoesConflituosas ? 'separacoes-conflituosas' : null,
+                matricula.desenvolvimentoComportamento?.houveUsoDeDrogasAlcool ? 'alcool-drogas' : null,
+                matricula.desenvolvimentoComportamento?.houveReclusosEgressosDaPrisao ? 'membros-reclusos' : null,
+                matricula.desenvolvimentoComportamento?.houveOutros ? 'outros' : null
+            ],
+
+            servicosAcompanhamento: [
+                matricula.desenvolvimentoComportamento?.cras ? 'cras' : null,
+                matricula.desenvolvimentoComportamento?.creas ? 'creas' : null,
+                matricula.desenvolvimentoComportamento?.conselhoTutelar ? 'conselho-tutelar' : null,
+                matricula.desenvolvimentoComportamento?.saude ? 'saude' : null,
+                matricula.desenvolvimentoComportamento?.acompanhadaOutros ? 'outros' : null
+            ],
+
+            outraInstituicao: [
+                matricula.expectativa?.abda ? 'abda' : null,
+                matricula.expectativa?.robotica ? 'robotica' : null,
+                matricula.expectativa?.atividadeOutros ? 'outros' : null
+            ],
+
+            preferenciaContato: [
+                matricula.expectativa?.prefereWhatsapp ? 'whatsapp' : null,
+                matricula.expectativa?.prefereLigacao ? 'ligacao' : null,
+                matricula.expectativa?.prefereRecado ? 'recado' : null
+            ],
+
+            compromissos: [
+                matricula.expectativa?.manterDadosAtualizados ? 'dados-atualizados' : null,
+                matricula.expectativa?.informarAusenciasDesistencia ? 'informar-ausencias' : null,
+                matricula.expectativa?.participarAtividadesPropostas ? 'participar-atividades' : null,
+                matricula.expectativa?.respeitarNormasServico ? 'respeitar-normas' : null
+            ],
+
+            checklistTecnico: [
+                matricula.checklistTecnico?.violacaoDireitos ? 'violacao_direitos' : null,
+                matricula.checklistTecnico?.negligencia ? 'negligencia' : null,
+                matricula.checklistTecnico?.violencia ? 'violencia' : null,
+                matricula.checklistTecnico?.abandono ? 'abandono' : null,
+                matricula.checklistTecnico?.baixaFrequenciaEscolar ? 'baixa_frequencia' : null,
+                matricula.checklistTecnico?.vulnerabilidadeSocioeconomica ? 'vulnerabilidade' : null,
+                matricula.checklistTecnico?.conflitosFamiliares ? 'conflitos_familiares' : null,
+                matricula.checklistTecnico?.sobrecargaResponsavel ? 'sobrecarga_responsavel' : null,
+                matricula.checklistTecnico?.dificuldadeSocializacao ? 'dificuldade_socializacao' : null,
+                matricula.checklistTecnico?.problemasComportamento ? 'problemas_comportamentais' : null,
+                matricula.checklistTecnico?.poucaParticipacaoFamiliar ? 'pouca_participacao' : null
+            ]
+        }
+
+        Object.entries(grupos).forEach(([nome, valores]) => {
+            const selecionados = valores.filter(Boolean)
+
+            formulario.querySelectorAll(
+                `input[type="checkbox"][name="${nome}"]`
+            ).forEach(opcao => {
+                opcao.checked = selecionados.includes(opcao.value)
+            })
+        })
+
+        // Preenche as cinco linhas de familiares.
+        const familiares = matricula.composicaoFamiliar?.familiares ?? []
+
+        familiares.slice(0, 5).forEach((familiar, indice) => {
+            const numero = indice + 1
+
+            const dadosFamiliar = {
+                [`moradorNome${numero}`]: familiar.nome,
+                [`moradorVinculo${numero}`]: familiar.vinculo,
+                [`moradorIdade${numero}`]: familiar.idade,
+                [`moradorEscolaridade${numero}`]: familiar.escolaridade
+            }
+
+            Object.entries(dadosFamiliar).forEach(([nome, valor]) => {
+                const campo = formulario.elements.namedItem(nome)
+                if (campo && valor !== null && valor !== undefined) {
+                    campo.value = valor
+                }
+            })
+        })
+    }
+
+    useEffect(() => {
+        if (!modoEdicao) return
+
+        async function carregarMatricula() {
+            try {
+                const matricula = await requisicaoApi(`/api/Matriculas/${id}`)
+
+                if (!matricula) {
+                    throw new Error('Matrícula não encontrada.')
+                }
+
+                preencherFormulario(matricula)
+                setMatriculaId(Number(id))
+            } catch (erro) {
+                setTipoMensagem('erro')
+                setMensagem(erro.message || 'Não foi possível carregar a matrícula.')
+            } finally {
+                setCarregando(false)
+            }
+        }
+
+        carregarMatricula()
+    }, [id])
 
     function trocarSecao(indice) {
         setSecaoAtiva(indice)
@@ -395,8 +692,11 @@ function Matricula() {
             houveTrabalhoInfantil:
                 situacoesAtencao.includes('trabalho-infantil'),
 
+            houveSeparacoesConflituosas:
+                situacoesAtencao.includes('separacoes-conflituosas'),
+
             houveUsoDeDrogasAlcool:
-                situacoesAtencao.includes('alcool-drogas'),
+                situacoesAtencao.includes('alcool-drogas'), 
 
             houveReclusosEgressosDaPrisao:
                 situacoesAtencao.includes('membros-reclusos'),
@@ -542,60 +842,77 @@ function Matricula() {
         setTipoMensagem('')
 
         try {
-            const resposta = await requisicaoApi('/api/Matriculas', {
-                method: 'POST',
-                body: JSON.stringify(payload)
-            })
+            let idMatricula
 
-            if (!resposta?.matriculaId) {
-                throw new Error(
-                    'A API respondeu, mas não retornou o matrículaId esperado.'
-                )
+            if (modoEdicao) {
+                // Atualiza criança e identificação da matrícula existente.
+                await requisicaoApi(`/api/Matriculas/${id}`, {
+                    method: 'PUT',
+                    body: JSON.stringify(payload)
+                })
+
+                idMatricula = Number(id)
+            } else {
+                // Cria uma nova matrícula.
+                const resposta = await requisicaoApi('/api/Matriculas', {
+                    method: 'POST',
+                    body: JSON.stringify(payload)
+                })
+
+                if (!resposta?.matriculaId) {
+                    throw new Error(
+                        'A API respondeu, mas não retornou o matriculaId esperado.'
+                    )
+                }
+
+                idMatricula = resposta.matriculaId
             }
 
-            const matriculaId = resposta.matriculaId;
-            setMatriculaId(resposta.matriculaId)
+            setMatriculaId(idMatricula)
 
-            // Salvar os dados da seção Saúde
-            await requisicaoApi(`/api/Matriculas/${matriculaId}/saude`, {
+            // Atualiza Saúde.
+            await requisicaoApi(`/api/Matriculas/${idMatricula}/saude`, {
                 method: 'PUT',
                 body: JSON.stringify(payloadSaude)
-            });
+            })
 
-            await requisicaoApi(`/api/Matriculas/${matriculaId}/composicao-familiar`, {
-                    method: 'PUT',
-                    body: JSON.stringify(payloadComposicaoFamiliar)
-                }
-            );
+            // Atualiza Composição Familiar.
+            await requisicaoApi(`/api/Matriculas/${idMatricula}/composicao-familiar`, {
+                method: 'PUT',
+                body: JSON.stringify(payloadComposicaoFamiliar)
+            })
 
-            await requisicaoApi(`/api/Matriculas/${matriculaId}/condicoes-vida-rotina`, {
-                    method: 'PUT',
-                    body: JSON.stringify(payloadCondicoesVida)
-                }
-            );
+            // Atualiza Condições de Vida e Rotina.
+            await requisicaoApi(`/api/Matriculas/${idMatricula}/condicoes-vida-rotina`, {
+                method: 'PUT',
+                body: JSON.stringify(payloadCondicoesVida)
+            })
 
-            await requisicaoApi(`/api/Matriculas/${matriculaId}/desenvolvimento-comportamento`, {
-                    method: 'PUT',
-                    body: JSON.stringify(payloadDesenvolvimento)
-                }
-            );
+            // Atualiza Desenvolvimento e Comportamento.
+            await requisicaoApi(`/api/Matriculas/${idMatricula}/desenvolvimento-comportamento`, {
+                method: 'PUT',
+                body: JSON.stringify(payloadDesenvolvimento)
+            })
 
-            await requisicaoApi(`/api/Matriculas/${matriculaId}/expectativa`, {
-                    method: 'PUT',
-                    body: JSON.stringify(payloadExpectativa)
-                }
-            );
+            // Atualiza Expectativas.
+            await requisicaoApi(`/api/Matriculas/${idMatricula}/expectativa`, {
+                method: 'PUT',
+                body: JSON.stringify(payloadExpectativa)
+            })
 
-            await requisicaoApi(`/api/Matriculas/${matriculaId}/checklist-tecnico`, {
-                    method: 'PUT',
-                    body: JSON.stringify(payloadChecklist)
-                }
-            );
+            // Atualiza Checklist Técnico.
+            await requisicaoApi(`/api/Matriculas/${idMatricula}/checklist-tecnico`, {
+                method: 'PUT',
+                body: JSON.stringify(payloadChecklist)
+            })
 
             setTipoMensagem('sucesso')
             setMensagem(
-                `Matrícula inicial salva com sucesso! Número: ${resposta.matriculaId}.`
+                modoEdicao
+                    ? `Matrícula ${idMatricula} atualizada com sucesso!`
+                    : `Matrícula criada com sucesso! Número: ${idMatricula}.`
             )
+
         } catch (erro) {
             setTipoMensagem('erro')
             setMensagem(
@@ -606,10 +923,20 @@ function Matricula() {
         }
     }
 
+    if (carregando) {
+        return (
+            <main className="matricula-container">
+                <p>Carregando ficha de matrícula...</p>
+            </main>
+        )
+    }
+
     return (
         <main className="matricula-container">
             <h1>
-                Ficha de Matrícula e Entrevista Psicossocial — SCFV (03–15 anos)
+                {modoEdicao
+                    ? `Editar Matrícula Nº ${id}`
+                    : 'Ficha de Matrícula e Entrevista Psicossocial — SCFV (03–15 anos)'}
             </h1>
 
             <p className="matricula-subtitulo">
@@ -666,6 +993,21 @@ function Matricula() {
                     </div>
                 )}
 
+                {tipoMensagem === 'sucesso' && (
+                    <div className="matricula-acoes">
+                        <button
+                            type="button"
+                            className="matricula-botao-salvar"
+                            onClick={() => {
+                                console.log('ID da matrícula:', matriculaId)
+                                navigate(`/alunos/${matriculaId}`)
+                            }}
+                        >
+                            Voltar para a ficha
+                        </button>
+                    </div>
+                )}
+
                 {secaoAtiva === secoes.length - 1 && (
                     <div className="matricula-acoes">
                         <button
@@ -674,7 +1016,10 @@ function Matricula() {
                             disabled={salvando}
                     >
                             <span aria-hidden="true">✓</span>
-                            {salvando ? 'Salvando...' : 'Salvar matrícula'}
+                            {salvando ? 'Salvando...' 
+                            : modoEdicao
+                                ? 'Atualizar matrícula'
+                                : 'Salvar matrícula'}
                         </button>
                     </div>
                 )}

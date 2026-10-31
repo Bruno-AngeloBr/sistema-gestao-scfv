@@ -22,6 +22,7 @@
         public bool HouveViolenciaDomestica { get; set; }
         public bool HouveNegligencia { get; set; }
         public bool HouveTrabalhoInfantil { get; set; }
+        public bool HouveSeparacoesConflituosas { get; set; }
         public bool HouveUsoDeDrogasAlcool { get; set; }
         public bool HouveReclusosEgressosDaPrisao { get; set; }
         public string? HouveOutros { get; set; }

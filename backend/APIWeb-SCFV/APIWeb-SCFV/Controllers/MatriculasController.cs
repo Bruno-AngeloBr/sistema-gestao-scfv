@@ -131,6 +131,107 @@ namespace APIWeb_SCFV.Controllers
             });
         }
 
+        [HttpPut("{id:int}")]
+        public async Task<IActionResult> AtualizarMatriculaInicial(int id, [FromBody] CriarMatriculaInicialDTO dto)
+        {
+            if (dto.Crianca == null || dto.Identificacao == null)
+            {
+                return BadRequest(new
+                {
+                    mensagem = "Os dados da criança e da identificação são obrigatórios."
+                });
+            }
+
+            if (string.IsNullOrWhiteSpace(dto.Crianca.NomeCompleto))
+            {
+                return BadRequest(new
+                {
+                    mensagem = "O nome completo da criança é obrigatório."
+                });
+            }
+
+            var matricula = await _context.Matriculas
+                .Include(m => m.Crianca)
+                .Include(m => m.Identificacao)
+                .FirstOrDefaultAsync(m => m.MatriculaId == id);
+
+            if (matricula == null)
+            {
+                return NotFound(new
+                {
+                    mensagem = "Matrícula não encontrada."
+                });
+            }
+
+            var dataNascimento = dto.Crianca.DataNascimento.Date;
+
+            if (dataNascimento == default || dataNascimento > DateTime.Today)
+            {
+                return BadRequest(new
+                {
+                    mensagem = "Informe uma data de nascimento válida."
+                });
+            }
+
+            var hoje = DateTime.Today;
+            var idade = hoje.Year - dataNascimento.Year;
+
+            if (dataNascimento > hoje.AddYears(-idade))
+            {
+                idade--;
+            }
+
+            // Atualiza os dados da criança
+            matricula.Crianca.NomeCompleto = dto.Crianca.NomeCompleto.Trim();
+            matricula.Crianca.DataNascimento = dataNascimento;
+            matricula.Crianca.Idade = idade;
+            matricula.Crianca.Sexo = dto.Crianca.Sexo;
+            matricula.Crianca.RG = dto.Crianca.RG;
+            matricula.Crianca.CPF = dto.Crianca.CPF;
+
+            // Atualiza a identificação
+            var identificacao = matricula.Identificacao;
+
+            identificacao.Endereco = dto.Identificacao.Endereco;
+            identificacao.Bairro = dto.Identificacao.Bairro;
+            identificacao.DescricaoNecessidade = dto.Identificacao.DescricaoNecessidade;
+
+            identificacao.NomeDoResponsavel1 = dto.Identificacao.NomeDoResponsavel1;
+            identificacao.GrauParentescoResponsavel1 = dto.Identificacao.GrauParentescoResponsavel1;
+            identificacao.TelefoneDoResponsavel1 = dto.Identificacao.TelefoneDoResponsavel1;
+            identificacao.RGResponsavel1 = dto.Identificacao.RGResponsavel1;
+            identificacao.CPFResponsavel1 = dto.Identificacao.CPFResponsavel1;
+            identificacao.ProfissaoResponsavel1 = dto.Identificacao.ProfissaoResponsavel1;
+            identificacao.LocalDeTrabalhoResponsavel1 = dto.Identificacao.LocalDeTrabalhoResponsavel1;
+            identificacao.RendaMensalResponsavel1 = dto.Identificacao.RendaMensalResponsavel1;
+
+            identificacao.NomeDoResponsavel2 = dto.Identificacao.NomeDoResponsavel2;
+            identificacao.GrauParentescoResponsavel2 = dto.Identificacao.GrauParentescoResponsavel2;
+            identificacao.TelefoneDoResponsavel2 = dto.Identificacao.TelefoneDoResponsavel2;
+            identificacao.RGResponsavel2 = dto.Identificacao.RGResponsavel2;
+            identificacao.CPFResponsavel2 = dto.Identificacao.CPFResponsavel2;
+            identificacao.ProfissaoResponsavel2 = dto.Identificacao.ProfissaoResponsavel2;
+            identificacao.LocalDeTrabalhoResponsavel2 = dto.Identificacao.LocalDeTrabalhoResponsavel2;
+            identificacao.RendaMensalResponsavel2 = dto.Identificacao.RendaMensalResponsavel2;
+
+            identificacao.PrincipalResponsavelDiaADia = dto.Identificacao.PrincipalResponsavelDiaADia;
+            identificacao.NumeroNIS = dto.Identificacao.NumeroNIS;
+            identificacao.RecebeBeneficios = dto.Identificacao.RecebeBeneficios;
+            identificacao.BolsaFamilia = dto.Identificacao.BolsaFamilia;
+            identificacao.BPC = dto.Identificacao.BPC;
+            identificacao.AuxilioBrasil = dto.Identificacao.AuxilioBrasil;
+            identificacao.Outros = dto.Identificacao.Outros;
+            identificacao.ValorBeneficio = dto.Identificacao.ValorBeneficio;
+
+            await _context.SaveChangesAsync();
+
+            return Ok(new
+            {
+                mensagem = "Dados iniciais da matrícula atualizados com sucesso.",
+                matriculaId = matricula.MatriculaId
+            });
+        }
+
         [HttpGet("{id:int}")]
         public async Task<IActionResult> ObterMatriculaPorId(int id)
         {
@@ -281,6 +382,7 @@ namespace APIWeb_SCFV.Controllers
                             m.DesenvolvimentoComportamento.HouveViolenciaDomestica,
                             m.DesenvolvimentoComportamento.HouveNegligencia,
                             m.DesenvolvimentoComportamento.HouveTrabalhoInfantil,
+                            m.DesenvolvimentoComportamento.HouveSeparacoesConflituosas,
                             m.DesenvolvimentoComportamento.HouveUsoDeDrogasAlcool,
                             m.DesenvolvimentoComportamento.HouveReclusosEgressosDaPrisao,
                             m.DesenvolvimentoComportamento.HouveOutros,
@@ -620,6 +722,7 @@ namespace APIWeb_SCFV.Controllers
             desenvolvimento.HouveViolenciaDomestica = dto.HouveViolenciaDomestica;
             desenvolvimento.HouveNegligencia = dto.HouveNegligencia;
             desenvolvimento.HouveTrabalhoInfantil = dto.HouveTrabalhoInfantil;
+            desenvolvimento.HouveSeparacoesConflituosas = dto.HouveSeparacoesConflituosas;
             desenvolvimento.HouveUsoDeDrogasAlcool = dto.HouveUsoDeDrogasAlcool;
             desenvolvimento.HouveReclusosEgressosDaPrisao = dto.HouveReclusosEgressosDaPrisao;
             desenvolvimento.HouveOutros = dto.HouveOutros;
