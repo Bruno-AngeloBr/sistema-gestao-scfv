@@ -848,5 +848,25 @@ namespace APIWeb_SCFV.Controllers
                 matriculaId = matricula.MatriculaId
             });
         }
+
+        [HttpGet("sem-turma")]
+        public async Task<IActionResult> ListarMatriculasSemTurma()
+        {
+            var matriculas = await _context.Matriculas
+                .Where(m => m.TurmaId == null)
+                .Select(m => new MatriculaSemTurmaRespostaDTO
+                {
+                    MatriculaId = m.MatriculaId,
+                    CriancaId = m.CriancaId,
+                    NomeCompleto = m.Crianca.NomeCompleto,
+                    DataNascimento = m.Crianca.DataNascimento,
+                    Idade = m.Crianca.Idade,
+                    DataMatricula = m.DataMatricula,
+                    Status = m.Status.ToString()
+                })
+                .ToListAsync();
+
+            return Ok(matriculas);
+        }
     }
 }
