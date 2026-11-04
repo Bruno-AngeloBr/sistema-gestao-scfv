@@ -7,6 +7,8 @@ using APIWeb_SCFV.Models.Matriculas;
 using APIWeb_SCFV.Models.Enums;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authorization;
+using APIWeb_SCFV.Models.DTOs.AtribuicaoTurma;
+using APIWeb_SCFV.Models;
 
 namespace APIWeb_SCFV.Controllers
 {
@@ -847,6 +849,96 @@ namespace APIWeb_SCFV.Controllers
                 mensagem = "Checklist técnico salvo com sucesso.",
                 matriculaId = matricula.MatriculaId
             });
+        }
+
+        [HttpGet("sem-turma")]
+        public async Task<IActionResult> ListarMatriculasSemTurma()
+        {
+            var matriculas = await _context.Matriculas
+                .Where(m => m.TurmaId == null)
+                .Select(m => new MatriculaSemTurmaRespostaDTO
+                {
+                    MatriculaId = m.MatriculaId,
+                    CriancaId = m.CriancaId,
+                    NomeCompleto = m.Crianca.NomeCompleto,
+                    DataNascimento = m.Crianca.DataNascimento,
+                    Idade = m.Crianca.Idade,
+                    DataMatricula = m.DataMatricula,
+                    Status = m.Status.ToString()
+                })
+                .ToListAsync();
+
+            return Ok(matriculas);
+        }
+
+        [HttpPost("{matriculaId}/atribuir-turma")]
+        public async Task<IActionResult> AtribuirTurma(int matriculaId, [FromBody] AtribuirTurmaDTO dto)
+        {
+            var matricula = await _context.Matriculas.FirstOrDefaultAsync(m => m.MatriculaId == matriculaId);
+
+            if (matricula == null)
+                return NotFound("Matrícula não encontrada.");
+
+            // Verificar se o aluno já possui turma
+            if (matricula.TurmaId != null)
+                return BadRequest("Este aluno já está vinculado a uma turma.");
+
+            // Verificar se a turma existe
+            var turmaExiste = await _context.Turmas
+                .AnyAsync(t => t.TurmaId == dto.TurmaId);
+
+            if (!turmaExiste)
+                return NotFound("Turma não encontrada.");
+
+            // Verificar se não existem IDs duplicados
+            if (dto.TurmaAtividadeIds == null || dto.TurmaAtividadeIds.Count != dto.TurmaAtividadeIds.Distinct().Count())
+            {
+                return BadRequest("A lista de atividades contém valores inválidos ou duplicados.");
+            }
+
+            // Buscar atividades selecionadas que pertencem à turma
+            var atividades = await _context.TurmasAtividades
+                .Where(ta =>
+                    ta.TurmaId == dto.TurmaId &&
+                    dto.TurmaAtividadeIds.Contains(ta.TurmaAtividadeId))
+                .ToListAsync();
+
+            if (atividades.Count != dto.TurmaAtividadeIds.Count)
+                return BadRequest("Uma ou mais atividades não pertencem à turma selecionada.");
+
+            await using var transacao = await _context.Database.BeginTransactionAsync();
+
+            try
+            {
+                matricula.TurmaId = dto.TurmaId;
+
+                // Criar inscrições nas atividades selecionadas
+                foreach (var atividade in atividades)
+                {
+                    _context.MatriculasAtividades.Add(new MatriculaAtividade
+                    {
+                        MatriculaId = matriculaId,
+                        TurmaAtividadeId = atividade.TurmaAtividadeId
+                    });
+                }
+
+                await _context.SaveChangesAsync();
+
+                await transacao.CommitAsync();
+
+                return Ok(new
+                {
+                    mensagem = "Aluno atribuído à turma e atividades com sucesso.",
+                    matriculaId = matriculaId,
+                    turmaId = dto.TurmaId,
+                    atividadesInscritas = dto.TurmaAtividadeIds
+                });
+            }
+            catch
+            {
+                await transacao.RollbackAsync();
+                throw;
+            }
         }
     }
 }
