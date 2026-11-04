@@ -165,5 +165,43 @@ namespace APIWeb_SCFV.Controllers
 
             return Ok(new { mensagem = "Turma excluída com sucesso." });
         }
+
+        [HttpGet("{turmaId}/matriculas")]
+        public async Task<IActionResult> ListarMatriculasDaTurma(int turmaId)
+        {
+            // Verificar se a turma existe
+            var turmaExiste = await _context.Turmas.AnyAsync(t => t.TurmaId == turmaId);
+
+            if (!turmaExiste)
+                return NotFound("Turma não encontrada.");
+
+            // Buscar as matrículas da turma
+            var matriculas = await _context.Matriculas
+                .Where(m => m.TurmaId == turmaId)
+                .Select(m => new TurmaMatriculaRespostaDTO
+                {
+                    MatriculaId = m.MatriculaId,
+                    CriancaId = m.CriancaId,
+                    NomeCompleto = m.Crianca.NomeCompleto,
+                    DataNascimento = m.Crianca.DataNascimento,
+                    Idade = m.Crianca.Idade,
+                    DataMatricula = m.DataMatricula,
+                    Status = m.Status.ToString(),
+
+                    Atividades = m.MatriculasAtividades
+                        .Select(ma => new AtividadeInscritaDTO
+                        {
+                            TurmaAtividadeId = ma.TurmaAtividadeId,
+                            AtividadeId = ma.TurmaAtividade.AtividadeId,
+                            NomeAtividade = ma.TurmaAtividade.Atividade.Nome,
+                            DiaSemana = ma.TurmaAtividade.DiaSemana.ToString(),
+                            Periodo = ma.TurmaAtividade.Periodo.ToString()
+                        })
+                        .ToList()
+                })
+                .ToListAsync();
+
+            return Ok(matriculas);
+        }
     }
 }
