@@ -940,5 +940,37 @@ namespace APIWeb_SCFV.Controllers
                 throw;
             }
         }
+
+        [HttpGet("{matriculaId}/frequencias")]
+        public async Task<IActionResult> ConsultarHistoricoFrequencia(int matriculaId)
+        {
+            // Verificar se a matrícula existe
+            var matriculaExiste = await _context.Matriculas
+                .AnyAsync(m => m.MatriculaId == matriculaId);
+
+            if (!matriculaExiste)
+                return NotFound("Matrícula não encontrada.");
+
+            // Buscar histórico de frequência
+            var historico = await _context.Frequencias
+                .Where(f => f.MatriculaId == matriculaId)
+                .OrderByDescending(f => f.Chamada.Data)
+                .Select(f => new HistoricoFrequenciaDTO
+                {
+                    FrequenciaId = f.FrequenciaId,
+                    ChamadaId = f.ChamadaId,
+                    Data = f.Chamada.Data,
+
+                    NomeTurma = f.Chamada.TurmaAtividade.Turma.Nome,
+                    NomeAtividade = f.Chamada.TurmaAtividade.Atividade.Nome,
+                    DiaSemana = f.Chamada.TurmaAtividade.DiaSemana.ToString(),
+                    Periodo = f.Chamada.TurmaAtividade.Periodo.ToString(),
+
+                    Presente = f.Presente
+                })
+                .ToListAsync();
+
+            return Ok(historico);
+        }
     }
 }
