@@ -1,21 +1,15 @@
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { alunosExemplo } from '../../data/alunos'
+import { requisicaoApi } from '../../services/api'
 import './Turmas.css'
+import { alunosExemplo } from '../../data/alunos'
 
 const faixasEtarias = [
     '3 a 6 anos',
     '6 a 9 anos',
     '10 a 12 anos',
     '13 a 15 anos',
-]
-
-// Usuários fictícios para demonstração.
-// Depois, essa lista deverá vir do backend.
-const usuariosDisponiveis = [
-    { id: 1, nome: 'Educador demonstrativo 1', perfil: 'Educadores' },
-    { id: 2, nome: 'Educador demonstrativo 2', perfil: 'Educadores' },
 ]
 
 const atividadesDisponiveis = [
@@ -34,30 +28,14 @@ const configuracaoInicial = atividadesDisponiveis.map((atividade) => ({
     vagasMaximas: '',
 }))
 
-const turmasIniciais = [
-    {
-        id: 1,
-        faixaEtaria: '10 a 12 anos',
-        educadorId: '1',
-        atividades: [
-            { nome: 'Robótica', dia: 'TER', periodo: 'Manhã', vagasMaximas: 20, vagasOcupadas: 2 },
-        ],
-    },
-    {
-        id: 2,
-        faixaEtaria: '13 a 15 anos',
-        educadorId: '2',
-        atividades: [
-            { nome: 'Judô', dia: 'SEG', periodo: 'Tarde', vagasMaximas: 30, vagasOcupadas: 5 },
-        ],
-    },
-]
 
 function Turmas() {
     const navigate = useNavigate()
 
     const [tela, setTela] = useState('inicio')
-    const [turmas, setTurmas] = useState(turmasIniciais)
+    const [turmas, setTurmas] = useState([])
+    const [usuariosDisponiveis, setUsuariosDisponiveis] = useState([])
+    const [carregando, setCarregando] = useState(false)
     const [mensagem, setMensagem] = useState('')
     const [filtroFaixa, setFiltroFaixa] = useState('')
     const [filtroEducador, setFiltroEducador] = useState('')
@@ -68,10 +46,48 @@ function Turmas() {
     const [atividadesInscricao, setAtividadesInscricao] = useState([])
 
     const [formulario, setFormulario] = useState({
+        nome: '',
         faixaEtaria: '',
         educadorId: '',
         atividades: configuracaoInicial,
     })
+
+    async function carregarDados() {
+        try {
+            setCarregando(true)
+            setMensagem('')
+
+            const [turmasApi, educadoresApi] = await Promise.all([
+                requisicaoApi('/api/Turmas'),
+                requisicaoApi('/api/Usuarios/educadores')
+            ])
+
+            setTurmas(turmasApi.map(turma => ({
+                id: turma.turmaId ?? turma.TurmaId,
+                nome: turma.nome ?? turma.Nome,
+                idadeMinima: turma.idadeMinima ?? turma.IdadeMinima,
+                idadeMaxima: turma.idadeMaxima ?? turma.IdadeMaxima,
+                faixaEtaria: `${turma.idadeMinima ?? turma.IdadeMinima} a ${turma.idadeMaxima ?? turma.IdadeMaxima} anos`,
+                educadorId: String(turma.educadorId ?? turma.EducadorId ?? ''),
+                nomeEducador: turma.nomeEducador ?? turma.NomeEducador,
+                atividades: []
+            })))
+
+            setUsuariosDisponiveis(educadoresApi.map(usuario => ({
+                id: usuario.id ?? usuario.Id,
+                nome: usuario.nome ?? usuario.Nome
+            })))
+
+        } catch (erro) {
+            setMensagem(erro.message)
+        } finally {
+            setCarregando(false)
+        }
+    }
+
+    useEffect(() => {
+        carregarDados()
+    }, [])
 
     const turmaInscricaoAtual = turmas.find(
         (turma) => String(turma.id) === turmaInscricao
@@ -87,17 +103,10 @@ function Turmas() {
         (aluno) => String(aluno.id) === alunoInscricaoId
     )
 
-    const turmasFiltradas = turmas.filter((turma) => {
-        const atendePeriodo = !filtroPeriodo || turma.atividades.some(
-            (atividade) => atividade.periodo === filtroPeriodo
-        )
-
-        return (
-            (!filtroFaixa || turma.faixaEtaria === filtroFaixa) &&
-            (!filtroEducador || turma.educadorId === filtroEducador) &&
-            atendePeriodo
-        )
-    })
+    const turmasFiltradas = turmas.filter(turma => (
+        (!filtroFaixa || turma.faixaEtaria === filtroFaixa) &&
+        (!filtroEducador || turma.educadorId === filtroEducador)
+    ))
 
     function atualizarDadosGerais(event) {
         const { name, value } = event.target
@@ -123,54 +132,51 @@ function Turmas() {
         setMensagem('')
     }
 
-    function cadastrarTurma(event) {
+    async function cadastrarTurma(event) {
         event.preventDefault()
         setMensagem('')
 
-        const atividadesConfiguradas = formulario.atividades.filter(
-            (atividade) => atividade.periodo && atividade.vagasMaximas !== ''
-        )
+        if (!formulario.nome.trim()) {
+            setMensagem('Informe o nome da turma.')
+            return
+        }
 
         if (!formulario.faixaEtaria || !formulario.educadorId) {
             setMensagem('Selecione a faixa etária e o educador responsável.')
             return
         }
 
-        if (atividadesConfiguradas.length === 0) {
-            setMensagem('Configure pelo menos uma atividade, com período e vagas.')
-            return
-        }
-
-        const vagasInvalidas = atividadesConfiguradas.some((atividade) => {
-            const vagas = Number(atividade.vagasMaximas)
-            return !Number.isInteger(vagas) || vagas < 1
-        })
-
-        if (vagasInvalidas) {
-            setMensagem('Informe uma quantidade válida de vagas para cada atividade.')
-            return
-        }
+        const [idadeMinima, idadeMaxima] = formulario.faixaEtaria
+            .match(/\d+/g)
+            .map(Number)
 
         const novaTurma = {
-            id: Date.now(),
-            faixaEtaria: formulario.faixaEtaria,
-            educadorId: formulario.educadorId,
-            atividades: atividadesConfiguradas.map((atividade) => ({
-                ...atividade,
-                vagasMaximas: Number(atividade.vagasMaximas),
-                vagasOcupadas: 0,
-            })),
+            nome: formulario.nome.trim(),
+            idadeMinima,
+            idadeMaxima,
+            educadorId: Number(formulario.educadorId)
         }
 
-        setTurmas((anteriores) => [...anteriores, novaTurma])
+        try {
+            await requisicaoApi('/api/Turmas', {
+                method: 'POST',
+                body: JSON.stringify(novaTurma)
+            })
 
-        setFormulario({
-            faixaEtaria: '',
-            educadorId: '',
-            atividades: configuracaoInicial.map((atividade) => ({ ...atividade })),
-        })
+            setFormulario({
+                nome: '',
+                faixaEtaria: '',
+                educadorId: '',
+                atividades: configuracaoInicial.map(a => ({ ...a }))
+            })
 
-        setMensagem('Turma cadastrada nesta demonstração!')
+            await carregarDados()
+
+            setMensagem('Turma cadastrada com sucesso!')
+
+        } catch (erro) {
+            setMensagem(erro.message)
+        }
     }
 
     function voltarInicio() {
@@ -276,6 +282,19 @@ function Turmas() {
                     </div>
 
                     <form onSubmit={cadastrarTurma}>
+                        <div className="turmas-campo">
+                            <label htmlFor="nome">Nome da turma</label>
+
+                            <input
+                                type="text"
+                                id="nome"
+                                name="nome"
+                                value={formulario.nome}
+                                onChange={atualizarDadosGerais}
+                                placeholder="Ex.: Turma A"
+                                required
+                            />
+                        </div>
                         <div className="turmas-form-grid">
                             <div className="turmas-campo">
                                 <label htmlFor="faixaEtaria">Faixa de idade</label>
@@ -307,13 +326,11 @@ function Turmas() {
                                     required
                                 >
                                     <option value="">Selecione o educador</option>
-                                    {usuariosDisponiveis
-                                        .filter((usuario) => usuario.perfil === 'Educadores')
-                                        .map((usuario) => (
-                                            <option key={usuario.id} value={usuario.id}>
-                                                {usuario.nome}
-                                            </option>
-                                        ))}
+                                    {usuariosDisponiveis.map((usuario) => (
+                                        <option key={usuario.id} value={usuario.id}>
+                                            {usuario.nome}
+                                        </option>
+                                    ))}
                                 </select>
                             </div>
                         </div>
@@ -445,34 +462,28 @@ function Turmas() {
                                 <table className="turmas-tabela">
                                     <thead>
                                         <tr>
+                                            <th>Nome da turma</th>
                                             <th scope="col">Faixa de idade</th>
                                             <th scope="col">Educador(a) responsável</th>
-                                            <th scope="col">Período</th>
+                                            {/* <th scope="col">Período</th> */}
                                         </tr>
-                                    </thead>
+                                    </thead>    
                                     <tbody>
-                                        {turmasFiltradas.flatMap((turma) => {
-                                            const educador = usuariosDisponiveis.find(
-                                                (usuario) => String(usuario.id) === turma.educadorId
-                                            )
+                                        {turmasFiltradas.map(turma => (
+                                            <tr key={turma.id}>
+                                                <td>{turma.nome}</td>
+                                                <td>{turma.faixaEtaria}</td>
+                                                <td>{turma.nomeEducador || 'Educador não informado'}</td>
+                                            </tr>
+                                        ))}
 
-                                            return turma.atividades
-                                                .filter((atividade) => !filtroPeriodo || atividade.periodo === filtroPeriodo)
-                                                .map((atividade) => (
-                                                    <tr key={`${turma.id}-${atividade.nome}`}>
-                                                        <td>{turma.faixaEtaria}</td>
-                                                        <td>{educador?.nome ?? 'Educador não informado'}</td>
-                                                        <td>{atividade.periodo}</td>
-                                                    </tr>
-                                                ))
-                                        })}
-                                        {turmasFiltradas.every((turma) =>
-                                            !turma.atividades.some((atividade) =>
-                                                !filtroPeriodo || atividade.periodo === filtroPeriodo
-                                            )
-                                        ) && (
+                                        {turmasFiltradas.length === 0 && (
                                             <tr>
-                                                <td colSpan="3" className="turmas-tabela-vazia">Nenhuma turma encontrada.</td>
+                                                <td colSpan="3" className="turmas-tabela-vazia">
+                                                    {carregando
+                                                        ? 'Carregando turmas...'
+                                                        : 'Nenhuma turma encontrada.'}
+                                                </td>
                                             </tr>
                                         )}
                                     </tbody>

@@ -89,5 +89,89 @@ namespace APIWeb_SCFV.Controllers
                 quantidadeAlunos = chamada.Frequencias.Count
             });
         }
+
+        [HttpGet("{chamadaId}")]
+        public async Task<IActionResult> BuscarChamada(int chamadaId)
+        {
+            var chamada = await _context.Chamadas
+                .Where(c => c.ChamadaId == chamadaId)
+                .Select(c => new ChamadaRespostaDTO
+                {
+                    ChamadaId = c.ChamadaId,
+                    TurmaAtividadeId = c.TurmaAtividadeId,
+                    NomeTurma = c.TurmaAtividade.Turma.Nome,
+                    NomeAtividade = c.TurmaAtividade.Atividade.Nome,
+                    DiaSemana = c.TurmaAtividade.DiaSemana.ToString(),
+                    Periodo = c.TurmaAtividade.Periodo.ToString(),
+                    Data = c.Data,
+
+                    Frequencias = c.Frequencias
+                        .Select(f => new FrequenciaRespostaDTO
+                        {
+                            FrequenciaId = f.FrequenciaId,
+                            MatriculaId = f.MatriculaId,
+                            CriancaId = f.Matricula.CriancaId,
+                            NomeCompleto = f.Matricula.Crianca.NomeCompleto,
+                            Presente = f.Presente
+                        })
+                        .ToList()
+                })
+                .FirstOrDefaultAsync();
+
+            if (chamada == null)
+                return NotFound("Chamada não encontrada.");
+
+            return Ok(chamada);
+        }
+
+        [HttpPut("{chamadaId}/frequencias")]
+        public async Task<IActionResult> AtualizarFrequencias(int chamadaId, [FromBody] AtualizarFrequenciasDTO dto)
+        {
+            // Verificar se a chamada existe
+            var chamadaExiste = await _context.Chamadas.AnyAsync(c => c.ChamadaId == chamadaId);
+
+            if (!chamadaExiste)
+                return NotFound("Chamada não encontrada.");
+
+            // Verificar se a lista não está vazia
+            if (dto.Frequencias == null || !dto.Frequencias.Any())
+                return BadRequest("Informe as frequências que deseja atualizar.");
+
+            // Verificar IDs duplicados
+            var ids = dto.Frequencias.Select(f => f.FrequenciaId).ToList();
+
+            if (ids.Distinct().Count() != ids.Count)
+                return BadRequest("A lista contém frequências duplicadas.");
+
+            // Buscar somente frequências pertencentes à chamada
+            var frequencias = await _context.Frequencias
+                .Where(f =>
+                    f.ChamadaId == chamadaId &&
+                    ids.Contains(f.FrequenciaId))
+                .ToListAsync();
+
+            // Validar se todos os registros pertencem à chamada
+            if (frequencias.Count != ids.Count)
+                return BadRequest("Uma ou mais frequências não pertencem a esta chamada.");
+
+            // Atualizar as presenças
+            foreach (var frequencia in frequencias)
+            {
+                var atualizacao = dto.Frequencias
+                    .First(f => f.FrequenciaId == frequencia.FrequenciaId);
+
+                frequencia.Presente = atualizacao.Presente;
+            }
+
+            // Salvar alterações
+            await _context.SaveChangesAsync();
+
+            return Ok(new
+            {
+                mensagem = "Frequências atualizadas com sucesso.",
+                chamadaId = chamadaId,
+                quantidadeAtualizada = frequencias.Count
+            });
+        }
     }
 }
