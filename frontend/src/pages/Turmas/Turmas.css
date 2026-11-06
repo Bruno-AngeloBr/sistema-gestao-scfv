@@ -478,4 +478,18 @@
     .turmas-inscricao-atividade {
         grid-template-columns: 20px minmax(0, 1fr) 90px;
     }
+
+    .turmas-mensagem.sucesso {
+        color: #166534;
+        background-color: #dcfce7;
+        padding: 12px;
+        border-radius: 8px;
+    }
+
+    .turmas-mensagem.erro {
+        color: #991b1b;
+        background-color: #fee2e2;
+        padding: 12px;
+        border-radius: 8px;
+    }
 }
