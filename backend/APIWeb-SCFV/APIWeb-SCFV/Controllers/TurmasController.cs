@@ -142,28 +142,58 @@ namespace APIWeb_SCFV.Controllers
         }
 
         [HttpDelete("{id}")]
-        public async Task<IActionResult> Excluir(int id)
+        public async Task<IActionResult> ExcluirTurma(int id)
         {
-            var turma = await _context.Turmas
-                .Include(t => t.Matriculas)
-                .Include(t => t.TurmasAtividades)
-                .FirstOrDefaultAsync(t => t.TurmaId == id);
+            var turma = await _context.Turmas.FindAsync(id);
 
             if (turma == null)
                 return NotFound(new { mensagem = "Turma não encontrada." });
 
-            if (turma.Matriculas.Any() || turma.TurmasAtividades.Any())
+            // Não permite excluir se houver matrículas vinculadas
+            bool possuiMatriculas = await _context.Matriculas
+                .AnyAsync(m => m.TurmaId == id);
+
+            if (possuiMatriculas)
             {
                 return Conflict(new
                 {
-                    mensagem = "Não é possível excluir uma turma que possui matrículas ou atividades vinculadas."
+                    mensagem = "Não é possível excluir esta turma porque existem matrículas vinculadas a ela."
                 });
             }
 
+            // Busca as atividades associadas à turma
+            var atividades = await _context.TurmasAtividades
+                .Where(ta => ta.TurmaId == id)
+                .ToListAsync();
+
+            // Verifica se alguma atividade possui chamadas registradas
+            var idsAtividades = atividades
+                .Select(ta => ta.TurmaAtividadeId)
+                .ToList();
+
+            bool possuiChamadas = await _context.Chamadas
+                .AnyAsync(c => idsAtividades.Contains(c.TurmaAtividadeId));
+
+            if (possuiChamadas)
+            {
+                return Conflict(new
+                {
+                    mensagem = "Não é possível excluir esta turma porque existem chamadas registradas. O histórico de frequência precisa ser preservado."
+                });
+            }
+
+            // Remove as atividades associadas
+            _context.TurmasAtividades.RemoveRange(atividades);
+
+            // Remove a turma
             _context.Turmas.Remove(turma);
+
             await _context.SaveChangesAsync();
 
-            return Ok(new { mensagem = "Turma excluída com sucesso." });
+            return Ok(new
+            {
+                mensagem = "Turma excluída com sucesso!"
+            });
         }
 
         [HttpGet("{turmaId}/matriculas")]

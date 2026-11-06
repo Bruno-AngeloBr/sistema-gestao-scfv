@@ -12,22 +12,40 @@ const faixasEtarias = [
     '13 a 15 anos',
 ]
 
-const atividadesDisponiveis = [
-    { nome: 'Judô', dia: 'SEG' },
-    { nome: 'Robótica', dia: 'TER' },
-    { nome: 'Informática', dia: 'QUA' },
-    { nome: 'Atletismo', dia: 'QUI' },
-    { nome: 'Vôlei', dia: 'SEX' },
-]
+const diasAtividades = {
+    'Judô': 'Segunda',
+    'Robótica': 'Terca',
+    'Informática': 'Quarta',
+    'Atletismo': 'Quinta',
+    'Vôlei': 'Sexta'
+}
 
 const periodosDisponiveis = ['Manhã', 'Tarde']
 
-const configuracaoInicial = atividadesDisponiveis.map((atividade) => ({
-    ...atividade,
-    periodo: '',
-    vagasMaximas: '',
-}))
+const valoresDiasSemana = {
+    Segunda: 0,
+    Terca: 1,
+    Quarta: 2,
+    Quinta: 3,
+    Sexta: 4,
+    Sabado: 5,
+    Domingo: 6
+}
 
+const nomesDiasSemana = {
+    0: 'Segunda-feira',
+    1: 'Terça-feira',
+    2: 'Quarta-feira',
+    3: 'Quinta-feira',
+    4: 'Sexta-feira',
+    5: 'Sábado',
+    6: 'Domingo'
+}
+
+const nomesPeriodos = {
+    0: 'Manhã',
+    1: 'Tarde'
+}
 
 function Turmas() {
     const navigate = useNavigate()
@@ -44,22 +62,25 @@ function Turmas() {
     const [alunoInscricaoId, setAlunoInscricaoId] = useState('')
     const [turmaInscricao, setTurmaInscricao] = useState('')
     const [atividadesInscricao, setAtividadesInscricao] = useState([])
+    const [atividadesDisponiveis, setAtividadesDisponiveis] = useState([])
+    const [alunosDisponiveis, setAlunosDisponiveis] = useState([])
+    const [atividadesTurmaInscricao, setAtividadesTurmaInscricao] = useState([])
 
     const [formulario, setFormulario] = useState({
         nome: '',
         faixaEtaria: '',
         educadorId: '',
-        atividades: configuracaoInicial,
+        atividades: []
     })
 
     async function carregarDados() {
         try {
             setCarregando(true)
-            setMensagem('')
 
-            const [turmasApi, educadoresApi] = await Promise.all([
+            const [turmasApi, educadoresApi, atividadesApi] = await Promise.all([
                 requisicaoApi('/api/Turmas'),
-                requisicaoApi('/api/Usuarios/educadores')
+                requisicaoApi('/api/Usuarios/educadores'),
+                requisicaoApi('/api/Atividades')
             ])
 
             setTurmas(turmasApi.map(turma => ({
@@ -78,6 +99,12 @@ function Turmas() {
                 nome: usuario.nome ?? usuario.Nome
             })))
 
+            setAtividadesDisponiveis(atividadesApi.map(atividade => ({
+                id: atividade.atividadeId ?? atividade.AtividadeId,
+                nome: atividade.nome ?? atividade.Nome,
+                dia: diasAtividades[atividade.nome ?? atividade.Nome] ?? ''
+            })))
+
         } catch (erro) {
             setMensagem(erro.message)
         } finally {
@@ -87,20 +114,21 @@ function Turmas() {
 
     useEffect(() => {
         carregarDados()
+        carregarAlunosSemTurma()
     }, [])
 
     const turmaInscricaoAtual = turmas.find(
         (turma) => String(turma.id) === turmaInscricao
     )
 
-    const alunosFiltrados = alunosExemplo.filter((aluno) =>
+    const alunosFiltrados = alunosDisponiveis.filter((aluno) =>
         aluno.nome.toLocaleLowerCase('pt-BR').includes(
             buscaAluno.trim().toLocaleLowerCase('pt-BR')
         )
     )
 
-    const alunoInscricao = alunosExemplo.find(
-        (aluno) => String(aluno.id) === alunoInscricaoId
+    const alunoInscricao = alunosDisponiveis.find(
+        aluno => String(aluno.id) === alunoInscricaoId
     )
 
     const turmasFiltradas = turmas.filter(turma => (
@@ -158,24 +186,49 @@ function Turmas() {
         }
 
         try {
-            await requisicaoApi('/api/Turmas', {
+            const respostaTurma = await requisicaoApi('/api/Turmas', {
                 method: 'POST',
                 body: JSON.stringify(novaTurma)
             })
+
+            const turmaId = respostaTurma.turmaId ?? respostaTurma.TurmaId
+
+            const atividadesSelecionadas = formulario.atividades.filter(
+                atividade => atividade.periodo !== ''
+            )
+
+            for (const atividade of atividadesSelecionadas) {
+                await requisicaoApi(`/api/Turmas/${turmaId}/atividades`, {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        atividadeId: atividade.id,
+                        diaSemana: valoresDiasSemana[atividade.dia],
+                        periodo: atividade.periodo === 'Manhã' ? 0 : 1
+                    })
+                })
+            }
 
             setFormulario({
                 nome: '',
                 faixaEtaria: '',
                 educadorId: '',
-                atividades: configuracaoInicial.map(a => ({ ...a }))
+                atividades: atividadesDisponiveis.map(atividade => ({
+                    ...atividade,
+                    periodo: ''
+                }))
             })
 
             await carregarDados()
 
-            setMensagem('Turma cadastrada com sucesso!')
+            setMensagem(
+                atividadesSelecionadas.length > 0
+                    ? 'Turma e atividades cadastradas com sucesso!'
+                    : 'Turma cadastrada com sucesso!'
+            )
 
         } catch (erro) {
             setMensagem(erro.message)
+            await carregarDados()
         }
     }
 
@@ -191,22 +244,104 @@ function Turmas() {
         setAtividadesInscricao([])
     }
 
-    function inscreverParticipante(event) {
+    async function inscreverParticipante(event) {
         event.preventDefault()
         setMensagem('')
 
-        if (
-            !alunoInscricao ||
-            !turmaInscricaoAtual ||
-            atividadesInscricao.length === 0
-        ) {
-            setMensagem('Selecione um aluno, uma turma e pelo menos uma atividade.')
+        if (!alunoInscricao || !turmaInscricaoAtual) {
+            setMensagem('Selecione um aluno e uma turma.')
             return
         }
 
-        setMensagem(
-            `Seleção pronta para integração com o cadastro de ${alunoInscricao.nome}: ${atividadesInscricao.join(', ')}.`
+        if (atividadesInscricao.length === 0) {
+            setMensagem('Selecione pelo menos uma atividade.')
+            return
+        }
+
+        const dados = {
+            turmaId: Number(turmaInscricao),
+            turmaAtividadeIds: atividadesInscricao
+        }
+
+        try {
+            await requisicaoApi(
+                `/api/Matriculas/${alunoInscricao.id}/atribuir-turma`,
+                {
+                    method: 'POST',
+                    body: JSON.stringify(dados)
+                }
+            )
+
+            setMensagem(
+                `Aluno ${alunoInscricao.nome} inscrito na turma com sucesso!`
+            )
+
+            setBuscaAluno('')
+            setAlunoInscricaoId('')
+            setTurmaInscricao('')
+            setAtividadesInscricao([])
+            setAtividadesTurmaInscricao([])
+
+            await carregarAlunosSemTurma()
+
+        } catch (erro) {
+            setMensagem(erro.message)
+        }
+    }
+    
+    // Exclusão de turma
+    async function excluirTurma(turma) {
+        const confirmar = window.confirm(
+            `Deseja realmente excluir a turma "${turma.nome}"?`
         )
+
+        if (!confirmar) return
+
+        setMensagem('')
+
+        try {
+            await requisicaoApi(`/api/Turmas/${turma.id}`, {
+                method: 'DELETE'
+            })
+
+            await carregarDados()
+
+            setMensagem('Turma excluída com sucesso!')
+
+        } catch (erro) {
+            setMensagem(erro.message)
+        }
+    }
+
+    async function carregarAlunosSemTurma() {
+        try {
+            const dados = await requisicaoApi('/api/Matriculas/sem-turma')
+
+            setAlunosDisponiveis(dados.map(aluno => ({
+                id: aluno.matriculaId ?? aluno.MatriculaId,
+                nome: aluno.nomeCompleto ?? aluno.NomeCompleto
+            })))
+        } catch (erro) {
+            setMensagem(erro.message)
+        }
+    }
+
+    async function carregarAtividadesTurma(turmaId) {
+        try {
+            const dados = await requisicaoApi(
+                `/api/Turmas/${turmaId}/atividades`
+            )
+
+            setAtividadesTurmaInscricao(dados.map(atividade => ({
+                id: atividade.turmaAtividadeId ?? atividade.TurmaAtividadeId,
+                nome: atividade.nomeAtividade ?? atividade.NomeAtividade,
+                diaSemana: atividade.diaSemana ?? atividade.DiaSemana,
+                periodo: atividade.periodo ?? atividade.Periodo
+            })))
+        } catch (erro) {
+            setMensagem(erro.message)
+            setAtividadesTurmaInscricao([])
+        }
     }
 
     return (
@@ -243,6 +378,16 @@ function Turmas() {
                             className="turmas-botao turmas-botao-principal"
                             onClick={() => {
                                 setMensagem('')
+
+                                setFormulario({
+                                    nome: '',
+                                    faixaEtaria: '',
+                                    educadorId: '',
+                                    atividades: atividadesDisponiveis.map(atividade => ({
+                                        ...atividade,
+                                        periodo: ''
+                                    }))
+                                })
                                 setTela('criar')
                             }}
                         >
@@ -339,7 +484,7 @@ function Turmas() {
                             <div className="turmas-atividades-cabecalho">
                                 <span>Atividades</span>
                                 <span>Período</span>
-                                <span>Vagas máximas</span>
+                                {/* <span>Vagas máximas</span> */}
                             </div>
 
                             {formulario.atividades.map((atividade) => (
@@ -374,7 +519,7 @@ function Turmas() {
                                         ))}
                                     </select>
 
-                                    <input
+                                    {/* <input
                                         type="number"
                                         aria-label={`Vagas máximas de ${atividade.nome}`}
                                         placeholder="Vagas"
@@ -388,7 +533,7 @@ function Turmas() {
                                                 event.target.value
                                             )
                                         }
-                                    />
+                                    /> */}
                                 </div>
                             ))}
 
@@ -431,6 +576,14 @@ function Turmas() {
                         <p>Filtre as turmas por faixa de idade, educador e período.</p>
                     </div>
 
+                    {mensagem && (
+                        <div className={`turmas-mensagem ${
+                            mensagem.includes('sucesso') ? 'sucesso' : 'erro'
+                        }`}>
+                            {mensagem}
+                        </div>
+                    )}
+
                     <div className="turmas-consulta-layout">
                         <aside className="turmas-consulta-filtros" aria-label="Filtros de turmas">
                             <h3><span aria-hidden="true">▽</span> Filtrar</h3>
@@ -465,6 +618,7 @@ function Turmas() {
                                             <th>Nome da turma</th>
                                             <th scope="col">Faixa de idade</th>
                                             <th scope="col">Educador(a) responsável</th>
+                                            <th scope="col">Ações</th>
                                             {/* <th scope="col">Período</th> */}
                                         </tr>
                                     </thead>    
@@ -474,12 +628,20 @@ function Turmas() {
                                                 <td>{turma.nome}</td>
                                                 <td>{turma.faixaEtaria}</td>
                                                 <td>{turma.nomeEducador || 'Educador não informado'}</td>
+                                                <td>
+                                                    <button
+                                                        type="button"
+                                                        className="turmas-botao turmas-botao-secundario"
+                                                        onClick={() => excluirTurma(turma)}
+                                                    >
+                                                        Excluir
+                                                    </button>
+                                                </td>
                                             </tr>
                                         ))}
-
                                         {turmasFiltradas.length === 0 && (
                                             <tr>
-                                                <td colSpan="3" className="turmas-tabela-vazia">
+                                                <td colSpan="4" className="turmas-tabela-vazia">
                                                     {carregando
                                                         ? 'Carregando turmas...'
                                                         : 'Nenhuma turma encontrada.'}
@@ -555,65 +717,70 @@ function Turmas() {
                             Escolher turma:
                             <select
                                 value={turmaInscricao}
-                                onChange={(event) => {
-                                    setTurmaInscricao(event.target.value)
+                                onChange={async (event) => {
+                                    const turmaId = event.target.value
+
+                                    setTurmaInscricao(turmaId)
                                     setAtividadesInscricao([])
+                                    setAtividadesTurmaInscricao([])
                                     setMensagem('')
+
+                                    if (turmaId) {
+                                        await carregarAtividadesTurma(turmaId)
+                                    }
                                 }}
                                 required
                             >
                                 <option value="">Selecione</option>
+
                                 {turmas.map((turma) => (
                                     <option key={turma.id} value={turma.id}>
-                                        {turma.faixaEtaria}
+                                        {turma.nome} - {turma.faixaEtaria}
                                     </option>
                                 ))}
                             </select>
+                            {/* Seleção de atividades */}
+                            {turmaInscricao && (
+                                <fieldset className="turmas-inscricao-atividades">
+                                    <legend>Escolher atividades</legend>
+
+                                    {atividadesTurmaInscricao.length === 0 ? (
+                                        <p className="turmas-mensagem">
+                                            Esta turma ainda não possui atividades configuradas.
+                                        </p>
+                                    ) : (
+                                        atividadesTurmaInscricao.map(atividade => (
+                                            <label
+                                                className="turmas-inscricao-atividade"
+                                                key={atividade.id}
+                                            >
+                                                <input
+                                                    type="checkbox"
+                                                    name="atividadesInscricao"
+                                                    value={atividade.id}
+                                                    checked={atividadesInscricao.includes(atividade.id)}
+                                                    onChange={(event) => {
+                                                        setAtividadesInscricao(atuais =>
+                                                            event.target.checked
+                                                                ? [...atuais, atividade.id]
+                                                                : atuais.filter(id => id !== atividade.id)
+                                                        )
+                                                        setMensagem('')
+                                                    }}
+                                                />
+
+                                                <span>{atividade.nome}</span>
+
+                                                <span>
+                                                    {nomesDiasSemana[atividade.diaSemana]} -{' '}
+                                                    {nomesPeriodos[atividade.periodo]}
+                                                </span>
+                                            </label>
+                                        ))
+                                    )}
+                                </fieldset>
+                            )}
                         </label>
-
-                        {turmaInscricaoAtual && (
-                            <fieldset className="turmas-inscricao-atividades">
-                                <legend>Escolher atividades</legend>
-                                <span className="turmas-inscricao-vagas-titulo">Vagas restantes</span>
-                                {turmaInscricaoAtual.atividades.length === 0 ? (
-                                    <p className="turmas-mensagem">
-                                        Esta turma ainda não possui atividades configuradas.
-                                    </p>
-                                ) : turmaInscricaoAtual.atividades.map((atividade) => {
-                                    const vagas = Math.max(
-                                        0,
-                                        atividade.vagasMaximas - atividade.vagasOcupadas
-                                    )
-
-                                    return (
-                                        <label
-                                            className="turmas-inscricao-atividade"
-                                            key={atividade.nome}
-                                        >
-                                            <input
-                                                type="checkbox"
-                                                name="atividadesInscricao"
-                                                value={atividade.nome}
-                                                checked={atividadesInscricao.includes(atividade.nome)}
-                                                disabled={vagas === 0}
-                                                onChange={(event) => {
-                                                    setAtividadesInscricao((atuais) =>
-                                                        event.target.checked
-                                                            ? [...atuais, atividade.nome]
-                                                            : atuais.filter(
-                                                                  (nome) => nome !== atividade.nome
-                                                              )
-                                                    )
-                                                    setMensagem('')
-                                                }}
-                                            />
-                                            <span>{atividade.nome}</span>
-                                            <span>{vagas}</span>
-                                        </label>
-                                    )
-                                })}
-                            </fieldset>
-                        )}
 
                         {mensagem && <p className="turmas-mensagem" role="status">{mensagem}</p>}
 
