@@ -32,6 +32,21 @@ const valoresDiasSemana = {
     Domingo: 6
 }
 
+const nomesDiasSemana = {
+    0: 'Segunda-feira',
+    1: 'Terça-feira',
+    2: 'Quarta-feira',
+    3: 'Quinta-feira',
+    4: 'Sexta-feira',
+    5: 'Sábado',
+    6: 'Domingo'
+}
+
+const nomesPeriodos = {
+    0: 'Manhã',
+    1: 'Tarde'
+}
+
 function Turmas() {
     const navigate = useNavigate()
 
@@ -48,6 +63,8 @@ function Turmas() {
     const [turmaInscricao, setTurmaInscricao] = useState('')
     const [atividadesInscricao, setAtividadesInscricao] = useState([])
     const [atividadesDisponiveis, setAtividadesDisponiveis] = useState([])
+    const [alunosDisponiveis, setAlunosDisponiveis] = useState([])
+    const [atividadesTurmaInscricao, setAtividadesTurmaInscricao] = useState([])
 
     const [formulario, setFormulario] = useState({
         nome: '',
@@ -97,20 +114,21 @@ function Turmas() {
 
     useEffect(() => {
         carregarDados()
+        carregarAlunosSemTurma()
     }, [])
 
     const turmaInscricaoAtual = turmas.find(
         (turma) => String(turma.id) === turmaInscricao
     )
 
-    const alunosFiltrados = alunosExemplo.filter((aluno) =>
+    const alunosFiltrados = alunosDisponiveis.filter((aluno) =>
         aluno.nome.toLocaleLowerCase('pt-BR').includes(
             buscaAluno.trim().toLocaleLowerCase('pt-BR')
         )
     )
 
-    const alunoInscricao = alunosExemplo.find(
-        (aluno) => String(aluno.id) === alunoInscricaoId
+    const alunoInscricao = alunosDisponiveis.find(
+        aluno => String(aluno.id) === alunoInscricaoId
     )
 
     const turmasFiltradas = turmas.filter(turma => (
@@ -226,24 +244,51 @@ function Turmas() {
         setAtividadesInscricao([])
     }
 
-    function inscreverParticipante(event) {
+    async function inscreverParticipante(event) {
         event.preventDefault()
         setMensagem('')
 
-        if (
-            !alunoInscricao ||
-            !turmaInscricaoAtual ||
-            atividadesInscricao.length === 0
-        ) {
-            setMensagem('Selecione um aluno, uma turma e pelo menos uma atividade.')
+        if (!alunoInscricao || !turmaInscricaoAtual) {
+            setMensagem('Selecione um aluno e uma turma.')
             return
         }
 
-        setMensagem(
-            `Seleção pronta para integração com o cadastro de ${alunoInscricao.nome}: ${atividadesInscricao.join(', ')}.`
-        )
-    }
+        if (atividadesInscricao.length === 0) {
+            setMensagem('Selecione pelo menos uma atividade.')
+            return
+        }
 
+        const dados = {
+            turmaId: Number(turmaInscricao),
+            turmaAtividadeIds: atividadesInscricao
+        }
+
+        try {
+            await requisicaoApi(
+                `/api/Matriculas/${alunoInscricao.id}/atribuir-turma`,
+                {
+                    method: 'POST',
+                    body: JSON.stringify(dados)
+                }
+            )
+
+            setMensagem(
+                `Aluno ${alunoInscricao.nome} inscrito na turma com sucesso!`
+            )
+
+            setBuscaAluno('')
+            setAlunoInscricaoId('')
+            setTurmaInscricao('')
+            setAtividadesInscricao([])
+            setAtividadesTurmaInscricao([])
+
+            await carregarAlunosSemTurma()
+
+        } catch (erro) {
+            setMensagem(erro.message)
+        }
+    }
+    
     // Exclusão de turma
     async function excluirTurma(turma) {
         const confirmar = window.confirm(
@@ -265,6 +310,37 @@ function Turmas() {
 
         } catch (erro) {
             setMensagem(erro.message)
+        }
+    }
+
+    async function carregarAlunosSemTurma() {
+        try {
+            const dados = await requisicaoApi('/api/Matriculas/sem-turma')
+
+            setAlunosDisponiveis(dados.map(aluno => ({
+                id: aluno.matriculaId ?? aluno.MatriculaId,
+                nome: aluno.nomeCompleto ?? aluno.NomeCompleto
+            })))
+        } catch (erro) {
+            setMensagem(erro.message)
+        }
+    }
+
+    async function carregarAtividadesTurma(turmaId) {
+        try {
+            const dados = await requisicaoApi(
+                `/api/Turmas/${turmaId}/atividades`
+            )
+
+            setAtividadesTurmaInscricao(dados.map(atividade => ({
+                id: atividade.turmaAtividadeId ?? atividade.TurmaAtividadeId,
+                nome: atividade.nomeAtividade ?? atividade.NomeAtividade,
+                diaSemana: atividade.diaSemana ?? atividade.DiaSemana,
+                periodo: atividade.periodo ?? atividade.Periodo
+            })))
+        } catch (erro) {
+            setMensagem(erro.message)
+            setAtividadesTurmaInscricao([])
         }
     }
 
@@ -641,65 +717,70 @@ function Turmas() {
                             Escolher turma:
                             <select
                                 value={turmaInscricao}
-                                onChange={(event) => {
-                                    setTurmaInscricao(event.target.value)
+                                onChange={async (event) => {
+                                    const turmaId = event.target.value
+
+                                    setTurmaInscricao(turmaId)
                                     setAtividadesInscricao([])
+                                    setAtividadesTurmaInscricao([])
                                     setMensagem('')
+
+                                    if (turmaId) {
+                                        await carregarAtividadesTurma(turmaId)
+                                    }
                                 }}
                                 required
                             >
                                 <option value="">Selecione</option>
+
                                 {turmas.map((turma) => (
                                     <option key={turma.id} value={turma.id}>
-                                        {turma.faixaEtaria}
+                                        {turma.nome} - {turma.faixaEtaria}
                                     </option>
                                 ))}
                             </select>
+                            {/* Seleção de atividades */}
+                            {turmaInscricao && (
+                                <fieldset className="turmas-inscricao-atividades">
+                                    <legend>Escolher atividades</legend>
+
+                                    {atividadesTurmaInscricao.length === 0 ? (
+                                        <p className="turmas-mensagem">
+                                            Esta turma ainda não possui atividades configuradas.
+                                        </p>
+                                    ) : (
+                                        atividadesTurmaInscricao.map(atividade => (
+                                            <label
+                                                className="turmas-inscricao-atividade"
+                                                key={atividade.id}
+                                            >
+                                                <input
+                                                    type="checkbox"
+                                                    name="atividadesInscricao"
+                                                    value={atividade.id}
+                                                    checked={atividadesInscricao.includes(atividade.id)}
+                                                    onChange={(event) => {
+                                                        setAtividadesInscricao(atuais =>
+                                                            event.target.checked
+                                                                ? [...atuais, atividade.id]
+                                                                : atuais.filter(id => id !== atividade.id)
+                                                        )
+                                                        setMensagem('')
+                                                    }}
+                                                />
+
+                                                <span>{atividade.nome}</span>
+
+                                                <span>
+                                                    {nomesDiasSemana[atividade.diaSemana]} -{' '}
+                                                    {nomesPeriodos[atividade.periodo]}
+                                                </span>
+                                            </label>
+                                        ))
+                                    )}
+                                </fieldset>
+                            )}
                         </label>
-
-                        {turmaInscricaoAtual && (
-                            <fieldset className="turmas-inscricao-atividades">
-                                <legend>Escolher atividades</legend>
-                                <span className="turmas-inscricao-vagas-titulo">Vagas restantes</span>
-                                {turmaInscricaoAtual.atividades.length === 0 ? (
-                                    <p className="turmas-mensagem">
-                                        Esta turma ainda não possui atividades configuradas.
-                                    </p>
-                                ) : turmaInscricaoAtual.atividades.map((atividade) => {
-                                    const vagas = Math.max(
-                                        0,
-                                        atividade.vagasMaximas - atividade.vagasOcupadas
-                                    )
-
-                                    return (
-                                        <label
-                                            className="turmas-inscricao-atividade"
-                                            key={atividade.nome}
-                                        >
-                                            <input
-                                                type="checkbox"
-                                                name="atividadesInscricao"
-                                                value={atividade.nome}
-                                                checked={atividadesInscricao.includes(atividade.nome)}
-                                                disabled={vagas === 0}
-                                                onChange={(event) => {
-                                                    setAtividadesInscricao((atuais) =>
-                                                        event.target.checked
-                                                            ? [...atuais, atividade.nome]
-                                                            : atuais.filter(
-                                                                  (nome) => nome !== atividade.nome
-                                                              )
-                                                    )
-                                                    setMensagem('')
-                                                }}
-                                            />
-                                            <span>{atividade.nome}</span>
-                                            <span>{vagas}</span>
-                                        </label>
-                                    )
-                                })}
-                            </fieldset>
-                        )}
 
                         {mensagem && <p className="turmas-mensagem" role="status">{mensagem}</p>}
 
