@@ -165,6 +165,11 @@ namespace APIWeb_SCFV.Context
             modelBuilder.Entity<Chamada>()
                 .HasIndex(c => new { c.TurmaAtividadeId, c.Data })
                 .IsUnique();
+
+            // Iniciar MatriculasAtividade = 1 -> Ativa
+            modelBuilder.Entity<MatriculaAtividade>()
+                .Property(ma => ma.Ativa)
+                .HasDefaultValue(true);
         }
     }
 }

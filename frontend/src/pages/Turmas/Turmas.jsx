@@ -68,6 +68,7 @@ function Turmas() {
     const [turmaExpandidaId, setTurmaExpandidaId] = useState(null)
     const [alunosDaTurma, setAlunosDaTurma] = useState([])
     const [carregandoAlunosTurma, setCarregandoAlunosTurma] = useState(false)
+    const [alunoEditandoId, setAlunoEditandoId] = useState(null)
 
     const [formulario, setFormulario] = useState({
         nome: '',
@@ -371,7 +372,8 @@ function Turmas() {
                     id: atividade.turmaAtividadeId ?? atividade.TurmaAtividadeId,
                     nome: atividade.nomeAtividade ?? atividade.NomeAtividade,
                     diaSemana: atividade.diaSemana ?? atividade.DiaSemana,
-                    periodo: atividade.periodo ?? atividade.Periodo
+                    periodo: atividade.periodo ?? atividade.Periodo,
+                    ativa: atividade.ativa ?? atividade.Ativa ?? false
                 }))
             })))
         } catch (erro) {
@@ -708,30 +710,51 @@ function Turmas() {
                                                                             key={aluno.id}
                                                                         >
                                                                             <strong>{aluno.nome}</strong>
+                                                                                {/* Lista de atividades */}
+                                                                                {aluno.atividades.filter(atividade => atividade.ativa).length === 0 ? (
+                                                                                    <p>Aluno sem atividades inscritas.</p>
+                                                                                ) : (
+                                                                                    <ul>
+                                                                                        {aluno.atividades   
+                                                                                            .filter(atividade => atividade.ativa)
+                                                                                            .map(atividade => (
+                                                                                                <li key={atividade.id}>
+                                                                                                    <strong>{atividade.nome}</strong>
+                                                                                                    <div>
+                                                                                                        <span>
+                                                                                                            {atividade.diaSemana} - {atividade.periodo}
+                                                                                                        </span>
+                                                                                                    </div>
+                                                                                                </li>
+                                                                                            ))}
+                                                                                    </ul>
+                                                                                )}
 
-                                                                            {aluno.atividades.length === 0 ? (
-                                                                                <p>Aluno sem atividades inscritas.</p>
-                                                                            ) : (
-                                                                                <ul>
-                                                                                    {aluno.atividades.map(atividade => (
-                                                                                        <li key={atividade.id}>
-                                                                                            <strong>{atividade.nome}</strong>
-                                                                                            <div>
-                                                                                                <span>
-                                                                                                    Dia: {atividade.diaSemana === 'Terca'
-                                                                                                        ? 'Terça-feira'
-                                                                                                        : atividade.diaSemana === 'Quinta'
-                                                                                                            ? 'Quinta-feira'
-                                                                                                            : atividade.diaSemana === 'Sexta'
-                                                                                                                ? 'Sexta-feira'
-                                                                                                                : atividade.diaSemana}
-                                                                                                </span>
-                                                                                                <span>Período: {atividade.periodo === 'Manha' ? 'Manhã' : atividade.periodo}</span>
-                                                                                            </div>
-                                                                                        </li>
-                                                                                    ))}
-                                                                                </ul>
-                                                                            )}
+                                                                                {/* Botão abaixo das atividades */}
+                                                                                <button
+                                                                                    type="button"
+                                                                                    className="turmas-botao turmas-botao-secundario"
+                                                                                    onClick={() => {
+                                                                                        setAlunoEditandoId(
+                                                                                            alunoEditandoId === aluno.id ? null : aluno.id
+                                                                                        )
+                                                                                    }}
+                                                                                >
+                                                                                    {alunoEditandoId === aluno.id
+                                                                                        ? 'Fechar gerenciamento'
+                                                                                        : 'Gerenciar atividades'}
+                                                                                </button>
+
+                                                                                {/* Área de gerenciamento */}
+                                                                                {alunoEditandoId === aluno.id && (
+                                                                                    <div className="turmas-editar-atividades">
+                                                                                        <h4>Gerenciar atividades de {aluno.nome}</h4>
+                                                                                        <p>Carregando opções de atividades...</p>
+                                                                                    </div>
+                                                                                )}
+                                                                                <br />
+                                                                                <br />
+                                                                                <hr></hr>
                                                                         </div>
                                                                     ))
                                                                 )}

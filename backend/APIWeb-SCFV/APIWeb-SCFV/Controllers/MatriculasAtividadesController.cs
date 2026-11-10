@@ -31,7 +31,7 @@ namespace APIWeb_SCFV.Controllers
                 });
 
             var matriculas = await _context.MatriculasAtividades
-                .Where(ma => ma.TurmaAtividadeId == turmaAtividadeId)
+                .Where(ma => ma.TurmaAtividadeId == turmaAtividadeId && ma.Ativa)
                 .Select(ma => new
                 {
                     ma.MatriculaAtividadeId,
@@ -43,9 +43,9 @@ namespace APIWeb_SCFV.Controllers
             return Ok(matriculas);
         }
 
-        // Inscrever aluno
+        // Inscrever ou reativar aluno
         [HttpPost("Matriculas/{matriculaId}/atividades")]
-        public async Task<IActionResult> Inscrever(int matriculaId, InscreverMatriculaAtividadeDTO dto)
+        public async Task<IActionResult> Inscrever(int matriculaId,InscreverMatriculaAtividadeDTO dto)
         {
             var matricula = await _context.Matriculas.FirstOrDefaultAsync(m => m.MatriculaId == matriculaId);
 
@@ -63,8 +63,8 @@ namespace APIWeb_SCFV.Controllers
                     mensagem = "Atividade da turma não encontrada."
                 });
 
-            // Verifica se o aluno pertence à mesma turma da atividade
-            if (matricula.TurmaId == null || matricula.TurmaId != turmaAtividade.TurmaId)
+            if (matricula.TurmaId == null ||
+                matricula.TurmaId != turmaAtividade.TurmaId)
             {
                 return BadRequest(new
                 {
@@ -72,22 +72,38 @@ namespace APIWeb_SCFV.Controllers
                 });
             }
 
-            // Verifica inscrição duplicada
-            var inscricaoExiste = await _context.MatriculasAtividades
-                .AnyAsync(ma =>
+            var inscricao = await _context.MatriculasAtividades
+                .FirstOrDefaultAsync(ma =>
                     ma.MatriculaId == matriculaId &&
                     ma.TurmaAtividadeId == dto.TurmaAtividadeId);
 
-            if (inscricaoExiste)
-                return Conflict(new
-                {
-                    mensagem = "O aluno já está inscrito nessa atividade."
-                });
+            if (inscricao != null)
+            {
+                if (inscricao.Ativa)
+                    return Conflict(new
+                    {
+                        mensagem = "O aluno já está inscrito nessa atividade."
+                    });
 
-            var inscricao = new MatriculaAtividade
+                inscricao.Ativa = true;
+
+                await _context.SaveChangesAsync();
+
+                return Ok(new
+                {
+                    mensagem = "Inscrição reativada com sucesso.",
+                    inscricao.MatriculaAtividadeId,
+                    inscricao.MatriculaId,
+                    inscricao.TurmaAtividadeId,
+                    inscricao.Ativa
+                });
+            }
+
+            inscricao = new MatriculaAtividade
             {
                 MatriculaId = matriculaId,
-                TurmaAtividadeId = dto.TurmaAtividadeId
+                TurmaAtividadeId = dto.TurmaAtividadeId,
+                Ativa = true
             };
 
             _context.MatriculasAtividades.Add(inscricao);
@@ -99,11 +115,12 @@ namespace APIWeb_SCFV.Controllers
                 mensagem = "Aluno inscrito na atividade com sucesso.",
                 inscricao.MatriculaAtividadeId,
                 inscricao.MatriculaId,
-                inscricao.TurmaAtividadeId
+                inscricao.TurmaAtividadeId,
+                inscricao.Ativa
             });
         }
 
-        // Remover inscrição
+        // Encerrar inscrição
         [HttpDelete("Matriculas/{matriculaId}/atividades/{turmaAtividadeId}")]
         public async Task<IActionResult> RemoverInscricao(int matriculaId, int turmaAtividadeId)
         {
@@ -118,25 +135,19 @@ namespace APIWeb_SCFV.Controllers
                     mensagem = "Inscrição não encontrada."
                 });
 
-            // Preserva o histórico de frequência
-            var possuiFrequencias = await _context.Frequencias
-                .AnyAsync(f =>
-                    f.MatriculaId == matriculaId &&
-                    f.Chamada.TurmaAtividadeId == turmaAtividadeId);
-
-            if (possuiFrequencias)
-                return Conflict(new
+            if (!inscricao.Ativa)
+                return BadRequest(new
                 {
-                    mensagem = "Não é possível remover a inscrição porque já existem registros de frequência para essa atividade."
+                    mensagem = "Essa inscrição já está encerrada."
                 });
 
-            _context.MatriculasAtividades.Remove(inscricao);
+            inscricao.Ativa = false;
 
             await _context.SaveChangesAsync();
 
             return Ok(new
             {
-                mensagem = "Inscrição removida com sucesso."
+                mensagem = "Inscrição encerrada com sucesso."
             });
         }
     }
