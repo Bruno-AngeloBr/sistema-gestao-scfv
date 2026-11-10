@@ -492,4 +492,55 @@
         padding: 12px;
         border-radius: 8px;
     }
+
+    .turmas-acoes {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .turmas-alunos-expandidos {
+        padding: 18px;
+        background-color: #f8fafc;
+        border-radius: 8px;
+    }
+
+    .turmas-alunos-expandidos h3 {
+        margin-top: 0;
+    }
+
+    .turmas-aluno-item {
+        padding: 12px;
+        margin-top: 10px;
+        margin-bottom: 15px;
+        background-color: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+    }
+
+    .turmas-aluno-item ul {
+        margin-bottom: 0;
+    }
+
+    .turmas-aluno-item li {
+        padding: 10px;
+        margin-bottom: 8px;
+        background-color: #f8fafc;
+        border-radius: 6px;
+    }
+
+    .turmas-aluno-item li div {
+        display: flex;
+        gap: 20px;
+        margin-top: 5px;
+        font-size: 0.9rem;
+        color: #64748b;
+    }
+
+    .turmas-aluno-cabecalho {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
 }

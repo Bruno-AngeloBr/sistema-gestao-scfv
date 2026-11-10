@@ -20,5 +20,6 @@
         public string NomeAtividade { get; set; }
         public string DiaSemana { get; set; }
         public string Periodo { get; set; }
+        public bool Ativa { get; set; }
     }
 }

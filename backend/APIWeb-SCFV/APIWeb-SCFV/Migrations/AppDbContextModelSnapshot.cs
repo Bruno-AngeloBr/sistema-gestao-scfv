@@ -96,6 +96,11 @@ namespace APIWeb_SCFV.Migrations
 
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("MatriculaAtividadeId"));
 
+                    b.Property<bool>("Ativa")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("tinyint(1)")
+                        .HasDefaultValue(true);
+
                     b.Property<int>("MatriculaId")
                         .HasColumnType("int");
 

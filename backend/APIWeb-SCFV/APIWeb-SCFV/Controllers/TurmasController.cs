@@ -225,7 +225,8 @@ namespace APIWeb_SCFV.Controllers
                             AtividadeId = ma.TurmaAtividade.AtividadeId,
                             NomeAtividade = ma.TurmaAtividade.Atividade.Nome,
                             DiaSemana = ma.TurmaAtividade.DiaSemana.ToString(),
-                            Periodo = ma.TurmaAtividade.Periodo.ToString()
+                            Periodo = ma.TurmaAtividade.Periodo.ToString(),
+                            Ativa = ma.Ativa
                         })
                         .ToList()
                 })

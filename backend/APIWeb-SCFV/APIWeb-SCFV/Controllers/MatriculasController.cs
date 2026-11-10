@@ -918,7 +918,8 @@ namespace APIWeb_SCFV.Controllers
                     _context.MatriculasAtividades.Add(new MatriculaAtividade
                     {
                         MatriculaId = matriculaId,
-                        TurmaAtividadeId = atividade.TurmaAtividadeId
+                        TurmaAtividadeId = atividade.TurmaAtividadeId,
+                        Ativa = true
                     });
                 }
 
