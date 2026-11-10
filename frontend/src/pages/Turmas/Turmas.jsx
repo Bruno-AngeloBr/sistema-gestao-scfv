@@ -1,5 +1,5 @@
 
-import { useState, useEffect } from 'react'
+import { Fragment, useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { requisicaoApi } from '../../services/api'
 import './Turmas.css'
@@ -65,6 +65,9 @@ function Turmas() {
     const [atividadesDisponiveis, setAtividadesDisponiveis] = useState([])
     const [alunosDisponiveis, setAlunosDisponiveis] = useState([])
     const [atividadesTurmaInscricao, setAtividadesTurmaInscricao] = useState([])
+    const [turmaExpandidaId, setTurmaExpandidaId] = useState(null)
+    const [alunosDaTurma, setAlunosDaTurma] = useState([])
+    const [carregandoAlunosTurma, setCarregandoAlunosTurma] = useState(false)
 
     const [formulario, setFormulario] = useState({
         nome: '',
@@ -341,6 +344,41 @@ function Turmas() {
         } catch (erro) {
             setMensagem(erro.message)
             setAtividadesTurmaInscricao([])
+        }
+    }
+
+    async function visualizarAlunosTurma(turmaId) {
+        // Fecha a consulta se clicar novamente na mesma turma
+        if (String(turmaExpandidaId) === String(turmaId)) {
+            setTurmaExpandidaId(null)
+            setAlunosDaTurma([])
+            return
+        }
+
+        try {
+            setCarregandoAlunosTurma(true)
+            setTurmaExpandidaId(turmaId)
+            setAlunosDaTurma([])
+
+            const dados = await requisicaoApi(
+                `/api/Turmas/${turmaId}/matriculas`
+            )
+
+            setAlunosDaTurma(dados.map(aluno => ({
+                id: aluno.matriculaId ?? aluno.MatriculaId,
+                nome: aluno.nomeCompleto ?? aluno.NomeCompleto,
+                atividades: (aluno.atividades ?? aluno.Atividades ?? []).map(atividade => ({
+                    id: atividade.turmaAtividadeId ?? atividade.TurmaAtividadeId,
+                    nome: atividade.nomeAtividade ?? atividade.NomeAtividade,
+                    diaSemana: atividade.diaSemana ?? atividade.DiaSemana,
+                    periodo: atividade.periodo ?? atividade.Periodo
+                }))
+            })))
+        } catch (erro) {
+            setMensagem(erro.message)
+            setTurmaExpandidaId(null)
+        } finally {
+            setCarregandoAlunosTurma(false)
         }
     }
 
@@ -624,20 +662,84 @@ function Turmas() {
                                     </thead>    
                                     <tbody>
                                         {turmasFiltradas.map(turma => (
-                                            <tr key={turma.id}>
-                                                <td>{turma.nome}</td>
-                                                <td>{turma.faixaEtaria}</td>
-                                                <td>{turma.nomeEducador || 'Educador não informado'}</td>
-                                                <td>
-                                                    <button
-                                                        type="button"
-                                                        className="turmas-botao turmas-botao-secundario"
-                                                        onClick={() => excluirTurma(turma)}
-                                                    >
-                                                        Excluir
-                                                    </button>
-                                                </td>
-                                            </tr>
+                                            <Fragment key={turma.id}>
+                                                <tr>
+                                                    <td>{turma.nome}</td>
+                                                    <td>{turma.faixaEtaria}</td>
+                                                    <td>{turma.nomeEducador || 'Educador não informado'}</td>
+
+                                                    <td>
+                                                        <div className="turmas-acoes">
+                                                            <button
+                                                                type="button"
+                                                                className="turmas-botao turmas-botao-secundario"
+                                                                onClick={() => visualizarAlunosTurma(turma.id)}
+                                                            >
+                                                                {String(turmaExpandidaId) === String(turma.id)
+                                                                    ? 'Fechar'
+                                                                    : 'Ver alunos'}
+                                                            </button>
+
+                                                            <button
+                                                                type="button"
+                                                                className="turmas-botao turmas-botao-secundario"
+                                                                onClick={() => excluirTurma(turma)}
+                                                            >
+                                                                Excluir
+                                                            </button>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+
+                                                {String(turmaExpandidaId) === String(turma.id) && (
+                                                    <tr>
+                                                        <td colSpan="4">
+                                                            <div className="turmas-alunos-expandidos">
+                                                                <h3>Alunos da turma: {turma.nome}</h3>
+
+                                                                {carregandoAlunosTurma ? (
+                                                                    <p>Carregando alunos...</p>
+                                                                ) : alunosDaTurma.length === 0 ? (
+                                                                    <p>Esta turma ainda não possui alunos inscritos.</p>
+                                                                ) : (
+                                                                    alunosDaTurma.map(aluno => (
+                                                                        <div
+                                                                            className="turmas-aluno-item"
+                                                                            key={aluno.id}
+                                                                        >
+                                                                            <strong>{aluno.nome}</strong>
+
+                                                                            {aluno.atividades.length === 0 ? (
+                                                                                <p>Aluno sem atividades inscritas.</p>
+                                                                            ) : (
+                                                                                <ul>
+                                                                                    {aluno.atividades.map(atividade => (
+                                                                                        <li key={atividade.id}>
+                                                                                            <strong>{atividade.nome}</strong>
+                                                                                            <div>
+                                                                                                <span>
+                                                                                                    Dia: {atividade.diaSemana === 'Terca'
+                                                                                                        ? 'Terça-feira'
+                                                                                                        : atividade.diaSemana === 'Quinta'
+                                                                                                            ? 'Quinta-feira'
+                                                                                                            : atividade.diaSemana === 'Sexta'
+                                                                                                                ? 'Sexta-feira'
+                                                                                                                : atividade.diaSemana}
+                                                                                                </span>
+                                                                                                <span>Período: {atividade.periodo === 'Manha' ? 'Manhã' : atividade.periodo}</span>
+                                                                                            </div>
+                                                                                        </li>
+                                                                                    ))}
+                                                                                </ul>
+                                                                            )}
+                                                                        </div>
+                                                                    ))
+                                                                )}
+                                                            </div>
+                                                        </td>
+                                                    </tr>
+                                                )}
+                                            </Fragment>
                                         ))}
                                         {turmasFiltradas.length === 0 && (
                                             <tr>
