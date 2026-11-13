@@ -46,7 +46,9 @@ namespace APIWeb_SCFV.Controllers
 
             // Buscar alunos inscritos na atividade
             var matriculas = await _context.MatriculasAtividades
-                .Where(ma => ma.TurmaAtividadeId == dto.TurmaAtividadeId)
+                .Where(ma =>
+                    ma.TurmaAtividadeId == dto.TurmaAtividadeId &&
+                    ma.Ativa)
                 .Select(ma => ma.MatriculaId)
                 .ToListAsync();
 
