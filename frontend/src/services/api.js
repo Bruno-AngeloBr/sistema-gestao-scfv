@@ -31,11 +31,21 @@ export async function requisicaoApi(endpoint, opcoes = {}) {
     }
 
     if (!resposta.ok) {
+        console.error(
+            'ERRO NA API:',
+            JSON.stringify({
+                endpoint,
+                status: resposta.status,
+                resposta: dados
+            }, null, 2)
+        );
+
         throw new Error(
             dados?.mensagem ||
             dados?.message ||
+            dados?.title ||
             `Erro na requisição: ${resposta.status}`
-        )
+        );
     }
 
     return dados

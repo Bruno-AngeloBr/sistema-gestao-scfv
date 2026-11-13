@@ -69,6 +69,8 @@ function Turmas() {
     const [alunosDaTurma, setAlunosDaTurma] = useState([])
     const [carregandoAlunosTurma, setCarregandoAlunosTurma] = useState(false)
     const [alunoEditandoId, setAlunoEditandoId] = useState(null)
+    const [atividadesDaTurma, setAtividadesDaTurma] = useState([])
+    const [atividadesSelecionadas, setAtividadesSelecionadas] = useState([])
 
     const [formulario, setFormulario] = useState({
         nome: '',
@@ -381,6 +383,110 @@ function Turmas() {
             setTurmaExpandidaId(null)
         } finally {
             setCarregandoAlunosTurma(false)
+        }
+    }
+
+    async function gerenciarAtividades(aluno, turmaId) {
+        try {
+            setAlunoEditandoId(aluno.id);
+            setAtividadesDaTurma([]);
+
+            const dados = await requisicaoApi(
+                `/api/Turmas/${turmaId}/atividades`
+            );
+
+            setAtividadesDaTurma(dados.map(atividade => ({
+                id: atividade.turmaAtividadeId ?? atividade.TurmaAtividadeId,
+                atividadeId: atividade.atividadeId ?? atividade.AtividadeId,
+                nome: atividade.nomeAtividade ?? atividade.NomeAtividade,
+                diaSemana: atividade.diaSemana ?? atividade.DiaSemana,
+                periodo: atividade.periodo ?? atividade.Periodo
+            })));
+
+            setAtividadesSelecionadas(
+                aluno.atividades
+                    .filter(atividade => atividade.ativa)
+                    .map(atividade => Number(atividade.id))
+            );
+
+        } catch (erro) {
+            console.error("Erro ao carregar atividades:", erro);
+            setMensagem(erro.message);
+        }
+    }
+
+    async function salvarAtividades(aluno, turmaId) {
+        try {
+            const atividadesAtuais = aluno.atividades;
+
+            // Identifica quais atividades estão atualmente ativas.
+            const atividadesAtivas = atividadesAtuais
+                .filter(atividade => atividade.ativa)
+                .map(atividade => Number(atividade.id));
+
+            // Identifica quais atividades foram selecionadas.
+            const selecionadas = atividadesSelecionadas.map(Number);
+
+            const requisicoes = [];
+
+            // Desativa as atividades que estavam ativas, mas foram desmarcadas.
+            atividadesAtivas
+                .filter(id => !selecionadas.includes(id))
+                .forEach(id => {
+                    requisicoes.push(
+                        requisicaoApi(
+                            `/api/Matriculas/${aluno.id}/atividades/${id}`,
+                            { method: 'DELETE' }
+                        )
+                    );
+                });
+
+            // Inscreve ou reativa as atividades que foram marcadas.
+            selecionadas
+                .filter(id => !atividadesAtivas.includes(id))
+                .forEach(id => {
+                    requisicoes.push(
+                        requisicaoApi(
+                            `/api/Matriculas/${aluno.id}/atividades`,
+                            {
+                                method: 'POST',
+                                body: JSON.stringify({
+                                    turmaAtividadeId: id
+                                })
+                            }
+                        )
+                    );
+                });
+
+            // Executa as operações necessárias.
+            await Promise.all(requisicoes);
+
+            // Atualiza a lista de alunos na tela.
+            const dadosAtualizados = await requisicaoApi(
+                `/api/Turmas/${turmaId}/matriculas`
+            );
+
+            setAlunosDaTurma(dadosAtualizados.map(item => ({
+                id: item.matriculaId ?? item.MatriculaId,
+                nome: item.nomeCompleto ?? item.NomeCompleto,
+                atividades: (item.atividades ?? item.Atividades ?? []).map(atividade => ({
+                    id: atividade.turmaAtividadeId ?? atividade.TurmaAtividadeId,
+                    atividadeId: atividade.atividadeId ?? atividade.AtividadeId,
+                    nome: atividade.nomeAtividade ?? atividade.NomeAtividade,
+                    diaSemana: atividade.diaSemana ?? atividade.DiaSemana,
+                    periodo: atividade.periodo ?? atividade.Periodo,
+                    ativa: atividade.ativa ?? atividade.Ativa ?? false
+                }))
+            })));
+
+            setAlunoEditandoId(null);
+            setAtividadesDaTurma([]);
+            setAtividadesSelecionadas([]);
+            setMensagem('Atividades atualizadas com sucesso!');
+
+        } catch (erro) {
+            console.error('Erro ao salvar atividades:', erro);
+            setMensagem(erro.message);
         }
     }
 
@@ -734,11 +840,7 @@ function Turmas() {
                                                                                 <button
                                                                                     type="button"
                                                                                     className="turmas-botao turmas-botao-secundario"
-                                                                                    onClick={() => {
-                                                                                        setAlunoEditandoId(
-                                                                                            alunoEditandoId === aluno.id ? null : aluno.id
-                                                                                        )
-                                                                                    }}
+                                                                                    onClick={() => gerenciarAtividades(aluno, turma.id)}
                                                                                 >
                                                                                     {alunoEditandoId === aluno.id
                                                                                         ? 'Fechar gerenciamento'
@@ -748,8 +850,43 @@ function Turmas() {
                                                                                 {/* Área de gerenciamento */}
                                                                                 {alunoEditandoId === aluno.id && (
                                                                                     <div className="turmas-editar-atividades">
-                                                                                        <h4>Gerenciar atividades de {aluno.nome}</h4>
-                                                                                        <p>Carregando opções de atividades...</p>
+                                                                                        <h4>Gerenciar atividades de: {aluno.nome}</h4>
+
+                                                                                        {atividadesDaTurma.length === 0 ? (
+                                                                                            <p>Nenhuma atividade disponível nesta turma.</p>
+                                                                                        ) : (
+                                                                                            <div className="turmas-lista-edicao">
+                                                                                                {atividadesDaTurma.map(atividade => (
+                                                                                                    <label key={atividade.id}>
+                                                                                                        <input
+                                                                                                            type="checkbox"
+                                                                                                            checked={atividadesSelecionadas.includes(
+                                                                                                                Number(atividade.id)
+                                                                                                            )}
+                                                                                                            onChange={e => {
+                                                                                                                const id = Number(atividade.id);
+
+                                                                                                                setAtividadesSelecionadas(atual =>
+                                                                                                                    e.target.checked
+                                                                                                                        ? [...atual, id]
+                                                                                                                        : atual.filter(item => item !== id)
+                                                                                                                );
+                                                                                                            }}
+                                                                                                        />
+
+                                                                                                        {atividade.nome}
+                                                                                                    </label>
+                                                                                                ))}
+                                                                                            </div>
+                                                                                        )}
+
+                                                                                        <button
+                                                                                            type="button"
+                                                                                            className="turmas-botao turmas-botao-primario"
+                                                                                            onClick={() => salvarAtividades(aluno, turmaExpandidaId)}
+                                                                                        >
+                                                                                            Salvar alterações
+                                                                                        </button>
                                                                                     </div>
                                                                                 )}
                                                                                 <br />
