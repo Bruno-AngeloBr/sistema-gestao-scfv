@@ -44,8 +44,23 @@ function Creditos() {
                     Gilberto da Silva
                 </p>
                 <p>
-                    <strong>Professores colaboradores:</strong> Prof. Me. Luis
-                    Felipe Grael Tinós e Profª. Esp. Camila Pellizon Floret
+                    <strong>Orientador do projeto:</strong> Luiz Guilherme
+                    Tiritan Martins
+                </p>
+                <p>
+                    <strong>Orientador do projeto:</strong> Pedro Guermandi
+                    Bressan
+                </p>
+                <p>
+                    <strong>Orientador professor:</strong> Luis Felipe Grael
+                    Tinós
+                </p>
+                <p>
+                    <strong>Orientador do projeto:</strong> Yago da Silva Leme
+                </p>
+                <p>
+                    <strong>Orientadora professora:</strong> Camila Pellizon
+                    Floret
                 </p>
             </section>
 
