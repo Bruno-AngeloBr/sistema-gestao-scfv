@@ -24,7 +24,7 @@
 
 .chamada-layout {
     display: grid;
-    grid-template-columns: minmax(180px, 230px) minmax(0, 1fr);
+    grid-template-columns: minmax(260px, 300px) minmax(0, 1fr);
     min-height: 500px;
     margin: 0 -32px;
 }
@@ -269,4 +269,115 @@
     .chamada-button {
         width: 100%;
     }
+
+    /* Calendário*/
+}
+
+.calendario-chamada {
+    display: block;
+    width: 100%;
+    max-width: 340px;
+    margin-top: 10px;
+    padding: 14px;
+    background: #fff;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+}
+
+.calendario-cabecalho {
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+}
+
+.calendario-cabecalho button {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    background: #f5f5f5;
+    color: #222;
+    font-size: 22px;
+    cursor: pointer;
+}
+
+.calendario-cabecalho strong {
+    text-transform: capitalize;
+}
+
+.calendario-dias-semana,
+.calendario-grade {
+    display: grid !important;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 6px;
+    width: 100%;
+    text-align: center;
+}
+
+.calendario-dias-semana span {
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.calendario-dia {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-width: 0;
+    aspect-ratio: 1;
+    padding: 0 !important;
+    border: 1px solid #d1d5db !important;
+    border-radius: 6px !important;
+    background: white !important;
+    color: #222 !important;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.calendario-dia.com-chamada {
+    background: #b7e4c7 !important;
+    border-color: #74c69d !important;
+}
+
+.calendario-dia.selecionado {
+    background: #2563eb !important;
+    border-color: #2563eb !important;
+    color: white !important;
+}
+
+.calendario-legenda {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 14px;
+    font-size: 11px;
+}
+
+.calendario-legenda span {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.calendario-legenda i {
+    display: inline-block;
+    width: 11px;
+    height: 11px;
+    border: 1px solid #aaa;
+    border-radius: 3px;
+}
+
+.legenda-verde {
+    background: #b7e4c7;
+}
+
+.legenda-branca {
+    background: white;
+}
+
+.legenda-azul {
+    background: #2563eb;
 }
