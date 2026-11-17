@@ -1,42 +1,51 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { requisicaoApi } from '../../services/api'
 import './Chamada.css'
-
-const alunosExemplo = [
-    { id: 1, nome: 'Ana Oliveira', atividade: 'Robótica', periodo: 'Manhã' },
-    { id: 2, nome: 'Carlos Santos', atividade: 'Judô', periodo: 'Tarde' },
-    { id: 3, nome: 'Maria Souza', atividade: 'Informática', periodo: 'Manhã' },
-    { id: 4, nome: 'Pedro Costa', atividade: 'Vôlei', periodo: 'Tarde' },
-    { id: 5, nome: 'Julia Ferreira', atividade: 'Atletismo', periodo: 'Manhã' },
-    { id: 6, nome: 'Lucas Almeida', atividade: 'Robótica', periodo: 'Manhã' },
-    { id: 7, nome: 'Beatriz Lima', atividade: 'Judô', periodo: 'Tarde' },
-    { id: 8, nome: 'Gabriel Martins', atividade: 'Informática', periodo: 'Manhã' },
-]
-
-const atividades = ['Judô', 'Robótica', 'Informática', 'Atletismo', 'Vôlei']
 
 function Chamada() {
     const navigate = useNavigate()
     const [data, setData] = useState('')
-    const [periodo, setPeriodo] = useState('Manhã')
-    const [atividade, setAtividade] = useState('Robótica')
     const [chamadas, setChamadas] = useState({})
+    const [atividadesDisponiveis, setAtividadesDisponiveis] = useState([])
+    const [atividadeSelecionadaId, setAtividadeSelecionadaId] = useState('')
+    const [carregandoAtividades, setCarregandoAtividades] = useState(true)
+    const [erroAtividades, setErroAtividades] = useState('')
+    const [alunosFiltrados, setAlunosFiltrados] = useState([])
+    const [carregandoAlunos, setCarregandoAlunos] = useState(false)
+    const [erroAlunos, setErroAlunos] = useState('')
 
-    const chaveChamada = `${data}|${atividade}|${periodo}`
-    const presencas = chamadas[chaveChamada] || {}
-    const alunosFiltrados = alunosExemplo.filter(
-        (aluno) =>
-            aluno.atividade === atividade &&
-            aluno.periodo === periodo
+    const [mesAtual, setMesAtual] = useState(
+        () => new Date(new Date().getFullYear(), new Date().getMonth(), 1)
     )
 
+    const [datasComChamada, setDatasComChamada] = useState([])
+    const [carregandoDatas, setCarregandoDatas] = useState(false)
+
+    const atividadeSelecionada = atividadesDisponiveis.find(
+        item => String(item.turmaAtividadeId) === atividadeSelecionadaId
+    )
+
+    const atividade = atividadeSelecionada?.nomeAtividade ?? ''
+
+    const chaveChamada = `${data}|${atividadeSelecionadaId}`
+    const presencas = chamadas[chaveChamada] ||
+        Object.fromEntries(
+            alunosFiltrados.map(aluno => [aluno.id, true])
+        )
+
     function alterarPresenca(id, presente) {
-        setChamadas((anteriores) => ({
+        setChamadas(anteriores => ({
             ...anteriores,
             [chaveChamada]: {
-                ...(anteriores[chaveChamada] || {}),
-                [id]: presente,
-            },
+                ...(
+                    anteriores[chaveChamada] ||
+                    Object.fromEntries(
+                        alunosFiltrados.map(aluno => [aluno.id, true])
+                    )
+                ),
+                [id]: presente
+            }
         }))
     }
 
@@ -48,30 +57,258 @@ function Chamada() {
     ).length
     const pendentes = alunosFiltrados.length - presentes - ausentes
 
-    function registrarChamada() {
+    async function registrarChamada() {
         if (!data) {
             window.alert('Selecione a data da chamada.')
             return
         }
 
         if (alunosFiltrados.length === 0) {
-            window.alert(
-                'Não há alunos para registrar nesta atividade e período.'
-            )
+            window.alert('Não há alunos para registrar nesta atividade.')
             return
         }
 
         if (pendentes > 0) {
             window.alert(
-                `Ainda faltam ${pendentes} aluno(s) para marcar. Informe se cada aluno está presente ou ausente.`
+                `Ainda faltam ${pendentes} aluno(s) para marcar.`
             )
             return
         }
 
-        window.alert(
-            `Chamada conferida!\n\nData: ${data}\nAtividade: ${atividade}\nPeríodo: ${periodo}\nPresentes: ${presentes}\nAusentes: ${ausentes}\n\nA gravação permanente será implementada na integração com o backend.`
+        try {
+            let chamadaId
+
+            // 1. Verificar se já existe uma chamada
+            try {
+                const existente = await requisicaoApi(
+                    `/api/Chamadas/buscar?turmaAtividadeId=${atividadeSelecionadaId}&data=${data}`
+                )
+
+                chamadaId = existente.chamadaId ?? existente.ChamadaId
+
+                console.log('Chamada existente:', chamadaId)
+
+            } catch (erro) {
+                // Se não encontrar, criar uma nova
+                if (
+                    erro.message.includes('não encontrada') ||
+                    erro.message.includes('não encontrado') ||
+                    erro.message.includes('404')
+                ) {
+                    const resposta = await requisicaoApi('/api/Chamadas', {
+                        method: 'POST',
+                        body: JSON.stringify({
+                            turmaAtividadeId: Number(atividadeSelecionadaId),
+                            data: data
+                        })
+                    })
+
+                    chamadaId = resposta.chamadaId ?? resposta.ChamadaId
+
+                    console.log('Nova chamada criada:', chamadaId)
+                } else {
+                    throw erro
+                }
+            }
+
+            // 2. Buscar frequências da chamada
+            const detalhes = await requisicaoApi(
+                `/api/Chamadas/${chamadaId}`
+            )
+
+            console.log('Detalhes da chamada:', detalhes)
+
+            // 3. Montar frequências com as presenças selecionadas
+            const frequenciasAtualizadas = detalhes.frequencias.map(frequencia => ({
+                frequenciaId: frequencia.frequenciaId,
+                presente: presencas[frequencia.matriculaId]
+            }))
+
+            // 4. Atualizar frequências
+            const respostaAtualizacao = await requisicaoApi(
+                `/api/Chamadas/${chamadaId}/frequencias`,
+                {
+                    method: 'PUT',
+                    body: JSON.stringify({
+                        frequencias: frequenciasAtualizadas
+                    })
+                }
+            )
+
+            console.log('Frequências atualizadas:', respostaAtualizacao)
+
+            window.alert(
+                'Chamada registrada/atualizada com sucesso!'
+            )
+
+        } catch (erro) {
+            console.error('Erro ao registrar chamada:', erro)
+            window.alert(erro.message || 'Erro ao registrar chamada.')
+        }
+    }
+
+    function mudarMes(direcao) {
+        setMesAtual(anterior =>
+            new Date(
+                anterior.getFullYear(),
+                anterior.getMonth() + direcao,
+                1
+            )
         )
     }
+
+    function formatarDataLocal(ano, mes, dia) {
+        const mesFormatado = String(mes + 1).padStart(2, '0')
+        const diaFormatado = String(dia).padStart(2, '0')
+
+        return `${ano}-${mesFormatado}-${diaFormatado}`
+    }
+
+    const ano = mesAtual.getFullYear()
+    const mes = mesAtual.getMonth()
+
+    const nomeMes = mesAtual.toLocaleDateString('pt-BR', {
+        month: 'long',
+        year: 'numeric'
+    })
+
+    const primeiroDia = new Date(ano, mes, 1)
+    const quantidadeDias = new Date(ano, mes + 1, 0).getDate()
+
+    // Ajusta a posição para a semana começar na segunda-feira
+    const espacosVazios = (primeiroDia.getDay() + 6) % 7
+
+    const diasCalendario = [
+        ...Array(espacosVazios).fill(null),
+        ...Array.from({ length: quantidadeDias }, (_, indice) => indice + 1)
+    ]
+
+    useEffect(() => {
+        async function carregarAtividades() {
+            try {
+                setCarregandoAtividades(true)
+                setErroAtividades('')
+
+                const turmas = await requisicaoApi('/api/Turmas')
+
+                const atividadesPorTurma = await Promise.all(
+                    turmas.map(async (turma) => {
+                        const turmaId = turma.turmaId ?? turma.TurmaId ?? turma.id ?? turma.Id
+
+                        const atividades = await requisicaoApi(
+                            `/api/Turmas/${turmaId}/atividades`
+                        )
+
+                        return atividades.map((item) => ({
+                            turmaAtividadeId: item.turmaAtividadeId ?? item.TurmaAtividadeId,
+                            nomeAtividade: item.nomeAtividade ?? item.NomeAtividade,
+                            turmaId,
+                            nomeTurma: turma.nome ?? turma.Nome
+                        }))
+                    })
+                )
+
+                const todasAtividades = atividadesPorTurma.flat()
+
+                setAtividadesDisponiveis(todasAtividades)
+
+                if (todasAtividades.length > 0) {
+                    setAtividadeSelecionadaId(
+                        String(todasAtividades[0].turmaAtividadeId)
+                    )
+                }
+            } catch (erro) {
+                console.error('Erro ao carregar atividades:', erro)
+                setErroAtividades(erro.message)
+            } finally {
+                setCarregandoAtividades(false)
+            }
+        }
+
+        carregarAtividades()
+    }, [])
+
+    useEffect(() => {
+        async function carregarAlunos() {
+            if (!atividadeSelecionada) {
+                setAlunosFiltrados([])
+                return
+            }
+
+            try {
+                setCarregandoAlunos(true)
+                setErroAlunos('')
+
+                const matriculas = await requisicaoApi(
+                    `/api/Turmas/${atividadeSelecionada.turmaId}/matriculas`
+                )
+
+                const alunos = matriculas
+                    .filter(aluno => {
+                        const atividades = aluno.atividades ?? aluno.Atividades ?? []
+
+                        return atividades.some(atividade => {
+                            const id =
+                                atividade.turmaAtividadeId ??
+                                atividade.TurmaAtividadeId
+
+                            const ativa =
+                                atividade.ativa ??
+                                atividade.Ativa ??
+                                false
+
+                            return (
+                                String(id) === atividadeSelecionadaId &&
+                                ativa
+                            )
+                        })
+                    })
+                    .map(aluno => ({
+                        id: aluno.matriculaId ?? aluno.MatriculaId,
+                        nome: aluno.nomeCompleto ?? aluno.NomeCompleto
+                    }))
+
+                setAlunosFiltrados(alunos)
+
+            } catch (erro) {
+                console.error('Erro ao carregar alunos:', erro)
+                setErroAlunos(erro.message)
+                setAlunosFiltrados([])
+            } finally {
+                setCarregandoAlunos(false)
+            }
+        }
+
+        carregarAlunos()
+    }, [atividadeSelecionadaId, atividadeSelecionada])
+
+    useEffect(() => {
+        async function carregarDatas() {
+            if (!atividadeSelecionadaId) {
+                setDatasComChamada([])
+                return
+            }
+
+            try {
+                setCarregandoDatas(true)
+
+                const resposta = await requisicaoApi(
+                    `/api/Chamadas/atividade/${atividadeSelecionadaId}/datas`
+                )
+
+                setDatasComChamada(
+                    resposta.map(item => String(item).slice(0, 10))
+                )
+            } catch (erro) {
+                console.error('Erro ao carregar datas das chamadas:', erro)
+                setDatasComChamada([])
+            } finally {
+                setCarregandoDatas(false)
+            }
+        }
+
+        carregarDatas()
+    }, [atividadeSelecionadaId])
 
     return (
         <section className="chamada-page">
@@ -87,42 +324,101 @@ function Chamada() {
                         Atividades
                         <select
                             id="chamada-atividade"
-                            value={atividade}
+                            value={atividadeSelecionadaId}
                             onChange={(event) =>
-                                setAtividade(event.target.value)
+                                setAtividadeSelecionadaId(event.target.value)
                             }
+                            disabled={carregandoAtividades || atividadesDisponiveis.length === 0}
                         >
-                            {atividades.map((item) => (
-                                <option key={item} value={item}>
-                                    {item}
+                            {carregandoAtividades && (
+                                <option value="">Carregando atividades...</option>
+                            )}
+
+                            {!carregandoAtividades && atividadesDisponiveis.length === 0 && (
+                                <option value="">Nenhuma atividade disponível</option>
+                            )}
+
+                            {atividadesDisponiveis.map((item) => (
+                                <option
+                                    key={item.turmaAtividadeId}
+                                    value={String(item.turmaAtividadeId)}
+                                >
+                                    {item.nomeAtividade} — {item.nomeTurma}
                                 </option>
                             ))}
                         </select>
-                    </label>
 
-                    <label className="chamada-field" htmlFor="chamada-periodo">
-                        Período
-                        <select
-                            id="chamada-periodo"
-                            value={periodo}
-                            onChange={(event) =>
-                                setPeriodo(event.target.value)
-                            }
-                        >
-                            <option value="Manhã">Manhã</option>
-                            <option value="Tarde">Tarde</option>
-                        </select>
+                        {erroAtividades && (
+                            <p className="erro">{erroAtividades}</p>
+                        )}
                     </label>
+                    <div className="chamada-field">
+                        <span>Data da chamada</span>
 
-                    <label className="chamada-field" htmlFor="chamada-data">
-                        Data
-                        <input
-                            id="chamada-data"
-                            type="date"
-                            value={data}
-                            onChange={(event) => setData(event.target.value)}
-                        />
-                    </label>
+                        <div className="calendario-chamada">
+                            <div className="calendario-cabecalho">
+                                <button
+                                    type="button"
+                                    onClick={() => mudarMes(-1)}
+                                >
+                                    ‹
+                                </button>
+
+                                <strong>{nomeMes}</strong>
+
+                                <button
+                                    type="button"
+                                    onClick={() => mudarMes(1)}
+                                >
+                                    ›
+                                </button>
+                            </div>
+
+                            <div className="calendario-dias-semana">
+                                {['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'].map(dia => (
+                                    <span key={dia}>{dia}</span>
+                                ))}
+                            </div>
+
+                            <div className="calendario-grade">
+                                {diasCalendario.map((dia, indice) => {
+                                    if (dia === null) {
+                                        return <span key={`vazio-${indice}`} />
+                                    }
+
+                                    const dataDia = formatarDataLocal(ano, mes, dia)
+                                    const possuiChamada = datasComChamada.includes(dataDia)
+                                    const selecionado = data === dataDia
+
+                                    return (
+                                        <button
+                                            key={dataDia}
+                                            type="button"
+                                            className={[
+                                                'calendario-dia',
+                                                possuiChamada ? 'com-chamada' : 'sem-chamada',
+                                                selecionado ? 'selecionado' : ''
+                                            ].join(' ')}
+                                            onClick={() => setData(dataDia)}
+                                            disabled={carregandoDatas}
+                                        >
+                                            {dia}
+                                        </button>
+                                    )
+                                })}
+                            </div>
+
+                            <div className="calendario-legenda">
+                                <span><i className="legenda-verde" /> Com chamada</span>
+                                <span><i className="legenda-branca" /> Sem chamada</span>
+                                <span><i className="legenda-azul" /> Selecionado</span>
+                            </div>
+
+                            {carregandoDatas && (
+                                <p>Carregando datas...</p>
+                            )}
+                        </div>
+                    </div>
                 </aside>
 
                 <div className="chamada-conteudo">
@@ -130,7 +426,7 @@ function Chamada() {
                         <div>
                             <h2>Lista de participantes</h2>
                             <p>
-                                {atividade} — {periodo}
+                                {atividadeSelecionada?.nomeTurma} — {atividade}
                                 {data ? ` — ${data}` : ''}
                             </p>
                         </div>
@@ -198,16 +494,32 @@ function Chamada() {
                                         </td>
                                     </tr>
                                 ))}
-
-                                {alunosFiltrados.length === 0 && (
-                                    <tr>
-                                        <td colSpan="4" className="chamada-vazia">
-                                            Nenhum aluno cadastrado para esta
-                                            atividade e período.
-                                        </td>
-                                    </tr>
-                                )}
+                                {!carregandoAlunos &&
+                                    !erroAlunos &&
+                                    alunosFiltrados.length === 0 && (
+                                        <tr>
+                                            <td colSpan="4" className="chamada-vazia">
+                                                Nenhum aluno inscrito nesta atividade.
+                                            </td>
+                                        </tr>
+                                    )}
                             </tbody>
+                            {carregandoAlunos && (
+                                <tr>
+                                    <td colSpan="4" className="chamada-vazia">
+                                        Carregando alunos...
+                                    </td>
+                                </tr>
+                            )}
+
+                            {erroAlunos && (
+                                <tr>
+                                    <td colSpan="4" className="chamada-vazia">
+                                        Erro ao carregar alunos: {erroAlunos}
+                                    </td>
+                                </tr>
+                            )}
+
                         </table>
                     </div>
 

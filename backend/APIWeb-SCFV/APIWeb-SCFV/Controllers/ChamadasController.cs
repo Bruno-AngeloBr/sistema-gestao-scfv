@@ -95,6 +95,7 @@ namespace APIWeb_SCFV.Controllers
         [HttpGet("{chamadaId}")]
         public async Task<IActionResult> BuscarChamada(int chamadaId)
         {
+            // Buscar os dados da chamada e suas frequências
             var chamada = await _context.Chamadas
                 .Where(c => c.ChamadaId == chamadaId)
                 .Select(c => new ChamadaRespostaDTO
@@ -123,16 +124,34 @@ namespace APIWeb_SCFV.Controllers
             if (chamada == null)
                 return NotFound("Chamada não encontrada.");
 
+            // Buscar as matrículas que possuem inscrição ativa nessa atividade
+            var matriculasAtivas = await _context.MatriculasAtividades
+                .Where(ma =>
+                    ma.TurmaAtividadeId == chamada.TurmaAtividadeId &&
+                    ma.Ativa)
+                .Select(ma => ma.MatriculaId)
+                .ToListAsync();
+
+            // Complementar o DTO em memória
+            foreach (var frequencia in chamada.Frequencias)
+            {
+                frequencia.InscricaoAtiva = matriculasAtivas
+                    .Contains(frequencia.MatriculaId);
+            }
+
             return Ok(chamada);
         }
 
         [HttpPut("{chamadaId}/frequencias")]
-        public async Task<IActionResult> AtualizarFrequencias(int chamadaId, [FromBody] AtualizarFrequenciasDTO dto)
+        public async Task<IActionResult> AtualizarFrequencias(
+            int chamadaId,
+            [FromBody] AtualizarFrequenciasDTO dto)
         {
             // Verificar se a chamada existe
-            var chamadaExiste = await _context.Chamadas.AnyAsync(c => c.ChamadaId == chamadaId);
+            var chamada = await _context.Chamadas
+                .FirstOrDefaultAsync(c => c.ChamadaId == chamadaId);
 
-            if (!chamadaExiste)
+            if (chamada == null)
                 return NotFound("Chamada não encontrada.");
 
             // Verificar se a lista não está vazia
@@ -156,6 +175,23 @@ namespace APIWeb_SCFV.Controllers
             if (frequencias.Count != ids.Count)
                 return BadRequest("Uma ou mais frequências não pertencem a esta chamada.");
 
+            // Buscar matrículas atualmente inscritas na atividade
+            var matriculasAtivas = await _context.MatriculasAtividades
+                .Where(ma =>
+                    ma.TurmaAtividadeId == chamada.TurmaAtividadeId &&
+                    ma.Ativa)
+                .Select(ma => ma.MatriculaId)
+                .ToListAsync();
+
+            // Verificar se alguma frequência pertence a aluno com inscrição inativa
+            var possuiInativos = frequencias.Any(f =>
+                !matriculasAtivas.Contains(f.MatriculaId));
+
+            if (possuiInativos)
+                return BadRequest(
+                    "Não é possível alterar frequências de alunos com inscrição inativa na atividade."
+                );
+
             // Atualizar as presenças
             foreach (var frequencia in frequencias)
             {
@@ -174,6 +210,50 @@ namespace APIWeb_SCFV.Controllers
                 chamadaId = chamadaId,
                 quantidadeAtualizada = frequencias.Count
             });
+        }
+
+
+        [HttpGet("buscar")]
+        public async Task<IActionResult> BuscarChamadaPorAtividadeData(
+            [FromQuery] int turmaAtividadeId,
+            [FromQuery] DateTime data)
+        {
+            var dataBusca = data.Date;
+
+            var chamadaId = await _context.Chamadas
+                .Where(c =>
+                    c.TurmaAtividadeId == turmaAtividadeId &&
+                    c.Data == dataBusca)
+                .Select(c => (int?)c.ChamadaId)
+                .FirstOrDefaultAsync();
+
+            if (chamadaId == null)
+                return NotFound("Chamada não encontrada.");
+
+            return Ok(new
+            {
+                chamadaId = chamadaId
+            });
+        }
+
+        [HttpGet("atividade/{turmaAtividadeId}/datas")]
+        public async Task<IActionResult> BuscarDatasChamadas(int turmaAtividadeId)
+        {
+            // Verificar se a atividade da turma existe
+            var atividadeExiste = await _context.TurmasAtividades
+                .AnyAsync(ta => ta.TurmaAtividadeId == turmaAtividadeId);
+
+            if (!atividadeExiste)
+                return NotFound("Atividade da turma não encontrada.");
+
+            // Buscar as datas que possuem chamadas registradas
+            var datas = await _context.Chamadas
+                .Where(c => c.TurmaAtividadeId == turmaAtividadeId)
+                .OrderBy(c => c.Data)
+                .Select(c => c.Data)
+                .ToListAsync();
+
+            return Ok(datas);
         }
     }
 }

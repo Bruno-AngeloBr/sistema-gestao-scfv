@@ -20,5 +20,6 @@
         public int CriancaId { get; set; }
         public string NomeCompleto { get; set; }
         public bool Presente { get; set; }
+        public bool InscricaoAtiva { get; set; }
     }
 }
