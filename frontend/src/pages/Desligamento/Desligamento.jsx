@@ -1,64 +1,7 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { requisicaoApi } from '../../services/api'
 import './Desligamento.css'
-
-const participantesExemplo = [
-    {
-        id: 1,
-        nome: 'Ana Oliveira',
-        nascimento: '15/03/2012',
-        responsavel1: 'Mariana Oliveira',
-        rgResponsavel1: '12.345.678-9',
-        cpfResponsavel1: '123.456.789-00',
-        responsavel2: 'Roberto Oliveira',
-        rgResponsavel2: '98.765.432-1',
-        cpfResponsavel2: '987.654.321-00',
-    },
-    {
-        id: 2,
-        nome: 'Carlos Santos',
-        nascimento: '22/08/2011',
-        responsavel1: 'Paula Santos',
-        rgResponsavel1: '23.456.789-0',
-        cpfResponsavel1: '234.567.890-11',
-        responsavel2: 'Marcos Santos',
-        rgResponsavel2: '87.654.321-0',
-        cpfResponsavel2: '876.543.210-99',
-    },
-    {
-        id: 3,
-        nome: 'Maria Souza',
-        nascimento: '10/01/2013',
-        responsavel1: 'Fernanda Souza',
-        rgResponsavel1: '34.567.890-1',
-        cpfResponsavel1: '345.678.901-22',
-        responsavel2: 'Ricardo Souza',
-        rgResponsavel2: '76.543.210-9',
-        cpfResponsavel2: '765.432.109-88',
-    },
-    {
-        id: 4,
-        nome: 'Pedro Costa',
-        nascimento: '05/11/2012',
-        responsavel1: 'Patrícia Costa',
-        rgResponsavel1: '45.678.901-2',
-        cpfResponsavel1: '456.789.012-33',
-        responsavel2: 'André Costa',
-        rgResponsavel2: '65.432.109-8',
-        cpfResponsavel2: '654.321.098-77',
-    },
-    {
-        id: 5,
-        nome: 'Julia Ferreira',
-        nascimento: '17/06/2011',
-        responsavel1: 'Cláudia Ferreira',
-        rgResponsavel1: '56.789.012-3',
-        cpfResponsavel1: '567.890.123-44',
-        responsavel2: 'Paulo Ferreira',
-        rgResponsavel2: '54.321.098-7',
-        cpfResponsavel2: '543.210.987-66',
-    },
-]
 
 function Desligamento() {
     const navigate = useNavigate()
@@ -71,37 +14,77 @@ function Desligamento() {
     const [responsavelEscolhido, setResponsavelEscolhido] = useState('1')
     const [dataDesligamento, setDataDesligamento] = useState('')
     const [mostrarTermo, setMostrarTermo] = useState(false)
+    const [participantes, setParticipantes] = useState([])
+    const [carregando, setCarregando] = useState(true)
+    const [erro, setErro] = useState('')
+    const [detalhesMatricula, setDetalhesMatricula] = useState(null)
+    const [carregandoDetalhes, setCarregandoDetalhes] = useState(false)
+    const [erroDetalhes, setErroDetalhes] = useState('')
 
     const participantesFiltrados = useMemo(() => {
-        return participantesExemplo
+        return participantes
             .filter((participante) =>
                 participante.nome
                     .toLocaleLowerCase('pt-BR')
                     .includes(busca.toLocaleLowerCase('pt-BR'))
             )
             .sort((a, b) => {
+                if (ordem === 'idAsc') {
+                    return a.id - b.id
+                }
+
+                if (ordem === 'idDesc') {
+                    return b.id - a.id
+                }
+
                 const comparacao = a.nome.localeCompare(b.nome, 'pt-BR')
+
                 return ordem === 'az' ? comparacao : -comparacao
             })
-    }, [busca, ordem])
+    }, [participantes, busca, ordem])
 
-    const participanteSelecionado = participantesExemplo.find(
+    const participanteSelecionado = participantes.find(
         (participante) => participante.id === participanteId
     )
 
-    const responsavel = participanteSelecionado
-        ? responsavelEscolhido === '1'
-            ? {
-                  nome: participanteSelecionado.responsavel1,
-                  rg: participanteSelecionado.rgResponsavel1,
-                  cpf: participanteSelecionado.cpfResponsavel1,
-              }
-            : {
-                  nome: participanteSelecionado.responsavel2,
-                  rg: participanteSelecionado.rgResponsavel2,
-                  cpf: participanteSelecionado.cpfResponsavel2,
-              }
+    const identificacao =
+        detalhesMatricula?.identificacao ??
+        detalhesMatricula?.Identificacao
+
+    const responsavel1 = identificacao
+        ? {
+            nome:
+                identificacao.nomeDoResponsavel1 ??
+                identificacao.NomeDoResponsavel1,
+            rg:
+                identificacao.rgResponsavel1 ??
+                identificacao.RGResponsavel1,
+            cpf:
+                identificacao.cpfResponsavel1 ??
+                identificacao.CPFResponsavel1,
+        }
         : null
+
+    const responsavel2 = identificacao
+        ? {
+            nome:
+                identificacao.nomeDoResponsavel2 ??
+                identificacao.NomeDoResponsavel2,
+            rg:
+                identificacao.rgResponsavel2 ??
+                identificacao.RGResponsavel2,
+            cpf:
+                identificacao.cpfResponsavel2 ??
+                identificacao.CPFResponsavel2,
+        }
+        : null
+
+    const responsavel =
+        responsavelEscolhido === '1'
+            ? responsavel1
+            : responsavelEscolhido === '2'
+                ? responsavel2
+                : null
 
     function prosseguir() {
         if (!participanteSelecionado) {
@@ -144,6 +127,113 @@ function Desligamento() {
         return `${dia}/${mes}/${ano}`
     }
 
+    async function confirmarDesligamento() {
+        if (!participanteSelecionado || !motivo || !dataDesligamento || !responsavel) {
+            alert('Verifique se todos os dados do desligamento foram preenchidos.')
+            return
+        }
+
+        const confirmar = window.confirm(
+            `Deseja realmente encerrar a matrícula de ${participanteSelecionado.nome}?`
+        )
+
+        if (!confirmar) return
+
+        try {
+            await requisicaoApi(
+                `/api/Matriculas/${participanteId}/encerrar`,
+                {
+                    method: 'PUT',
+                    body: JSON.stringify({
+                        dataDesligamento,
+                        motivoDesligamento: motivo
+                    })
+                }
+            )
+
+            alert('Matrícula encerrada com sucesso!')
+
+            setMostrarTermo(false)
+            setParticipanteId('')
+            setMotivo('')
+            setResponsavelEscolhido('')
+            setDataDesligamento('')
+
+            // Atualiza a lista de matrículas ativas
+            const resposta = await requisicaoApi('/api/Matriculas?status=0')
+
+            const lista = resposta.map((matricula) => ({
+                id: matricula.matriculaId ?? matricula.MatriculaId,
+                nome:
+                    matricula.crianca?.nomeCompleto ??
+                    matricula.Crianca?.NomeCompleto
+            }))
+
+            setParticipantes(lista)
+
+        } catch (erro) {
+            console.error('Erro ao encerrar matrícula:', erro)
+            alert(erro.message || 'Não foi possível encerrar a matrícula.')
+        }
+    }
+
+    useEffect(() => {
+        async function carregarParticipantes() {
+            try {
+                setCarregando(true)
+                setErro('')
+
+                const resposta = await requisicaoApi('/api/Matriculas?status=0')
+
+                const lista = resposta.map((matricula) => ({
+                    id: matricula.matriculaId ?? matricula.MatriculaId,
+                    nome:
+                        matricula.crianca?.nomeCompleto ??
+                        matricula.Crianca?.NomeCompleto
+                }))
+
+                setParticipantes(lista)
+            } catch (erro) {
+                console.error('Erro ao carregar participantes:', erro)
+                setErro(erro.message || 'Não foi possível carregar os participantes.')
+            } finally {
+                setCarregando(false)
+            }
+        }
+
+        carregarParticipantes()
+    }, [])
+
+    useEffect(() => {
+        async function carregarDetalhesMatricula() {
+            if (!participanteId) {
+                setDetalhesMatricula(null)
+                return
+            }
+
+            try {
+                setCarregandoDetalhes(true)
+                setErroDetalhes('')
+
+                const resposta = await requisicaoApi(
+                    `/api/Matriculas/${participanteId}`
+                )
+
+                setDetalhesMatricula(resposta)
+            } catch (erro) {
+                console.error('Erro ao carregar detalhes da matrícula:', erro)
+                setErroDetalhes(
+                    erro.message || 'Não foi possível carregar os dados da matrícula.'
+                )
+                setDetalhesMatricula(null)
+            } finally {
+                setCarregandoDetalhes(false)
+            }
+        }
+
+        carregarDetalhesMatricula()
+    }, [participanteId])
+
     return (
         <section className="desligamento-page">
             <header className="desligamento-heading">
@@ -182,6 +272,8 @@ function Desligamento() {
                             >
                                 <option value="az">Nome (A a Z)</option>
                                 <option value="za">Nome (Z a A)</option>
+                                <option value="idAsc">ID: menor para maior</option>
+                                <option value="idDesc">ID: maior para menor</option>
                             </select>
                         </div>
                     </div>
@@ -189,7 +281,15 @@ function Desligamento() {
                     <div className="desligamento-lista">
                         <h2>Participantes</h2>
 
-                        {participantesFiltrados.length === 0 ? (
+                        {carregando ? (
+                            <p className="desligamento-vazio">
+                                Carregando participantes...
+                            </p>
+                        ) : erro ? (
+                            <p className="desligamento-vazio">
+                                {erro}
+                            </p>
+                        ) : participantesFiltrados.length === 0 ? (
                             <p className="desligamento-vazio">
                                 Nenhum participante encontrado.
                             </p>
@@ -199,6 +299,7 @@ function Desligamento() {
                                     <thead>
                                         <tr>
                                             <th>Selecionar</th>
+                                            <th>ID</th>
                                             <th>Nome</th>
                                         </tr>
                                     </thead>
@@ -217,6 +318,7 @@ function Desligamento() {
                                                         }}
                                                     />
                                                 </td>
+                                                <td>{participante.id}</td>
                                                 <td>{participante.nome}</td>
                                             </tr>
                                         ))}
@@ -287,10 +389,11 @@ function Desligamento() {
                                     onChange={(e) => {
                                         setResponsavelEscolhido(e.target.value)
                                     }}
+                                    disabled={!responsavel1?.nome}
                                 />
                                 Primeiro responsável
                                 <span>
-                                    {participanteSelecionado.responsavel1}
+                                    {responsavel1?.nome || 'Não informado'}
                                 </span>
                             </label>
 
@@ -303,10 +406,11 @@ function Desligamento() {
                                     onChange={(e) => {
                                         setResponsavelEscolhido(e.target.value)
                                     }}
+                                    disabled={!responsavel2?.nome}
                                 />
                                 Segundo responsável
                                 <span>
-                                    {participanteSelecionado.responsavel2}
+                                    {responsavel2?.nome || 'Não informado'}
                                 </span>
                             </label>
                         </fieldset>
@@ -354,6 +458,13 @@ function Desligamento() {
                                 >
                                     Imprimir termo
                                 </button>
+                                <button
+                                    type="button"
+                                    className="desligamento-botao primario"
+                                    onClick={confirmarDesligamento}
+                                >
+                                    Confirmar desligamento
+                                </button>
                             </div>
 
                             <article className="desligamento-documento">
@@ -363,7 +474,7 @@ function Desligamento() {
                                     Eu <strong>{responsavel.nome}</strong>,
                                     RG <strong>{responsavel.rg}</strong>,
                                     CPF <strong>{responsavel.cpf}</strong>,
-                                    informo que meu(minha) filho(a) <strong>{participanteSelecionado.nome}</strong>
+                                    informo que meu(minha) filho(a) <strong>{participanteSelecionado.nome} </strong>
                                     foi desligado(a) do projeto por mim no dia{' '}
                                     <strong>{formatarData(dataDesligamento)}</strong>,
                                     pelo motivo de:

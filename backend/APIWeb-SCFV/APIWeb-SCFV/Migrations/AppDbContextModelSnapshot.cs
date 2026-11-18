@@ -681,8 +681,14 @@ namespace APIWeb_SCFV.Migrations
                     b.Property<int>("CriancaId")
                         .HasColumnType("int");
 
+                    b.Property<DateTime?>("DataDesligamento")
+                        .HasColumnType("datetime(6)");
+
                     b.Property<DateTime>("DataMatricula")
                         .HasColumnType("datetime(6)");
+
+                    b.Property<string>("MotivoDesligamento")
+                        .HasColumnType("longtext");
 
                     b.Property<int>("Status")
                         .HasColumnType("int");

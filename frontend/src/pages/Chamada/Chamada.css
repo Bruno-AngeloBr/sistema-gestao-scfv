@@ -381,3 +381,26 @@
 .legenda-azul {
     background: #2563eb;
 }
+
+.inscricao-indicador {
+    display: inline-block;
+    padding: 4px 9px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.inscricao-indicador.ativa {
+    background: #d8f3dc;
+    color: #237a3b;
+}
+
+.inscricao-indicador.inativa {
+    background: #fde2e2;
+    color: #b42318;
+}
+
+.chamada-marcacao input:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+}
