@@ -41,7 +41,7 @@ function Alunos() {
 
     const alunosFiltrados = matriculas
         .filter((matricula) => {
-            const turma = matricula.turma?.nome ?? 
+            const turma = matricula.turma?.nome ??
                 (matricula.turmaId ? `Turma ${matricula.turmaId}` : 'Sem turma atribuída')
 
             return turma.toLowerCase().includes(filtro.toLowerCase())
@@ -52,6 +52,16 @@ function Alunos() {
                 .includes(buscaNome.toLowerCase())
         )
         .sort((a, b) => {
+            // Ordenação numérica por ID
+            if (ordem === 'idAsc') {
+                return a.matriculaId - b.matriculaId
+            }
+
+            if (ordem === 'idDesc') {
+                return b.matriculaId - a.matriculaId
+            }
+
+            // Ordenação alfabética por nome
             const nomeA = a.crianca?.nomeCompleto ?? ''
             const nomeB = b.crianca?.nomeCompleto ?? ''
 
@@ -98,14 +108,16 @@ function Alunos() {
 
             <div className="alunos-filters">
                 <label className="alunos-field">
-                    <span>Ordenar por nome</span>
+                    <span>Ordenar por</span>
 
                     <select
                         value={ordem}
                         onChange={(e) => setOrdem(e.target.value)}
                     >
-                        <option value="az">A a Z</option>
-                        <option value="za">Z a A</option>
+                        <option value="az">Nome (A a Z)</option>
+                        <option value="za">Nome (Z a A)</option>
+                        <option value="idAsc">ID (menor para maior)</option>
+                        <option value="idDesc">ID (maior para menor)</option>
                     </select>
                 </label>
 
@@ -144,40 +156,64 @@ function Alunos() {
                         <table className="alunos-table">
                             <thead>
                                 <tr>
+                                    <th>ID</th>
                                     <th>Nome</th>
+                                    <th>Status da matrícula</th>
                                     <th>Data de nascimento</th>
-                                    <th>Turma / Atividade</th>
+                                    <th>Turma</th>
                                     <th>Ações</th>
                                 </tr>
                             </thead>
 
                             <tbody>
-                                {alunosFiltrados.map((matricula) => (
-                                    <tr key={matricula.matriculaId}>
-                                        <td className="alunos-name">
-                                            {matricula.crianca?.nomeCompleto ?? 'Nome não informado'}
-                                        </td>
+                                {alunosFiltrados.map((matricula) => {
+                                    const valorStatus = matricula.status ?? matricula.Status
+                                    const status = valorStatus === 0 || valorStatus === '0'
+                                        ? 'Ativa'
+                                        : valorStatus === 1 || valorStatus === '1'
+                                            ? 'Encerrada'
+                                            : 'Não informado'
+                                    const statusNormalizado = status.toLowerCase()
 
-                                        <td>
-                                            {formatarData(matricula.crianca?.dataNascimento)}
-                                        </td>
+                                    return (
+                                        <tr key={matricula.matriculaId}>
+                                            <td>{matricula.matriculaId}</td>
+                                            <td className="alunos-name">
+                                                {matricula.crianca?.nomeCompleto ?? 'Nome não informado'}
+                                            </td>
 
-                                        <td>{obterTurma(matricula)}</td>
+                                            <td>
+                                                <span className={`matricula-status ${
+                                                    statusNormalizado === 'ativa'
+                                                        ? 'ativa'
+                                                        : statusNormalizado === 'encerrada'
+                                                            ? 'encerrada'
+                                                            : 'outro'
+                                                }`}>
+                                                    {status}
+                                                </span>
+                                            </td>
 
-                                        <td>
-                                            <button
-                                                className="alunos-detail-button"
-                                                onClick={() => visualizarMatricula(matricula.matriculaId)}
-                                            >
-                                                Ver detalhes
-                                            </button>
-                                        </td>
-                                    </tr>
-                                ))}
+                                            <td>
+                                                {formatarData(matricula.crianca?.dataNascimento)}
+                                            </td>
 
+                                            <td>{obterTurma(matricula)}</td>
+
+                                            <td>
+                                                <button
+                                                    className="alunos-detail-button"
+                                                    onClick={() => visualizarMatricula(matricula.matriculaId)}
+                                                >
+                                                    Ver detalhes
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    )
+                                })}
                                 {alunosFiltrados.length === 0 && (
                                     <tr>
-                                        <td colSpan="4" className="alunos-no-results">
+                                        <td colSpan="6" className="alunos-no-results">
                                             Nenhum aluno encontrado.
                                         </td>
                                     </tr>

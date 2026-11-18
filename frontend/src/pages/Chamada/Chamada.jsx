@@ -35,6 +35,9 @@ function Chamada() {
         )
 
     function alterarPresenca(id, presente) {
+        const aluno = alunosFiltrados.find(item => item.id === id)
+        if (!aluno || !aluno.inscricaoAtiva) return
+
         setChamadas(anteriores => ({
             ...anteriores,
             [chaveChamada]: {
@@ -119,10 +122,12 @@ function Chamada() {
             console.log('Detalhes da chamada:', detalhes)
 
             // 3. Montar frequências com as presenças selecionadas
-            const frequenciasAtualizadas = detalhes.frequencias.map(frequencia => ({
-                frequenciaId: frequencia.frequenciaId,
-                presente: presencas[frequencia.matriculaId]
-            }))
+            const frequenciasAtualizadas = detalhes.frequencias
+                .filter(frequencia => frequencia.inscricaoAtiva)
+                .map(frequencia => ({
+                    frequenciaId: frequencia.frequenciaId,
+                    presente: presencas[frequencia.matriculaId]
+                }))
 
             // 4. Atualizar frequências
             const respostaAtualizacao = await requisicaoApi(
@@ -162,6 +167,115 @@ function Chamada() {
         const diaFormatado = String(dia).padStart(2, '0')
 
         return `${ano}-${mesFormatado}-${diaFormatado}`
+    }
+
+    async function selecionarData(novaData) {
+        if (!atividadeSelecionada) return
+
+        setData(novaData)
+        setErroAlunos('')
+        setAlunosFiltrados([])
+        setCarregandoAlunos(true)
+
+        const novaChave = `${novaData}|${atividadeSelecionadaId}`
+
+        try {
+            // Verifica se o dia já possui uma chamada
+            const possuiChamada = datasComChamada.includes(novaData)
+
+            if (possuiChamada) {
+                // Busca o ID da chamada
+                const existente = await requisicaoApi(
+                    `/api/Chamadas/buscar?turmaAtividadeId=${atividadeSelecionadaId}&data=${novaData}`
+                )
+
+                const chamadaId = existente.chamadaId ?? existente.ChamadaId
+
+                // Busca os detalhes e as frequências históricas
+                const detalhes = await requisicaoApi(
+                    `/api/Chamadas/${chamadaId}`
+                )
+
+                const frequencias = detalhes.frequencias ?? detalhes.Frequencias ?? []
+
+                const alunosHistoricos = frequencias.map(f => ({
+                    id: f.matriculaId ?? f.MatriculaId,
+                    nome: f.nomeCompleto ?? f.NomeCompleto,
+                    frequenciaId: f.frequenciaId ?? f.FrequenciaId,
+                    inscricaoAtiva: f.inscricaoAtiva ?? f.InscricaoAtiva ?? false
+                }))
+
+                // Restaura as presenças exatamente como foram salvas
+                const presencasSalvas = Object.fromEntries(
+                    frequencias.map(f => [
+                        f.matriculaId ?? f.MatriculaId,
+                        f.presente ?? f.Presente
+                    ])
+                )
+
+                setAlunosFiltrados(alunosHistoricos)
+
+                setChamadas(anteriores => ({
+                    ...anteriores,
+                    [novaChave]: presencasSalvas
+                }))
+
+                console.log('Chamada histórica carregada:', detalhes)
+
+            } else {
+                // Dia sem chamada: carregar somente alunos com inscrição ativa
+                const matriculas = await requisicaoApi(
+                    `/api/Turmas/${atividadeSelecionada.turmaId}/matriculas`
+                )
+
+                const alunosAtivos = matriculas
+                    .filter(aluno => {
+                        const atividades = aluno.atividades ?? aluno.Atividades ?? []
+
+                        return atividades.some(atividade => {
+                            const id =
+                                atividade.turmaAtividadeId ??
+                                atividade.TurmaAtividadeId
+
+                            const ativa =
+                                atividade.ativa ??
+                                atividade.Ativa ??
+                                false
+
+                            return (
+                                String(id) === atividadeSelecionadaId &&
+                                ativa
+                            )
+                        })
+                    })
+                    .map(aluno => ({
+                        id: aluno.matriculaId ?? aluno.MatriculaId,
+                        nome: aluno.nomeCompleto ?? aluno.NomeCompleto,
+                        inscricaoAtiva: true
+                    }))
+
+                setAlunosFiltrados(alunosAtivos)
+
+                // Todos começam como presentes
+                const presencasIniciais = Object.fromEntries(
+                    alunosAtivos.map(aluno => [aluno.id, true])
+                )
+
+                setChamadas(anteriores => ({
+                    ...anteriores,
+                    [novaChave]: presencasIniciais
+                }))
+
+                console.log('Alunos carregados para nova chamada:', alunosAtivos)
+            }
+
+        } catch (erro) {
+            console.error('Erro ao selecionar data:', erro)
+            setErroAlunos(erro.message || 'Erro ao carregar a chamada.')
+            setAlunosFiltrados([])
+        } finally {
+            setCarregandoAlunos(false)
+        }
     }
 
     const ano = mesAtual.getFullYear()
@@ -399,7 +513,7 @@ function Chamada() {
                                                 possuiChamada ? 'com-chamada' : 'sem-chamada',
                                                 selecionado ? 'selecionado' : ''
                                             ].join(' ')}
-                                            onClick={() => setData(dataDia)}
+                                            onClick={() => selecionarData(dataDia)}
                                             disabled={carregandoDatas}
                                         >
                                             {dia}
@@ -441,68 +555,68 @@ function Chamada() {
                             <thead>
                                 <tr>
                                     <th scope="col">Nome</th>
+                                    <th scope="col">Inscrição na atividade</th>
                                     <th scope="col">Presente?</th>
                                     <th scope="col">SIM</th>
                                     <th scope="col">NÃO</th>
                                 </tr>
                             </thead>
-
                             <tbody>
                                 {alunosFiltrados.map((aluno) => (
                                     <tr key={aluno.id}>
                                         <td>{aluno.nome}</td>
+
+                                        <td>
+                                            <span
+                                                className={`inscricao-indicador ${
+                                                    aluno.inscricaoAtiva ? 'ativa' : 'inativa'
+                                                }`}
+                                            >
+                                                {aluno.inscricaoAtiva ? 'Ativa' : 'Inativa'}
+                                            </span>
+                                        </td>
+
                                         <td className="chamada-status">
                                             <span className="chamada-sr-only">
                                                 {presencas[aluno.id] === true
                                                     ? 'Presente'
                                                     : presencas[aluno.id] === false
-                                                      ? 'Ausente'
-                                                      : 'Não marcado'}
+                                                        ? 'Ausente'
+                                                        : 'Não marcado'}
                                             </span>
                                         </td>
+
                                         <td className="chamada-marcacao">
                                             <input
                                                 type="radio"
                                                 name={`presenca-${chaveChamada}-${aluno.id}`}
-                                                checked={
-                                                    presencas[aluno.id] === true
-                                                }
-                                                onChange={() =>
-                                                    alterarPresenca(
-                                                        aluno.id,
-                                                        true
-                                                    )
-                                                }
+                                                checked={presencas[aluno.id] === true}
+                                                disabled={!aluno.inscricaoAtiva}
+                                                onChange={() => alterarPresenca(aluno.id, true)}
                                                 aria-label={`${aluno.nome}: presente`}
                                             />
                                         </td>
+
                                         <td className="chamada-marcacao">
                                             <input
                                                 type="radio"
                                                 name={`presenca-${chaveChamada}-${aluno.id}`}
-                                                checked={
-                                                    presencas[aluno.id] === false
-                                                }
-                                                onChange={() =>
-                                                    alterarPresenca(
-                                                        aluno.id,
-                                                        false
-                                                    )
-                                                }
+                                                checked={presencas[aluno.id] === false}
+                                                disabled={!aluno.inscricaoAtiva}
+                                                onChange={() => alterarPresenca(aluno.id, false)}
                                                 aria-label={`${aluno.nome}: ausente`}
                                             />
                                         </td>
                                     </tr>
                                 ))}
-                                {!carregandoAlunos &&
-                                    !erroAlunos &&
-                                    alunosFiltrados.length === 0 && (
-                                        <tr>
-                                            <td colSpan="4" className="chamada-vazia">
-                                                Nenhum aluno inscrito nesta atividade.
-                                            </td>
-                                        </tr>
-                                    )}
+
+                                {!carregandoAlunos && !erroAlunos && alunosFiltrados.length === 0 && (
+                                    <tr>
+                                        <td colSpan="5" className="chamada-vazia">
+                                            Nenhum aluno inscrito nesta atividade.
+                                        </td>
+                                    </tr>
+                                )}
                             </tbody>
                             {carregandoAlunos && (
                                 <tr>

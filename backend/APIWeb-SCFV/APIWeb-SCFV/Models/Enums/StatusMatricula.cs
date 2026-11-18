@@ -3,7 +3,6 @@
     public enum StatusMatricula
     {
         Ativa,
-        Encerrada,
-        Suspensa
+        Encerrada
     }
 }
