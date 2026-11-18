@@ -10,6 +10,10 @@ namespace APIWeb_SCFV.Models.Matriculas
         public StatusMatricula Status { get; set; }
         public int? TurmaId { get; set; }
 
+        // Para futuro desligamento
+        public DateTime? DataDesligamento { get; set; }
+        public string? MotivoDesligamento { get; set; }
+
         public Crianca Crianca { get; set; } = null;
         public Identificacao? Identificacao { get; set; }
         public Saude? Saude { get; set; }

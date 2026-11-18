@@ -445,6 +445,7 @@ namespace APIWeb_SCFV.Controllers
             if (matricula == null)
             {
                 return NotFound(new
+
                 {
                     mensagem = "Matrícula não encontrada."
                 });
@@ -848,6 +849,70 @@ namespace APIWeb_SCFV.Controllers
             {
                 mensagem = "Checklist técnico salvo com sucesso.",
                 matriculaId = matricula.MatriculaId
+            });
+        }
+
+        [HttpPut("{id:int}/encerrar")]
+        public async Task<IActionResult> EncerrarMatricula(int id, [FromBody] EncerrarMatriculaDTO dto)
+        {
+            var matricula = await _context.Matriculas
+                .Include(m => m.MatriculasAtividades)
+                .FirstOrDefaultAsync(m => m.MatriculaId == id);
+
+            if (matricula == null)
+            {
+                return NotFound(new
+                {
+                    mensagem = "Matrícula não encontrada."
+                });
+            }
+
+            if (matricula.Status == StatusMatricula.Encerrada)
+            {
+                return BadRequest(new
+                {
+                    mensagem = "Esta matrícula já está encerrada."
+                });
+            }
+
+            if (dto.DataDesligamento == default || dto.DataDesligamento.Date > DateTime.Today)
+            {
+                return BadRequest(new
+                {
+                    mensagem = "Informe uma data de desligamento válida."
+                });
+            }
+
+            if (string.IsNullOrWhiteSpace(dto.MotivoDesligamento))
+            {
+                return BadRequest(new
+                {
+                    mensagem = "O motivo do desligamento é obrigatório."
+                });
+            }
+
+            matricula.Status = StatusMatricula.Encerrada;
+            matricula.DataDesligamento = dto.DataDesligamento.Date;
+            matricula.MotivoDesligamento = dto.MotivoDesligamento.Trim();
+
+            // Remover o vínculo com a turma
+            matricula.TurmaId = null;
+
+            // Desativar todas as inscrições nas atividades
+            foreach (var inscricao in matricula.MatriculasAtividades)
+            {
+                inscricao.Ativa = false;
+            }
+
+            await _context.SaveChangesAsync();
+
+            return Ok(new
+            {
+                mensagem = "Matrícula encerrada com sucesso.",
+                matriculaId = matricula.MatriculaId,
+                status = matricula.Status.ToString(),
+                dataDesligamento = matricula.DataDesligamento,
+                motivoDesligamento = matricula.MotivoDesligamento
             });
         }
 
