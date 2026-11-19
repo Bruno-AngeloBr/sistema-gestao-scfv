@@ -38,6 +38,9 @@ namespace APIWeb_SCFV.Context
         public DbSet<Chamada> Chamadas { get; set; }
         public DbSet<Frequencia> Frequencias { get; set; }
 
+        // Evolução
+        public DbSet<Evolucao> Evolucoes { get; set; }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
@@ -170,6 +173,20 @@ namespace APIWeb_SCFV.Context
             modelBuilder.Entity<MatriculaAtividade>()
                 .Property(ma => ma.Ativa)
                 .HasDefaultValue(true);
+
+            // Evolução pertence a uma criança
+            modelBuilder.Entity<Evolucao>()
+                .HasOne(e => e.Crianca)
+                .WithMany()
+                .HasForeignKey(e => e.CriancaId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Evolução pertence a um usuário
+            modelBuilder.Entity<Evolucao>()
+                .HasOne(e => e.Usuario)
+                .WithMany()
+                .HasForeignKey(e => e.UsuarioId)
+                .OnDelete(DeleteBehavior.Restrict);
         }
     }
 }

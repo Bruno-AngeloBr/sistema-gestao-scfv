@@ -1,34 +1,15 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { requisicaoApi } from '../../services/api'
 import './Evolucao.css'
-
-const evolucoesExemplo = [
-    {
-        id: 1,
-        nome: 'Ana Oliveira',
-        data: '10/10/2026',
-        registro: 'Participou das atividades propostas.',
-    },
-    {
-        id: 2,
-        nome: 'Carlos Santos',
-        data: '08/10/2026',
-        registro: 'Demonstrou participação nas atividades em grupo.',
-    },
-    {
-        id: 3,
-        nome: 'Maria Souza',
-        data: '06/10/2026',
-        registro: 'Apresentou boa interação durante as atividades.',
-    },
-]
-
-const participantesExemplo = ['Ana Oliveira', 'Carlos Santos', 'Maria Souza']
 
 function Evolucao() {
     const navigate = useNavigate()
 
-    const [evolucoes, setEvolucoes] = useState(evolucoesExemplo)
+    const [evolucoes, setEvolucoes] = useState([])
+    const [participantes, setParticipantes] = useState([])
+    const [carregando, setCarregando] = useState(true)
+    const [erro, setErro] = useState('')
     const [busca, setBusca] = useState('')
     const [ordem, setOrdem] = useState('az')
     const [participante, setParticipante] = useState('')
@@ -38,31 +19,108 @@ function Evolucao() {
 
     const evolucoesFiltradas = evolucoes
         .filter((evolucao) =>
-            evolucao.nome.toLowerCase().includes(busca.toLowerCase())
+            (evolucao.nomeCrianca || '')
+                .toLocaleLowerCase('pt-BR')
+                .includes(busca.toLocaleLowerCase('pt-BR'))
         )
         .sort((a, b) => {
-            const comparacao = a.nome.localeCompare(b.nome, 'pt-BR')
+            const comparacao = (a.nomeCrianca || '').localeCompare(
+                b.nomeCrianca || '',
+                'pt-BR'
+            )
 
             return ordem === 'az' ? comparacao : -comparacao
         })
 
-    function registrarEvolucao(event) {
+    useEffect(() => {
+        async function carregarParticipantes() {
+            try {
+                setCarregando(true)
+                setErro('')
+
+                const resposta = await requisicaoApi('/api/Matriculas?status=0')
+
+                const lista = resposta.map((matricula) => ({
+                    id:
+                        matricula.crianca?.criancaId ??
+                        matricula.Crianca?.CriancaId,
+                    nome:
+                        matricula.crianca?.nomeCompleto ??
+                        matricula.Crianca?.NomeCompleto
+                }))
+
+                setParticipantes(lista)
+
+            } catch (erro) {
+                console.error('Erro ao carregar participantes:', erro)
+                setErro(erro.message || 'Não foi possível carregar os participantes.')
+            } finally {
+                setCarregando(false)
+            }
+        }
+
+        carregarParticipantes()
+    }, [])
+
+    useEffect(() => {
+        async function carregarEvolucoes() {
+            if (!participante) {
+                setEvolucoes([])
+                return
+            }
+
+            try {
+                setErro('')
+
+                const resposta = await requisicaoApi(
+                    `/api/Evolucoes/crianca/${participante}`
+                )
+
+                setEvolucoes(resposta)
+
+            } catch (erro) {
+                console.error('Erro ao carregar evoluções:', erro)
+                setErro(erro.message || 'Não foi possível carregar o histórico.')
+                setEvolucoes([])
+            }
+        }
+
+        carregarEvolucoes()
+    }, [participante])
+
+    async function registrarEvolucao(event) {
         event.preventDefault()
 
-        setEvolucoes((anteriores) => [
-            {
-                id: Date.now(),
-                nome: participante,
-                data: data.split('-').reverse().join('/'),
-                registro: registro.trim(),
-            },
-            ...anteriores,
-        ])
-        setBusca('')
-        setParticipante('')
-        setData('')
-        setRegistro('')
-        setMensagem('Registro incluído nesta demonstração. O salvamento será integrado posteriormente.')
+        try {
+            setMensagem('')
+            setErro('')
+
+            await requisicaoApi('/api/Evolucoes', {
+                method: 'POST',
+                body: JSON.stringify({
+                    criancaId: Number(participante),
+                    registro: registro.trim()
+                })
+            })
+
+            setMensagem('Evolução registrada com sucesso!')
+            setRegistro('')
+
+            // Atualiza o histórico da criança selecionada
+            const resposta = await requisicaoApi(
+                `/api/Evolucoes/crianca/${participante}`
+            )
+
+            setEvolucoes(resposta)
+
+        } catch (erro) {
+            console.error('Erro ao registrar evolução:', erro)
+            setErro(erro.message || 'Não foi possível registrar a evolução.')
+        }
+    }
+
+    function formatarDataHora(data) {
+        return new Date(data).toLocaleString('pt-BR')
     }
 
     return (
@@ -86,8 +144,11 @@ function Evolucao() {
                             required
                         >
                             <option value="">Selecione</option>
-                            {participantesExemplo.map((nome) => (
-                                <option key={nome} value={nome}>{nome}</option>
+
+                            {participantes.map((item) => (
+                                <option key={item.id} value={item.id}>
+                                    {item.nome}
+                                </option>
                             ))}
                         </select>
                     </label>
@@ -154,7 +215,9 @@ function Evolucao() {
 
                 {evolucoesFiltradas.length === 0 ? (
                     <p className="evolucao-vazio">
-                        Nenhum participante encontrado.
+                        {participante
+                            ? 'Nenhum registro de evolução encontrado para esta criança.'
+                            : 'Selecione uma criança para consultar seu histórico.'}
                     </p>
                 ) : (
                     <div className="evolucao-tabela-container">
@@ -163,15 +226,16 @@ function Evolucao() {
                                 <tr>
                                     <th>Participante</th>
                                     <th>Data</th>
+                                    <th>Responsável pelo registro</th>
                                     <th>Registro</th>
                                 </tr>
                             </thead>
-
                             <tbody>
                                 {evolucoesFiltradas.map((evolucao) => (
-                                    <tr key={evolucao.id}>
-                                        <td>{evolucao.nome}</td>
-                                        <td>{evolucao.data}</td>
+                                    <tr key={evolucao.evolucaoId}>
+                                        <td>{evolucao.nomeCrianca}</td>
+                                        <td>{formatarDataHora(evolucao.dataRegistro)}</td>
+                                        <td>{evolucao.nomeUsuario}</td>
                                         <td>{evolucao.registro}</td>
                                     </tr>
                                 ))}

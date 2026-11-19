@@ -61,6 +61,36 @@ namespace APIWeb_SCFV.Migrations
                     b.ToTable("Chamadas");
                 });
 
+            modelBuilder.Entity("APIWeb_SCFV.Models.Evolucao", b =>
+                {
+                    b.Property<int>("EvolucaoId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("EvolucaoId"));
+
+                    b.Property<int>("CriancaId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("DataRegistro")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Registro")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<int>("UsuarioId")
+                        .HasColumnType("int");
+
+                    b.HasKey("EvolucaoId");
+
+                    b.HasIndex("CriancaId");
+
+                    b.HasIndex("UsuarioId");
+
+                    b.ToTable("Evolucoes");
+                });
+
             modelBuilder.Entity("APIWeb_SCFV.Models.Frequencia", b =>
                 {
                     b.Property<int>("FrequenciaId")
@@ -873,6 +903,25 @@ namespace APIWeb_SCFV.Migrations
                         .IsRequired();
 
                     b.Navigation("TurmaAtividade");
+                });
+
+            modelBuilder.Entity("APIWeb_SCFV.Models.Evolucao", b =>
+                {
+                    b.HasOne("APIWeb_SCFV.Models.Matriculas.Crianca", "Crianca")
+                        .WithMany()
+                        .HasForeignKey("CriancaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("APIWeb_SCFV.Models.Usuario", "Usuario")
+                        .WithMany()
+                        .HasForeignKey("UsuarioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Crianca");
+
+                    b.Navigation("Usuario");
                 });
 
             modelBuilder.Entity("APIWeb_SCFV.Models.Frequencia", b =>
