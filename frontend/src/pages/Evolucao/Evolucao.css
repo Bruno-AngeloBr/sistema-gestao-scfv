@@ -199,3 +199,68 @@
         min-width: 100%;
     }
 }
+
+.seletor-participante {
+    position: relative;
+    width: 100%;
+}
+
+.seletor-participante-botao {
+    width: 100%;
+    padding: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: white;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    cursor: pointer;
+    text-align: left;
+    font-size: 14px;
+}
+
+.seletor-participante-lista {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    max-height: 250px;
+    overflow-y: auto;
+    background: white;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    z-index: 10;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.12);
+}
+
+.seletor-participante-opcao {
+    width: 100%;
+    padding: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    background: white;
+    border: none;
+    border-bottom: 1px solid #eee;
+    cursor: pointer;
+    text-align: left;
+}
+
+.seletor-participante-opcao:hover {
+    background: #f2f2f2;
+}
+
+.seletor-participante-opcao.selecionado {
+    background: #eaf2ff;
+}
+
+.participante-nome {
+    font-weight: 500;
+}
+
+.participante-detalhes {
+    color: #666;
+    font-size: 12px;
+    text-align: right;
+}

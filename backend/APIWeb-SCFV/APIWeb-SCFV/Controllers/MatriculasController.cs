@@ -900,7 +900,7 @@ namespace APIWeb_SCFV.Controllers
 
             // Desativar todas as inscrições nas atividades
             foreach (var inscricao in matricula.MatriculasAtividades)
-            {
+            {   
                 inscricao.Ativa = false;
             }
 

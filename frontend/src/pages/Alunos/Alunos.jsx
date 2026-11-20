@@ -122,7 +122,7 @@ function Alunos() {
                 </label>
 
                 <label className="alunos-field">
-                    <span>Filtrar por turma ou atividade</span>
+                    <span>Filtrar por turma</span>
 
                     <input
                         type="text"

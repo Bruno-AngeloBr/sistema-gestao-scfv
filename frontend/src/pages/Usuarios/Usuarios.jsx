@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { requisicaoApi } from '../../services/api'
 import './Usuarios.css'
 
 const niveisAcesso = [
@@ -11,25 +12,45 @@ const niveisAcesso = [
 ]
 
 function Usuarios() {
-    const navigate = useNavigate()
+    const navigate = useNavigate()  
 
-    const [email, setEmail] = useState('')
+    const [nome, setNome] = useState('')
     const [senha, setSenha] = useState('')
     const [mostrarSenha, setMostrarSenha] = useState(false)
     const [nivelAcesso, setNivelAcesso] = useState('')
     const [mensagem, setMensagem] = useState('')
 
-    function enviarConvite(event) {
+    async function cadastrarUsuario(event) {
         event.preventDefault()
 
         setMensagem('')
 
-        if (!email.trim() || !senha || !nivelAcesso) {
-            setMensagem('Preencha o e-mail, a senha e selecione um nível de acesso.')
+        if (!nome.trim() || !senha || !nivelAcesso) {
+            setMensagem('Preencha o nome de usuário, a senha e selecione um nível de acesso.')
             return
         }
 
-        setMensagem('Dados preenchidos. O cadastro será conectado posteriormente.')
+        try {
+            await requisicaoApi('/api/Usuarios', {
+                method: 'POST',
+                body: JSON.stringify({
+                    nome: nome.trim(),
+                    senha: senha,
+                    perfil: niveisAcesso.indexOf(nivelAcesso) + 1
+                })
+            })
+
+            setMensagem('Usuário cadastrado com sucesso!')
+
+            setNome('')
+            setSenha('')
+            setNivelAcesso('')
+            setMostrarSenha(false)
+
+        } catch (erro) {
+            console.error('Erro ao cadastrar usuário:', erro)
+            setMensagem(erro.message || 'Não foi possível cadastrar o usuário.')
+        }
     }
 
     return (
@@ -47,29 +68,29 @@ function Usuarios() {
                         <span aria-hidden="true">+</span>
                     </div>
 
-                    <h2>Convidar usuário</h2>
+                    <h2>Cadastrar usuário</h2>
 
                     <p>
-                        Informe o e-mail da pessoa e defina seu nível de acesso.
+                        Informe o nome do usuário e defina seu nível de acesso.
                     </p>
                 </div>
 
-                <form className="usuarios-formulario" onSubmit={enviarConvite}>
+                <form className="usuarios-formulario" onSubmit={cadastrarUsuario}>
                     <div className="usuarios-campo">
-                        <label htmlFor="usuario-email">
-                            E-mail para cadastro
+                        <label htmlFor="usuario-nome">
+                            Nome de usuário
                         </label>
 
                         <input
-                            id="usuario-email"
-                            type="email"
-                            placeholder="exemplo@email.com"
-                            value={email}
+                            id="usuario-nome"
+                            type="text"
+                            placeholder="Digite o nome de usuário"
+                            value={nome}
                             onChange={(event) => {
-                                setEmail(event.target.value)
+                                setNome(event.target.value)
                                 setMensagem('')
                             }}
-                            autoComplete="email"
+                            autoComplete="username"
                             required
                         />
                     </div>
@@ -161,7 +182,7 @@ function Usuarios() {
                             type="submit"
                             className="usuarios-botao primario"
                         >
-                            Enviar convite
+                            Cadastrar usuário
                         </button>
                     </div>
                 </form>
