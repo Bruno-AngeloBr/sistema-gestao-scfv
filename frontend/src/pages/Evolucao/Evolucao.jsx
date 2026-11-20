@@ -10,27 +10,11 @@ function Evolucao() {
     const [participantes, setParticipantes] = useState([])
     const [carregando, setCarregando] = useState(true)
     const [erro, setErro] = useState('')
-    const [busca, setBusca] = useState('')
-    const [ordem, setOrdem] = useState('az')
     const [participante, setParticipante] = useState('')
     const [data, setData] = useState('')
     const [registro, setRegistro] = useState('')
     const [mensagem, setMensagem] = useState('')
-
-    const evolucoesFiltradas = evolucoes
-        .filter((evolucao) =>
-            (evolucao.nomeCrianca || '')
-                .toLocaleLowerCase('pt-BR')
-                .includes(busca.toLocaleLowerCase('pt-BR'))
-        )
-        .sort((a, b) => {
-            const comparacao = (a.nomeCrianca || '').localeCompare(
-                b.nomeCrianca || '',
-                'pt-BR'
-            )
-
-            return ordem === 'az' ? comparacao : -comparacao
-        })
+    const [seletorAberto, setSeletorAberto] = useState(false)
 
     useEffect(() => {
         async function carregarParticipantes() {
@@ -38,16 +22,29 @@ function Evolucao() {
                 setCarregando(true)
                 setErro('')
 
-                const resposta = await requisicaoApi('/api/Matriculas?status=0')
+                const [respostaMatriculas, respostaTurmas] = await Promise.all([
+                    requisicaoApi('/api/Matriculas?status=0'),
+                    requisicaoApi('/api/Turmas')
+                ])
 
-                const lista = resposta.map((matricula) => ({
-                    id:
-                        matricula.crianca?.criancaId ??
-                        matricula.Crianca?.CriancaId,
-                    nome:
-                        matricula.crianca?.nomeCompleto ??
-                        matricula.Crianca?.NomeCompleto
-                }))
+                const lista = respostaMatriculas.map((matricula) => {
+                    const crianca =
+                        matricula.crianca ?? matricula.Crianca
+
+                    const turma = respostaTurmas.find(
+                        (item) => item.turmaId === matricula.turmaId
+                    )
+
+                    return {
+                        id: crianca.criancaId,
+                        nome: crianca.nomeCompleto,
+                        nomeTurma: turma?.nome ?? 'Sem turma'
+                    }
+                })
+
+                lista.sort((a, b) =>
+                    a.nome.localeCompare(b.nome, 'pt-BR')
+                )
 
                 setParticipantes(lista)
 
@@ -119,8 +116,8 @@ function Evolucao() {
         }
     }
 
-    function formatarDataHora(data) {
-        return new Date(data).toLocaleString('pt-BR')
+    function formatarData(data) {
+        return new Date(data).toLocaleDateString('pt-BR')
     }
 
     return (
@@ -138,19 +135,49 @@ function Evolucao() {
                 <div className="evolucao-form-grid">
                     <label className="evolucao-campo">
                         Participante
-                        <select
-                            value={participante}
-                            onChange={(event) => setParticipante(event.target.value)}
-                            required
-                        >
-                            <option value="">Selecione</option>
+                        <div className="seletor-participante">
+                            <button
+                                type="button"
+                                className="seletor-participante-botao"
+                                onClick={() => setSeletorAberto(!seletorAberto)}
+                            >
+                                <span>
+                                    {participantes.find(
+                                        (item) => String(item.id) === String(participante)
+                                    )?.nome || 'Selecione uma criança'}
+                                </span>
 
-                            {participantes.map((item) => (
-                                <option key={item.id} value={item.id}>
-                                    {item.nome}
-                                </option>
-                            ))}
-                        </select>
+                                <span>{seletorAberto ? '▲' : '▼'}</span>
+                            </button>
+
+                            {seletorAberto && (
+                                <div className="seletor-participante-lista">
+                                    {participantes.map((item) => (
+                                        <button
+                                            type="button"
+                                            key={item.id}
+                                            className={`seletor-participante-opcao ${
+                                                String(participante) === String(item.id)
+                                                    ? 'selecionado'
+                                                    : ''
+                                            }`}
+                                            onClick={() => {
+                                                setParticipante(String(item.id))
+                                                setSeletorAberto(false)
+                                            }}
+                                        >
+                                            <span className="participante-nome">
+                                                {item.nome}
+                                            </span>
+
+                                            <span className="participante-detalhes">
+                                                {item.nomeTurma} - ID: {item.id}
+                                            </span>
+                                        </button>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
                     </label>
 
                     <label className="evolucao-campo">
@@ -176,44 +203,21 @@ function Evolucao() {
 
                 {mensagem && <p className="evolucao-mensagem" role="status">{mensagem}</p>}
 
+                {erro && (
+                    <p className="evolucao-mensagem" role="alert">
+                        {erro}
+                    </p>
+                )}
+
                 <button type="submit" className="evolucao-botao evolucao-botao-principal">
                     Registrar evolução
                 </button>
             </form>
 
-            <div className="evolucao-filtros">
-                <div className="evolucao-campo">
-                    <label htmlFor="busca-evolucao">
-                        Buscar participante pelo nome
-                    </label>
-
-                    <input
-                        id="busca-evolucao"
-                        type="text"
-                        placeholder="Digite o nome do participante..."
-                        value={busca}
-                        onChange={(e) => setBusca(e.target.value)}
-                    />
-                </div>
-
-                <div className="evolucao-campo">
-                    <label htmlFor="ordem-evolucao">Ordem</label>
-
-                    <select
-                        id="ordem-evolucao"
-                        value={ordem}
-                        onChange={(e) => setOrdem(e.target.value)}
-                    >
-                        <option value="az">Nome (A a Z)</option>
-                        <option value="za">Nome (Z a A)</option>
-                    </select>
-                </div>
-            </div>
-
             <div className="evolucao-lista">
                 <h2>Registros de evolução</h2>
 
-                {evolucoesFiltradas.length === 0 ? (
+                {evolucoes.length === 0 ? (
                     <p className="evolucao-vazio">
                         {participante
                             ? 'Nenhum registro de evolução encontrado para esta criança.'
@@ -231,10 +235,10 @@ function Evolucao() {
                                 </tr>
                             </thead>
                             <tbody>
-                                {evolucoesFiltradas.map((evolucao) => (
+                                {evolucoes.map((evolucao) => (
                                     <tr key={evolucao.evolucaoId}>
                                         <td>{evolucao.nomeCrianca}</td>
-                                        <td>{formatarDataHora(evolucao.dataRegistro)}</td>
+                                        <td>{formatarData(evolucao.dataRegistro)}</td>
                                         <td>{evolucao.nomeUsuario}</td>
                                         <td>{evolucao.registro}</td>
                                     </tr>
