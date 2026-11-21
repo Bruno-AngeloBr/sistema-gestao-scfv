@@ -14,14 +14,6 @@ function Login() {
     const [mostrarSenha, setMostrarSenha] = useState(false)
     const [mensagem, setMensagem] = useState('')
 
-    // function entrar(event) {
-    //     event.preventDefault()
-
-    //     setMensagem(
-    //         'A autenticação será conectada ao backend do sistema.'
-    //     )
-    // }
-
     async function entrar(event) {
         event.preventDefault()
         setMensagem('')

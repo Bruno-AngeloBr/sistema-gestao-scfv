@@ -89,10 +89,12 @@ function App() {
                             element={<Desligamento />}
                         />
 
-                        <Route
-                            path="/usuarios"
-                            element={<Usuarios />}
-                        />
+                        <Route element={<ProtectedRoute perfilPermitido={1} />}>
+                            <Route
+                                path="/usuarios"
+                                element={<Usuarios />}
+                            />
+                        </Route>
 
                         <Route
                             path="/turmas"

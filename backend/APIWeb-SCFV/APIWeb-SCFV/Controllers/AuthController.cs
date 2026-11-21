@@ -25,7 +25,7 @@ namespace APIWeb_SCFV.Controllers
         public IActionResult Login(LoginDTO login)  
         {
             var usuario = _context.Usuarios
-                .FirstOrDefault(u => u.Nome == login.Nome && u.Senha == login.Senha);
+                .FirstOrDefault(u => u.Nome == login.Nome && u.Senha == login.Senha && u.Ativo);
 
             if (usuario == null)
             {
