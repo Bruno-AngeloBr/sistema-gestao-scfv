@@ -150,7 +150,14 @@ function CondicoesDeVida() {
                 />
               </div>
             </div>
-
+            <div className="campo-condicoes">
+              <label htmlFor="nomeEscola">Nome da escola:</label>
+              <input
+              id="nomeEscola"
+              name="nomeEscola"
+              type="text"
+              />
+            </div>
             <div className="condicoes-frequencia-escolar">
               <span>Frequenta a escola regularmente?</span>
               <div className="condicoes-opcoes">

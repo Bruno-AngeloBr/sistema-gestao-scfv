@@ -352,6 +352,7 @@ namespace APIWeb_SCFV.Controllers
                             m.CondicoesVidaRotina.DificuldadeFamiliaOutro,
                             m.CondicoesVidaRotina.FamiliaPossuiRedeApoio,
                             m.CondicoesVidaRotina.PossuiMatriculaEscola,
+                            m.CondicoesVidaRotina.NomeEscola,
                             m.CondicoesVidaRotina.AnoSerie,
                             m.CondicoesVidaRotina.Turno,
                             m.CondicoesVidaRotina.FrequentaEscolaRegularmente,
@@ -661,6 +662,7 @@ namespace APIWeb_SCFV.Controllers
             condicoes.FamiliaPossuiRedeApoio = dto.FamiliaPossuiRedeApoio;
 
             condicoes.PossuiMatriculaEscola = dto.PossuiMatriculaEscola;
+            condicoes.NomeEscola = dto.NomeEscola;
             condicoes.AnoSerie = dto.AnoSerie;
             condicoes.Turno = dto.Turno;
             condicoes.FrequentaEscolaRegularmente = dto.FrequentaEscolaRegularmente;

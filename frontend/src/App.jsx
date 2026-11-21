@@ -22,6 +22,7 @@ import Creditos from './pages/Creditos/Creditos'
 import Turmas from './pages/Turmas/Turmas'
 import ProtectedRoute from './components/ProtectedRoute'
 import VisualizarMatricula from './pages/Alunos/VisualizarMatricula'
+import RelatorioFrequencia from './pages/Chamada/RelatorioFrequencia'
 
 function App() {
     return (
@@ -67,6 +68,11 @@ function App() {
                         <Route
                             path="/chamada"
                             element={<Chamada />}
+                        />
+
+                        <Route
+                            path="/relatorio-frequencia"
+                            element={<RelatorioFrequencia />}
                         />
 
                         <Route

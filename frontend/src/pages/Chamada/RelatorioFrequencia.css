@@ -1,0 +1,185 @@
+
+.relatorio-frequencia-page {
+    padding: 24px;
+}
+
+.relatorio-frequencia-heading {
+    margin-bottom: 28px;
+}
+
+.relatorio-frequencia-heading h1 {
+    margin: 0 0 8px;
+    color: #263238;
+    font-size: 26px;
+}
+
+.relatorio-frequencia-heading p {
+    margin: 0;
+    color: #667085;
+}
+
+.relatorio-frequencia-filtro {
+    display: flex;
+    align-items: flex-end;
+    gap: 16px;
+    padding: 22px;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    margin-bottom: 24px;
+}
+
+.relatorio-frequencia-filtro label {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+    color: #344054;
+    font-weight: 500;
+}
+
+.relatorio-frequencia-filtro select {
+    width: 100%;
+    padding: 11px;
+    border: 1px solid #d0d5dd;
+    border-radius: 6px;
+    font-size: 14px;
+    background: #fff;
+}
+
+.relatorio-frequencia-filtro button,
+.relatorio-frequencia-acoes button {
+    padding: 11px 18px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: background 0.2s;
+}
+
+.relatorio-frequencia-filtro button {
+    background: #2563eb;
+    color: #fff;
+}
+
+.relatorio-frequencia-filtro button:hover {
+    background: #1d4ed8;
+}
+
+.relatorio-frequencia-filtro button:disabled,
+.relatorio-frequencia-acoes button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.relatorio-frequencia-erro {
+    color: #b42318;
+    margin-bottom: 20px;
+}
+
+.relatorio-frequencia-resultado {
+    padding: 24px;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+}
+
+.relatorio-frequencia-resultado h2 {
+    margin: 0 0 24px;
+    color: #263238;
+    font-size: 20px;
+}
+
+.frequencia-percentual {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 24px;
+    background: #f0fdf4;
+    border-radius: 10px;
+    margin-bottom: 20px;
+}
+
+.frequencia-percentual span {
+    color: #475467;
+    font-size: 15px;
+}
+
+.frequencia-percentual strong {
+    color: #15803d;
+    font-size: 38px;
+}
+
+.frequencia-indicadores {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+}
+
+.frequencia-indicadores div {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 20px;
+    background: #f9fafb;
+    border: 1px solid #eaecf0;
+    border-radius: 8px;
+}
+
+.frequencia-indicadores span {
+    color: #667085;
+    font-size: 14px;
+}
+
+.frequencia-indicadores strong {
+    color: #263238;
+    font-size: 26px;
+}
+
+.relatorio-frequencia-acoes {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 24px;
+}
+
+.relatorio-frequencia-acoes button:first-child {
+    background: #2563eb;
+    color: #fff;
+}
+
+.relatorio-frequencia-acoes button:last-child {
+    background: #e5e7eb;
+    color: #344054;
+}
+
+@media (max-width: 650px) {
+    .relatorio-frequencia-filtro {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .frequencia-indicadores {
+        grid-template-columns: 1fr;
+    }
+
+    .relatorio-frequencia-acoes {
+        flex-direction: column;
+    }
+}
+
+@media print {
+    .relatorio-frequencia-filtro,
+    .relatorio-frequencia-acoes {
+        display: none;
+    }
+
+    .relatorio-frequencia-page {
+        padding: 0;
+    }
+
+    .relatorio-frequencia-resultado {
+        border: none;
+    }
+}

@@ -304,6 +304,9 @@ namespace APIWeb_SCFV.Migrations
                     b.Property<int>("MatriculaId")
                         .HasColumnType("int");
 
+                    b.Property<string>("NomeEscola")
+                        .HasColumnType("longtext");
+
                     b.Property<int>("NumeroDeComodos")
                         .HasColumnType("int");
 

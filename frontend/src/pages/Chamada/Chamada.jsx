@@ -653,6 +653,13 @@ function Chamada() {
                         <button
                             type="button"
                             className="chamada-button chamada-button-secondary"
+                            onClick={() => navigate('/relatorio-frequencia')}
+                        >
+                            Verificar frequências
+                        </button>
+                        <button
+                            type="button"
+                            className="chamada-button chamada-button-secondary"
                             onClick={() => navigate(-1)}
                         >
                             Voltar
