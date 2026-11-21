@@ -255,5 +255,47 @@ namespace APIWeb_SCFV.Controllers
 
             return Ok(datas);
         }
+
+        [HttpGet("frequencia/{matriculaId}")]
+        public async Task<IActionResult> BuscarFrequenciaGeral(int matriculaId)
+        {
+            // Verificar se a matrícula existe
+            var matricula = await _context.Matriculas
+                .Where(m => m.MatriculaId == matriculaId)
+                .Select(m => new
+                {
+                    m.MatriculaId,
+                    NomeCompleto = m.Crianca.NomeCompleto
+                })
+                .FirstOrDefaultAsync();
+
+            if (matricula == null)
+                return NotFound("Matrícula não encontrada.");
+
+            // Buscar todas as frequências registradas para essa matrícula
+            var frequencias = _context.Frequencias
+                .Where(f => f.MatriculaId == matriculaId);
+
+            var totalAulas = await frequencias.CountAsync();
+
+            var presencas = await frequencias
+                .CountAsync(f => f.Presente);
+
+            var ausencias = totalAulas - presencas;
+
+            var percentual = totalAulas == 0
+                ? 0
+                : Math.Round((double)presencas / totalAulas * 100, 2);
+
+            return Ok(new
+            {
+                matriculaId = matricula.MatriculaId,
+                nomeCompleto = matricula.NomeCompleto,
+                totalAulas,
+                presencas,
+                ausencias,
+                percentualFrequencia = percentual
+            });
+        }
     }
 }

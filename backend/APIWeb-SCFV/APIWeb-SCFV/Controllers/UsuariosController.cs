@@ -5,9 +5,11 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using APIWeb_SCFV.Models.DTOs.Usuarios;
 using APIWeb_SCFV.Models;
+using Microsoft.AspNetCore.Authorization;
 
 namespace APIWeb_SCFV.Controllers
 {
+    [Authorize(Roles = "1")]
     [Route("api/[controller]")]
     [ApiController]
     public class UsuariosController : ControllerBase
@@ -70,6 +72,46 @@ namespace APIWeb_SCFV.Controllers
             {
                 mensagem = "Usuário cadastrado com sucesso!",
                 usuarioId = usuario.Id
+            });
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> ListarUsuarios()
+        {
+            var usuarios = await _context.Usuarios
+                .Select(u => new
+                {
+                    u.Id,
+                    u.Nome,
+                    Perfil = u.Perfil.ToString(),
+                    u.Ativo
+                })
+                .OrderBy(u => u.Nome)
+                .ToListAsync();
+
+            return Ok(usuarios);
+        }
+
+        [HttpPut("{id}/status")]
+        public async Task<ActionResult> AlterarStatus(int id)
+        {
+            var usuario = await _context.Usuarios.FirstOrDefaultAsync(u => u.Id == id);
+
+            if (usuario == null)
+            {
+                return NotFound("Usuário não encontrado.");
+            }
+
+            usuario.Ativo = !usuario.Ativo;
+
+            await _context.SaveChangesAsync();
+
+            return Ok(new
+            {
+                mensagem = usuario.Ativo
+                ? "Usuário reativado com sucesso!"
+                : "Usuário desativado com sucesso!",
+                usuario.Ativo
             });
         }
     }

@@ -24,6 +24,7 @@
         public string FamiliaPossuiRedeApoio { get; set; }
 
         public bool PossuiMatriculaEscola { get; set; }
+        public string? NomeEscola { get; set; }
         public string? AnoSerie { get; set; }
         public string? Turno { get; set; }
         public bool FrequentaEscolaRegularmente { get; set; }

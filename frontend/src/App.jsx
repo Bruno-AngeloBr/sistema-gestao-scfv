@@ -22,6 +22,7 @@ import Creditos from './pages/Creditos/Creditos'
 import Turmas from './pages/Turmas/Turmas'
 import ProtectedRoute from './components/ProtectedRoute'
 import VisualizarMatricula from './pages/Alunos/VisualizarMatricula'
+import RelatorioFrequencia from './pages/Chamada/RelatorioFrequencia'
 
 function App() {
     return (
@@ -70,6 +71,11 @@ function App() {
                         />
 
                         <Route
+                            path="/relatorio-frequencia"
+                            element={<RelatorioFrequencia />}
+                        />
+
+                        <Route
                             path="/relatorios"
                             element={<Relatorios />}
                         />
@@ -89,10 +95,12 @@ function App() {
                             element={<Desligamento />}
                         />
 
-                        <Route
-                            path="/usuarios"
-                            element={<Usuarios />}
-                        />
+                        <Route element={<ProtectedRoute perfilPermitido={1} />}>
+                            <Route
+                                path="/usuarios"
+                                element={<Usuarios />}
+                            />
+                        </Route>
 
                         <Route
                             path="/turmas"

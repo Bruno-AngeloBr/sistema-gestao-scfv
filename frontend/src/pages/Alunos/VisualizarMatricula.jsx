@@ -296,6 +296,7 @@ function VisualizarMatricula() {
                 <Campo titulo="Outra dificuldade" valor={condicoes.dificuldadeFamiliaOutro} />
                 <Campo titulo="Rede de apoio familiar" valor={condicoes.familiaPossuiRedeApoio} />
                 <CampoSimNao titulo="Possui matrícula escolar" valor={condicoes.possuiMatriculaEscola} />
+                <Campo titulo="Nome da escola" valor={condicoes.nomeEscola} />
                 <Campo titulo="Ano/Série" valor={condicoes.anoSerie} />
                 <Campo titulo="Turno" valor={condicoes.turno} />
                 <CampoSimNao titulo="Frequenta regularmente" valor={condicoes.frequentaEscolaRegularmente} />

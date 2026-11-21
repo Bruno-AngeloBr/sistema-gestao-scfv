@@ -100,6 +100,7 @@ function Matricula() {
             redeApoio: matricula.condicoesVidaRotina?.familiaPossuiRedeApoio,
             anoSerie: matricula.condicoesVidaRotina?.anoSerie,
             turnoEscolar: matricula.condicoesVidaRotina?.turno,
+            nomeEscola: matricula.condicoesVidaRotina?.nomeEscola,
             motivoFaltas: matricula.condicoesVidaRotina?.descricaoMotivo,
             dificuldadesAprendizagem: matricula.condicoesVidaRotina?.descricaoDificuldadeAprendizagem,
             problemasComportamento: matricula.condicoesVidaRotina?.descricaoProblemaComportamento,
@@ -611,6 +612,8 @@ function Matricula() {
 
             possuiMatriculaEscola:
                 textoCondicoes('matriculadoEscola') === 'sim',
+
+            nomeEscola: textoCondicoes('nomeEscola') || null,
 
             anoSerie:
                 textoCondicoes('anoSerie') || null,

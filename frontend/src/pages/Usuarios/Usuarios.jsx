@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { requisicaoApi } from '../../services/api'
 import './Usuarios.css'
@@ -13,12 +13,61 @@ const niveisAcesso = [
 
 function Usuarios() {
     const navigate = useNavigate()  
+    const usuarioLogado = JSON.parse(sessionStorage.getItem('usuario'))
 
     const [nome, setNome] = useState('')
     const [senha, setSenha] = useState('')
     const [mostrarSenha, setMostrarSenha] = useState(false)
     const [nivelAcesso, setNivelAcesso] = useState('')
     const [mensagem, setMensagem] = useState('')
+    const [usuarios, setUsuarios] = useState([])
+    const [carregandoUsuarios, setCarregandoUsuarios] = useState(true)
+
+    async function carregarUsuarios() {
+        try {
+            setCarregandoUsuarios(true)
+
+            const resposta = await requisicaoApi('/api/Usuarios')
+
+            setUsuarios(resposta)
+        } catch (erro) {
+            console.error('Erro ao carregar usuários:', erro)
+            setMensagem('Não foi possível carregar a lista de usuários.')
+        } finally {
+            setCarregandoUsuarios(false)
+        }
+    }
+
+    useEffect(() => {
+        carregarUsuarios()
+    }, [])
+
+    async function alterarStatusUsuario(usuario) {
+        const acao = usuario.ativo ? 'desativar' : 'reativar'
+
+        const confirmar = window.confirm(
+            `Deseja realmente ${acao} o usuário ${usuario.nome}?`
+        )
+
+        if (!confirmar) return
+
+        if (usuario.id === usuarioLogado?.id && usuario.ativo) {
+            setMensagem('Você não pode desativar sua própria conta.')
+            return
+        }
+
+        try {
+            await requisicaoApi(`/api/Usuarios/${usuario.id}/status`, {
+                method: 'PUT',
+            })
+
+            setMensagem('Status do usuário atualizado com sucesso!')
+            await carregarUsuarios()
+        } catch (erro) {
+            console.error('Erro ao alterar status do usuário:', erro)
+            setMensagem(erro.message || 'Não foi possível alterar o status do usuário.')
+        }
+    }
 
     async function cadastrarUsuario(event) {
         event.preventDefault()
@@ -186,9 +235,55 @@ function Usuarios() {
                         </button>
                     </div>
                 </form>
+                <section className="usuarios-lista">
+                    <h2>Usuários cadastrados</h2>
+
+                    {carregandoUsuarios ? (
+                        <p>Carregando usuários...</p>
+                    ) : usuarios.length === 0 ? (
+                        <p>Nenhum usuário cadastrado.</p>
+                    ) : (
+                        <div className="usuarios-tabela-container">
+                            <table className="usuarios-tabela">
+                                <thead>
+                                    <tr>
+                                        <th>Nome de usuário</th>
+                                        <th>Perfil</th>
+                                        <th>Status</th>
+                                        <th>Ações</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+                                    {usuarios.map((usuario) => (
+                                        <tr key={usuario.id}>
+                                            <td>{usuario.nome}</td>
+                                            <td>{usuario.perfil}</td>
+                                            <td>
+                                                {usuario.ativo ? 'Ativo' : 'Inativo'}
+                                            </td>
+                                            <td>
+                                                <button
+                                                    type="button"
+                                                    className={usuario.ativo ? 'botao-desativar' : 'botao-reativar'}
+                                                    onClick={() => alterarStatusUsuario(usuario)}
+                                                    disabled={usuario.id === usuarioLogado?.id && usuario.ativo}
+                                                >
+                                                    {usuario.ativo ? 'Desativar' : 'Reativar'}
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                    )}
+                </section>
             </div>
         </section>
     )
 }
+
+
 
 export default Usuarios

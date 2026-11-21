@@ -17,11 +17,17 @@ const menuItems = [
 ]
 
 function Sidebar() {
+    const usuario = JSON.parse(sessionStorage.getItem('usuario'))
+
     return (
         <aside className="sidebar">
             <nav className="sidebar-nav">
                 <ul className="sidebar-list">
-                    {menuItems.map((item) => (
+                    {menuItems
+                        .filter((item) =>
+                            item.rota !== '/usuarios' || usuario?.perfil === 1
+                        )
+                        .map((item) => (
                         <li key={item.rota}>
                             <NavLink
                                 to={item.rota}
