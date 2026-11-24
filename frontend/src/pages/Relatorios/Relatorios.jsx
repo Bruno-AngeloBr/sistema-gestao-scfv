@@ -1,70 +1,58 @@
-import { useState } from 'react'
+
+import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { requisicaoApi } from '../../services/api'
 import './Relatorios.css'
 
-const participantesExemplo = [
-    {
-        id: 1,
-        nome: 'Ana Oliveira',
-        tipo: 'Criança',
-        genero: 'Feminino',
-        escola: 'Escola Municipal Central',
-        bairro: 'Centro',
-        renda: 1200,
-        atividade: 'Robótica',
-        periodo: 'Manhã',
-    },
-    {
-        id: 2,
-        nome: 'Carlos Santos',
-        tipo: 'Adolescente',
-        genero: 'Masculino',
-        escola: 'Escola Estadual Norte',
-        bairro: 'Vila Nova',
-        renda: 1800,
-        atividade: 'Judô',
-        periodo: 'Tarde',
-    },
-    {
-        id: 3,
-        nome: 'Maria Souza',
-        tipo: 'Criança',
-        genero: 'Feminino',
-        escola: 'Escola Municipal Central',
-        bairro: 'Centro',
-        renda: 900,
-        atividade: 'Informática',
-        periodo: 'Manhã',
-    },
-    {
-        id: 4,
-        nome: 'Pedro Costa',
-        tipo: 'Adolescente',
-        genero: 'Masculino',
-        escola: 'Escola Estadual Sul',
-        bairro: 'Jardim América',
-        renda: 2200,
-        atividade: 'Vôlei',
-        periodo: 'Tarde',
-    },
-    {
-        id: 5,
-        nome: 'Julia Ferreira',
-        tipo: 'Criança',
-        genero: 'Feminino',
-        escola: 'Escola Municipal Central',
-        bairro: 'Vila Nova',
-        renda: 1500,
-        atividade: 'Atletismo',
-        periodo: 'Manhã',
-    },
-]
+const abreviacoesAtividades = {
+    'Judô': 'Judô',
+    'Robótica': 'Robótica',
+    'Informatica': 'Informática',
+    'Informática': 'Informática',
+    'Atletismo': 'Atletismo',
+    'Vôlei': 'Vôlei',
+}
 
-const atividades = ['Judô', 'Robótica', 'Informática', 'Atletismo', 'Vôlei']
+function formatarPeriodo(periodo) {
+    if (periodo === 0) return 'Manhã'
+    if (periodo === 1) return 'Tarde'
+    return 'Não informado'
+}
+
+function calcularIdade(dataNascimento) {
+    if (!dataNascimento) return null
+
+    const nascimento = new Date(dataNascimento)
+    if (Number.isNaN(nascimento.getTime())) return null
+
+    const hoje = new Date()
+    let idade = hoje.getFullYear() - nascimento.getFullYear()
+
+    const aindaNaoFezAniversario =
+        hoje.getMonth() < nascimento.getMonth() ||
+        (hoje.getMonth() === nascimento.getMonth() &&
+            hoje.getDate() < nascimento.getDate())
+
+    if (aindaNaoFezAniversario) idade--
+
+    return idade
+}
+
+function formatarMoeda(valor) {
+    return Number(valor ?? 0).toLocaleString('pt-BR', {
+        style: 'currency',
+        currency: 'BRL',
+    })
+}
 
 function Relatorios() {
     const navigate = useNavigate()
-    const [tipo, setTipo] = useState('Criança')
+
+    const [matriculas, setMatriculas] = useState([])
+    const [carregando, setCarregando] = useState(true)
+    const [erro, setErro] = useState('')
+
+    const [tipo, setTipo] = useState('Todos')
     const [periodo, setPeriodo] = useState('')
     const [genero, setGenero] = useState('')
     const [escola, setEscola] = useState('')
@@ -73,19 +61,83 @@ function Relatorios() {
     const [rendaMax, setRendaMax] = useState('')
     const [atividade, setAtividade] = useState('')
 
-    const escolas = [...new Set(participantesExemplo.map((item) => item.escola))]
-    const bairros = [...new Set(participantesExemplo.map((item) => item.bairro))]
+    useEffect(() => {
+        async function carregarMatriculas() {
+            try {
+                setCarregando(true)
+                setErro('')
 
-    const resultados = participantesExemplo.filter((participante) =>
-        participante.tipo === tipo &&
-        (!periodo || participante.periodo === periodo) &&
-        (!genero || participante.genero === genero) &&
-        (!escola || participante.escola === escola) &&
-        (!bairro || participante.bairro === bairro) &&
-        (rendaMin === '' || participante.renda >= Number(rendaMin)) &&
-        (rendaMax === '' || participante.renda <= Number(rendaMax)) &&
-        (!atividade || participante.atividade === atividade)
+                const resposta = await requisicaoApi('/api/Matriculas')
+
+                setMatriculas(Array.isArray(resposta) ? resposta : [])
+            } catch (error) {
+                console.error('Erro ao carregar relatório:', error)
+                setErro(error.message || 'Não foi possível carregar os participantes.')
+            } finally {
+                setCarregando(false)
+            }
+        }
+
+        carregarMatriculas()
+    }, [])
+
+    const participantes = useMemo(() => {
+        return matriculas.map((matricula) => {
+            const idade = calcularIdade(matricula.crianca?.dataNascimento)
+
+            const atividadesAtivas = (matricula.atividades ?? [])
+                .filter((item) => item.nome)
+
+            const primeiroPeriodo = atividadesAtivas.length > 0
+                ? formatarPeriodo(atividadesAtivas[0].periodo)
+                : 'Não informado'
+
+            return {
+                id: matricula.matriculaId,
+                nome: matricula.crianca?.nomeCompleto ?? 'Nome não informado',
+                idade,
+                genero: matricula.crianca?.sexo ?? '',
+                escola: matricula.condicoesVidaRotina?.nomeEscola ?? '',
+                bairro: matricula.identificacao?.bairro ?? '',
+                renda: Number(matricula.identificacao?.rendaFamiliar ?? 0),
+                atividades: atividadesAtivas.map((item) => item.nome),
+                periodo: primeiroPeriodo,
+            }
+        })
+    }, [matriculas])
+
+    const escolas = useMemo(() =>
+        [...new Set(participantes.map((item) => item.escola).filter(Boolean))].sort(),
+        [participantes]
     )
+
+    const bairros = useMemo(() =>
+        [...new Set(participantes.map((item) => item.bairro).filter(Boolean))].sort(),
+        [participantes]
+    )
+
+    const atividadesDisponiveis = useMemo(() =>
+        [...new Set(participantes.flatMap((item) => item.atividades))].sort(),
+        [participantes]
+    )
+
+    const resultados = participantes.filter((participante) => {
+        const correspondeCategoria =
+            tipo === 'Todos' ||
+            (tipo === 'Criança' && participante.idade !== null && participante.idade < 12) ||
+            (tipo === 'Adolescente' && participante.idade !== null && participante.idade >= 12)
+
+        return (
+            correspondeCategoria &&
+            (!periodo || participante.periodo === periodo) &&
+            (!genero || participante.genero.toLowerCase() === genero.toLowerCase()) &&
+            (!escola || participante.escola === escola) &&
+            (!bairro || participante.bairro === bairro) &&
+            (rendaMin === '' || participante.renda >= Number(rendaMin)) &&
+            (rendaMax === '' || participante.renda <= Number(rendaMax)) &&
+            (!atividade || participante.atividades.includes(atividade))
+        )
+    })
 
     function limparFiltros() {
         setPeriodo('')
@@ -97,6 +149,20 @@ function Relatorios() {
         setAtividade('')
     }
 
+    function abreviarAtividades(lista) {
+        if (!lista.length) return 'Sem atividades'
+
+        return lista.map((nome) =>
+            abreviacoesAtividades[nome] ?? nome
+        ).join(' / ')
+    }
+
+    const tituloCategoria = tipo === 'Todos'
+        ? 'Todos os participantes'
+        : tipo === 'Criança'
+            ? 'Crianças'
+            : 'Adolescentes'
+
     return (
         <section className="relatorios-page">
             <header className="relatorios-heading">
@@ -104,8 +170,10 @@ function Relatorios() {
                     <h1>Relatórios</h1>
                     <p>Consulte os participantes por categoria e aplique filtros.</p>
                 </div>
+
                 <div className="relatorios-categorias" aria-label="Categoria do relatório">
                     {[
+                        { label: 'Todos', value: 'Todos' },
                         { label: 'Crianças', value: 'Criança' },
                         { label: 'Adolescentes', value: 'Adolescente' },
                     ].map((categoria) => (
@@ -139,8 +207,8 @@ function Relatorios() {
                         <span>Gênero</span>
                         <select value={genero} onChange={(event) => setGenero(event.target.value)}>
                             <option value="">Todos</option>
-                            <option value="Feminino">Feminino</option>
-                            <option value="Masculino">Masculino</option>
+                            <option value="feminino">Feminino</option>
+                            <option value="masculino">Masculino</option>
                         </select>
                     </label>
 
@@ -148,7 +216,9 @@ function Relatorios() {
                         <span>Escola</span>
                         <select value={escola} onChange={(event) => setEscola(event.target.value)}>
                             <option value="">Todas</option>
-                            {escolas.map((item) => <option key={item} value={item}>{item}</option>)}
+                            {escolas.map((item) => (
+                                <option key={item} value={item}>{item}</option>
+                            ))}
                         </select>
                     </label>
 
@@ -156,12 +226,14 @@ function Relatorios() {
                         <span>Bairro</span>
                         <select value={bairro} onChange={(event) => setBairro(event.target.value)}>
                             <option value="">Todos</option>
-                            {bairros.map((item) => <option key={item} value={item}>{item}</option>)}
+                            {bairros.map((item) => (
+                                <option key={item} value={item}>{item}</option>
+                            ))}
                         </select>
                     </label>
 
                     <fieldset className="relatorios-renda">
-                        <legend>Renda:</legend>
+                        <legend>Renda familiar:</legend>
                         <label>
                             <span>de</span>
                             <input
@@ -188,7 +260,9 @@ function Relatorios() {
                         <span>Atividades</span>
                         <select value={atividade} onChange={(event) => setAtividade(event.target.value)}>
                             <option value="">Todas</option>
-                            {atividades.map((item) => <option key={item} value={item}>{item}</option>)}
+                            {atividadesDisponiveis.map((item) => (
+                                <option key={item} value={item}>{item}</option>
+                            ))}
                         </select>
                     </label>
 
@@ -203,51 +277,74 @@ function Relatorios() {
 
                 <div className="relatorios-resultados">
                     <div className="relatorios-resultados-heading">
-                        <h2>Relatório {tipo === 'Criança' ? 'Crianças' : 'Adolescentes'}</h2>
+                        <h2>Relatório {tituloCategoria}</h2>
+
                         <div className="relatorios-acoes">
                             <span>{resultados.length} participantes</span>
                             <button
                                 type="button"
                                 className="relatorios-button primary"
                                 onClick={() => window.print()}
+                                disabled={carregando || resultados.length === 0}
                             >
                                 Imprimir relatório
                             </button>
                         </div>
                     </div>
 
-                    <div className="relatorios-table-wrapper">
-                        <table className="relatorios-table">
-                            <thead>
-                                <tr>
-                                    <th scope="col">Nome</th>
-                                    <th scope="col">Período</th>
-                                    <th scope="col">Atividades</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {resultados.map((participante) => (
-                                    <tr key={participante.id}>
-                                        <td>{participante.nome}</td>
-                                        <td>{participante.periodo}</td>
-                                        <td>{participante.atividade}</td>
-                                    </tr>
-                                ))}
-                                {resultados.length === 0 && (
+                    {carregando ? (
+                        <p>Carregando participantes...</p>
+                    ) : erro ? (
+                        <p role="alert">{erro}</p>
+                    ) : (
+                        <div className="relatorios-table-wrapper">
+                            <table className="relatorios-table">
+                                <thead>
                                     <tr>
-                                        <td colSpan="3" className="relatorios-vazio">
-                                            Nenhum participante corresponde aos filtros selecionados.
-                                        </td>
+                                        <th scope="col">Nome</th>
+                                        <th scope="col">Idade</th>
+                                        <th scope="col">Gênero</th>
+                                        <th scope="col">Escola</th>
+                                        <th scope="col">Bairro</th>
+                                        <th scope="col">Renda familiar</th>
+                                        <th scope="col">Atividades</th>
+                                        <th scope="col">Período</th>
                                     </tr>
-                                )}
-                            </tbody>
-                        </table>
-                    </div>
+                                </thead>
+                                <tbody>
+                                    {resultados.map((participante) => (
+                                        <tr key={participante.id}>
+                                            <td>{participante.nome}</td>
+                                            <td>{participante.idade ?? 'Não informado'}</td>
+                                            <td>{participante.genero || 'Não informado'}</td>
+                                            <td>{participante.escola || 'Não informado'}</td>
+                                            <td>{participante.bairro || 'Não informado'}</td>
+                                            <td>{formatarMoeda(participante.renda)}</td>
+                                            <td>{abreviarAtividades(participante.atividades)}</td>
+                                            <td>{participante.periodo}</td>
+                                        </tr>
+                                    ))}
+
+                                    {resultados.length === 0 && (
+                                        <tr>
+                                            <td colSpan="8" className="relatorios-vazio">
+                                                Nenhum participante corresponde aos filtros selecionados.
+                                            </td>
+                                        </tr>
+                                    )}
+                                </tbody>
+                            </table>
+                        </div>
+                    )}
                 </div>
             </div>
 
             <div className="relatorios-voltar">
-                <button type="button" className="relatorios-button secondary" onClick={() => navigate(-1)}>
+                <button
+                    type="button"
+                    className="relatorios-button secondary"
+                    onClick={() => navigate(-1)}
+                >
                     Voltar
                 </button>
             </div>
