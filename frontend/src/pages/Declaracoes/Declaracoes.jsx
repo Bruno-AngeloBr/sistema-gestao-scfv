@@ -1,44 +1,106 @@
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { requisicaoApi } from '../../services/api'
 import './Declaracoes.css'
 
-const alunosExemplo = [
-    {
-        id: 1,
-        nome: 'Ana Oliveira',
-        nascimento: '15/03/2012',
-        periodo: 'Manhã',
-        frequencia: 92,
-        bairro: 'Centro',
-    },
-    {
-        id: 2,
-        nome: 'Carlos Santos',
-        nascimento: '22/08/2011',
-        periodo: 'Tarde',
-        frequencia: 85,
-        bairro: 'Vila Nova',
-    },
-    {
-        id: 3,
-        nome: 'Maria Souza',
-        nascimento: '10/01/2013',
-        periodo: 'Manhã',
-        frequencia: 96,
-        bairro: 'Centro',
-    },
-]
-
 function Declaracoes() {
-    const navigate = useNavigate()
-
+    const [matriculas, setMatriculas] = useState([])
     const [alunoId, setAlunoId] = useState('')
     const [tipo, setTipo] = useState('matricula')
+    const [carregando, setCarregando] = useState(true)
+    const [erro, setErro] = useState('')
+    const [frequenciaReal, setFrequenciaReal] = useState(null)
 
-    const alunoSelecionado = alunosExemplo.find(
-        (aluno) => aluno.id === Number(alunoId)
+    useEffect(() => {
+        async function carregarMatriculas() {
+            try {
+                setCarregando(true)
+                setErro('')
+
+                const resposta = await requisicaoApi('/api/Matriculas')
+
+                const lista = Array.isArray(resposta)
+                    ? resposta
+                    : resposta?.data ?? []
+
+                setMatriculas(lista)
+            } catch (error) {
+                console.error('Erro ao carregar matrículas:', error)
+                setErro(error.message || 'Não foi possível carregar as matrículas.')
+            } finally {
+                setCarregando(false)
+            }
+        }
+
+        carregarMatriculas()
+    }, [])
+
+    const alunoSelecionado = matriculas.find(
+        (matricula) => matricula.matriculaId === Number(alunoId)
     )
+
+    useEffect(() => {
+        async function carregarFrequencia() {
+            setFrequenciaReal(null)
+
+            if (!alunoSelecionado?.matriculaId) return
+
+            try {
+                const resposta = await requisicaoApi(
+                    `/api/Chamadas/frequencia/${alunoSelecionado.matriculaId}`
+                )
+
+                setFrequenciaReal(resposta.percentualFrequencia)
+
+            } catch (error) {
+                console.error('Erro ao buscar frequência:', error)
+            }
+        }
+
+        carregarFrequencia()
+    }, [alunoSelecionado?.matriculaId])
+
+    useEffect(() => {
+        async function carregarPeriodo() {
+            setPeriodoInstituicao('não informado')
+
+            if (!alunoSelecionado?.turmaId) return
+
+            try {
+                const resposta = await requisicaoApi(
+                    `/api/Turmas/${alunoSelecionado.turmaId}/matriculas`
+                )
+
+                const matriculasTurma = Array.isArray(resposta)
+                    ? resposta
+                    : resposta?.data ?? []
+
+                const matricula = matriculasTurma.find(
+                    m => m.matriculaId === alunoSelecionado.matriculaId
+                )
+
+                const atividades = matricula?.atividades ?? []
+
+                const atividade = atividades.find(a => a.ativa) ?? atividades[0]
+
+                const periodo = atividade?.periodo?.toLowerCase()
+
+                if (periodo === 'manha' || periodo === 'manhã') {
+                    setPeriodoInstituicao('manhã')
+                } else if (periodo === 'tarde') {
+                    setPeriodoInstituicao('tarde')
+                }
+
+            } catch (error) {
+                console.error('Erro ao buscar período das atividades:', error)
+            }
+        }
+
+        carregarPeriodo()
+    }, [alunoSelecionado])
+
+    const [periodoInstituicao, setPeriodoInstituicao] = useState('não informado')
 
     function imprimirDeclaracao() {
         if (!alunoSelecionado) {
@@ -70,16 +132,13 @@ function Declaracoes() {
                             value={alunoId}
                             onChange={(e) => setAlunoId(e.target.value)}
                         >
-                            <option value="">
-                                Selecione um participante
-                            </option>
-
-                            {alunosExemplo.map((aluno) => (
+                            <option value="">Selecione um participante</option>
+                            {matriculas.map((matricula) => (
                                 <option
-                                    key={aluno.id}
-                                    value={aluno.id}
+                                    key={matricula.matriculaId}
+                                    value={matricula.matriculaId}
                                 >
-                                    {aluno.nome}
+                                    {matricula.crianca?.nomeCompleto ?? 'Nome não informado'}
                                 </option>
                             ))}
                         </select>
@@ -102,11 +161,15 @@ function Declaracoes() {
                         </select>
                     </label>
                 </div>
-
-                <p className="declaracoes-nota">
-                    Os participantes disponíveis são fictícios e servem
-                    somente para testar a interface.
-                </p>
+                {carregando ? (
+                    <p className="declaracoes-nota">Carregando participantes...</p>
+                ) : erro ? (
+                    <p className="declaracoes-nota">{erro}</p>
+                ) : (
+                    <p className="declaracoes-nota">
+                        Selecione um participante com matrícula cadastrada.
+                    </p>
+                )}
             </div>
 
             <div className="declaracoes-documento">
@@ -140,38 +203,43 @@ function Declaracoes() {
                         <>
                             {tipo === 'matricula' ? (
                                 <p className="declaracoes-texto">
-                                    Declaramos que <strong>{alunoSelecionado.nome}</strong>,
+                                    Declaramos que <strong>{alunoSelecionado.crianca?.nomeCompleto ?? 'Nome não informado'}</strong>,
                                     nascido(a) em{' '}
-                                    <strong>{alunoSelecionado.nascimento}</strong>,
+                                    <strong>{alunoSelecionado.crianca?.dataNascimento
+                                    ? new Date(alunoSelecionado.crianca.dataNascimento).toLocaleDateString('pt-BR', {
+                                        timeZone: 'UTC'
+                                    })
+                                    : 'Não informado'}</strong>,
                                     frequenta o Serviço de Convivência e
                                     Fortalecimento de Vínculos (SCFV) da
                                     Fundação Amigos de João Bidú, no período da{' '}
-                                    <strong>{alunoSelecionado.periodo.toLowerCase()}</strong>.
+                                    <strong>
+                                        {periodoInstituicao}
+                                    </strong>
                                 </p>
                             ) : (
                                 <p className="declaracoes-texto">
-                                    Declaramos que <strong>{alunoSelecionado.nome}</strong>,
+                                    Declaramos que <strong>{alunoSelecionado.crianca?.nomeCompleto ?? 'Nome não informado'}</strong>,
                                     nascido(a) em{' '}
-                                    <strong>{alunoSelecionado.nascimento}</strong>,
+                                    <strong>{alunoSelecionado.crianca?.dataNascimento
+                                    ? new Date(alunoSelecionado.crianca.dataNascimento).toLocaleDateString('pt-BR', {
+                                        timeZone: 'UTC'
+                                    })
+                                    : 'Não informado'}</strong>,
                                     frequenta o Serviço de Convivência e
                                     Fortalecimento de Vínculos (SCFV) da
                                     Fundação Amigos de João Bidú, no período
-                                    da <strong>{alunoSelecionado.periodo.toLowerCase()}</strong>,
+                                    da <strong>{periodoInstituicao}</strong>,
                                     com frequência de{' '}
-                                    <strong>{alunoSelecionado.frequencia}%</strong>.
+                                    <strong>
+                                        {frequenciaReal !== null
+                                            ? `${frequenciaReal}%`
+                                            : 'Sem registros de frequência'}
+                                    </strong>.
                                 </p>
                             )}
-
-                            {tipo === 'frequencia' && (
-                                <p className="declaracoes-aviso">
-                                    Percentual fictício para demonstração.
-                                    A frequência oficial deverá ser calculada
-                                    com base nas chamadas registradas.
-                                </p>
-                            )}
-
                             <div className="declaracoes-local-data">
-                                Bairro <strong>{alunoSelecionado.bairro}</strong> — Bauru, ____ de __________________ de ______.
+                                Bauru, ____ de __________________ de ______.
                             </div>
 
                             <div className="declaracoes-assinatura">

@@ -455,7 +455,6 @@ namespace APIWeb_SCFV.Controllers
             return Ok(matricula);
         }
 
-
         [HttpGet]
         public async Task<IActionResult> ListarMatriculas([FromQuery] string? nome, [FromQuery] StatusMatricula? status, [FromQuery] int? turmaId)
         {
@@ -463,8 +462,7 @@ namespace APIWeb_SCFV.Controllers
 
             if (!string.IsNullOrWhiteSpace(nome))
             {
-                consulta = consulta.Where(m =>
-                    m.Crianca.NomeCompleto.Contains(nome));
+                consulta = consulta.Where(m => m.Crianca.NomeCompleto.Contains(nome));
             }
 
             if (status.HasValue)
@@ -477,33 +475,60 @@ namespace APIWeb_SCFV.Controllers
                 consulta = consulta.Where(m => m.TurmaId == turmaId.Value);
             }
 
-            var matriculas = await consulta.OrderByDescending(m => m.DataMatricula).Select(m => new
-            {
-                m.MatriculaId,
-                m.DataMatricula,
-                m.Status,
-                m.TurmaId,
+            var hoje = DateTime.Today;
 
-                Crianca = new
+            var matriculas = await consulta
+                .OrderByDescending(m => m.DataMatricula)
+                .Select(m => new
                 {
-                    m.Crianca.CriancaId,
-                    m.Crianca.NomeCompleto,
-                    m.Crianca.DataNascimento,
-                    m.Crianca.Idade,
-                    m.Crianca.Sexo
-                },
+                    m.MatriculaId,
+                    m.DataMatricula,
+                    m.Status,
+                    m.TurmaId,
 
-                Identificacao = m.Identificacao == null ? null : new
-                {
-                    m.Identificacao.NomeDoResponsavel1,
-                    m.Identificacao.TelefoneDoResponsavel1,
-                    m.Identificacao.Bairro
-                }
-            })
+                    Crianca = new
+                    {
+                        m.Crianca.CriancaId,
+                        m.Crianca.NomeCompleto,
+                        m.Crianca.DataNascimento,
+                        Idade =
+                            hoje.Year - m.Crianca.DataNascimento.Year -
+                            (m.Crianca.DataNascimento.Date > hoje.AddYears(
+                                -(hoje.Year - m.Crianca.DataNascimento.Year))
+                                ? 1 : 0),
+                        m.Crianca.Sexo
+                    },
+
+                    Identificacao = m.Identificacao == null ? null : new
+                    {
+                        m.Identificacao.NomeDoResponsavel1,
+                        m.Identificacao.TelefoneDoResponsavel1,
+                        m.Identificacao.Bairro,
+                        RendaFamiliar =
+                            m.Identificacao.RendaMensalResponsavel1 +
+                            (m.Identificacao.RendaMensalResponsavel2 ?? 0) +
+                            m.Identificacao.ValorBeneficio
+                    },
+
+                    CondicoesVidaRotina = m.CondicoesVidaRotina == null ? null : new
+                    {
+                        m.CondicoesVidaRotina.NomeEscola
+                    },
+
+                    Atividades = m.MatriculasAtividades
+                        .Where(ma => ma.Ativa)
+                        .Select(ma => new
+                        {
+                            ma.TurmaAtividade.Atividade.Nome,
+                            ma.TurmaAtividade.Periodo
+                        })
+                        .ToList()
+                })
                 .ToListAsync();
 
             return Ok(matriculas);
         }
+
 
 
         [HttpPut("{id}/saude")]
