@@ -10,6 +10,7 @@ function Declaracoes() {
     const [tipo, setTipo] = useState('matricula')
     const [carregando, setCarregando] = useState(true)
     const [erro, setErro] = useState('')
+    const [frequenciaReal, setFrequenciaReal] = useState(null)
 
     useEffect(() => {
         async function carregarMatriculas() {
@@ -38,6 +39,27 @@ function Declaracoes() {
     const alunoSelecionado = matriculas.find(
         (matricula) => matricula.matriculaId === Number(alunoId)
     )
+
+    useEffect(() => {
+        async function carregarFrequencia() {
+            setFrequenciaReal(null)
+
+            if (!alunoSelecionado?.matriculaId) return
+
+            try {
+                const resposta = await requisicaoApi(
+                    `/api/Chamadas/frequencia/${alunoSelecionado.matriculaId}`
+                )
+
+                setFrequenciaReal(resposta.percentualFrequencia)
+
+            } catch (error) {
+                console.error('Erro ao buscar frequência:', error)
+            }
+        }
+
+        carregarFrequencia()
+    }, [alunoSelecionado?.matriculaId])
 
     useEffect(() => {
         async function carregarPeriodo() {
@@ -207,23 +229,15 @@ function Declaracoes() {
                                     frequenta o Serviço de Convivência e
                                     Fortalecimento de Vínculos (SCFV) da
                                     Fundação Amigos de João Bidú, no período
-                                    da 
-                                    <strong>
-                                        {periodoInstituicao}
-                                    </strong>,
+                                    da <strong>{periodoInstituicao}</strong>,
                                     com frequência de{' '}
-                                    <strong>{alunoSelecionado.frequencia}%</strong>.
+                                    <strong>
+                                        {frequenciaReal !== null
+                                            ? `${frequenciaReal}%`
+                                            : 'Sem registros de frequência'}
+                                    </strong>.
                                 </p>
                             )}
-
-                            {tipo === 'frequencia' && (
-                                <p className="declaracoes-aviso">
-                                    Percentual fictício para demonstração.
-                                    A frequência oficial deverá ser calculada
-                                    com base nas chamadas registradas.
-                                </p>
-                            )}
-
                             <div className="declaracoes-local-data">
                                 Bauru, ____ de __________________ de ______.
                             </div>
