@@ -9,7 +9,7 @@ using Microsoft.AspNetCore.Authorization;
 
 namespace APIWeb_SCFV.Controllers
 {
-    [Authorize(Roles = "1")]
+    [Authorize]
     [Route("api/[controller]")]
     [ApiController]
     public class UsuariosController : ControllerBase
@@ -21,6 +21,7 @@ namespace APIWeb_SCFV.Controllers
             _context = context;
         }
 
+        [Authorize(Roles = "1,2,3")]
         [HttpGet("educadores")]
         public async Task<IActionResult> ListarEducadores()
         {
@@ -37,6 +38,7 @@ namespace APIWeb_SCFV.Controllers
             return Ok(educadores);
         }
 
+        [Authorize(Roles = "1")]
         [HttpPost]
         public async Task<ActionResult> CriarUsuario([FromBody] CriarUsuarioDTO dto)
         {
@@ -75,6 +77,7 @@ namespace APIWeb_SCFV.Controllers
             });
         }
 
+        [Authorize(Roles = "1")]
         [HttpGet]
         public async Task<IActionResult> ListarUsuarios()
         {
@@ -92,6 +95,7 @@ namespace APIWeb_SCFV.Controllers
             return Ok(usuarios);
         }
 
+        [Authorize(Roles = "1")]
         [HttpPut("{id}/status")]
         public async Task<ActionResult> AlterarStatus(int id)
         {

@@ -2,9 +2,11 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using APIWeb_SCFV.Context;
+using Microsoft.AspNetCore.Authorization;
 
 namespace APIWeb_SCFV.Controllers
 {
+    [Authorize(Roles = "1,2,3")]
     [Route("api/[controller]")]
     [ApiController]
     public class AtividadesController : ControllerBase

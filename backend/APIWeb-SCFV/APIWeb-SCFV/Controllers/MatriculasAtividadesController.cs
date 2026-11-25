@@ -4,9 +4,11 @@ using APIWeb_SCFV.Models.DTOs.MatriculasAtividades;
 using APIWeb_SCFV.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Authorization;
 
 namespace APIWeb_SCFV.Controllers
 {
+    [Authorize(Roles = "1,2,3")]
     [Route("api")]
     [ApiController]
     public class MatriculasAtividadesController : ControllerBase
