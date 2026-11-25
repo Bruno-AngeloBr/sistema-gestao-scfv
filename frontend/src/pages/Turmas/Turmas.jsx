@@ -71,6 +71,7 @@ function Turmas() {
     const [alunoEditandoId, setAlunoEditandoId] = useState(null)
     const [atividadesDaTurma, setAtividadesDaTurma] = useState([])
     const [atividadesSelecionadas, setAtividadesSelecionadas] = useState([])
+    const [seletorAlunoAberto, setSeletorAlunoAberto] = useState(false)
 
     const [formulario, setFormulario] = useState({
         nome: '',
@@ -387,6 +388,13 @@ function Turmas() {
     }
 
     async function gerenciarAtividades(aluno, turmaId) {
+        if (alunoEditandoId === aluno.id) {
+            setAlunoEditandoId(null);
+            setAtividadesDaTurma([]);
+            setAtividadesSelecionadas([]);
+            return;
+        }
+
         try {
             setAlunoEditandoId(aluno.id);
             setAtividadesDaTurma([]);
@@ -716,7 +724,7 @@ function Turmas() {
             )}
 
             {tela === 'verificar' && (
-                <section className="turmas-card">
+                <section className="turmas-card turmas-card-verificar">
                     <div className="turmas-card-heading">
                         <h2>Turmas criadas</h2>
                         <p>Filtre as turmas por faixa de idade, educador e período.</p>
@@ -953,26 +961,50 @@ function Turmas() {
 
                         <label className="turmas-campo">
                             Aluno cadastrado:
-                            <select
-                                value={alunoInscricaoId}
-                                onChange={(event) => {
-                                    setAlunoInscricaoId(event.target.value)
-                                    setMensagem('')
-                                }}
-                                required
-                            >
-                                <option value="">Selecione um aluno</option>
-                                {alunosFiltrados.map((aluno) => (
-                                    <option key={aluno.id} value={aluno.id}>
-                                        {aluno.nome}
-                                    </option>
-                                ))}
-                                {alunosFiltrados.length === 0 && (
-                                    <option value="" disabled>
-                                        Nenhum aluno encontrado
-                                    </option>
+                            <div className="seletor-participante">
+                                <button
+                                    type="button"
+                                    className="seletor-participante-botao"
+                                    onClick={() => setSeletorAlunoAberto(!seletorAlunoAberto)}
+                                >
+                                    <span>
+                                        {alunosFiltrados.find(
+                                            (aluno) => String(aluno.id) === String(alunoInscricaoId)
+                                        )?.nome || 'Selecione um aluno'}
+                                    </span>
+
+                                    <span>{seletorAlunoAberto ? '▲' : '▼'}</span>
+                                </button>
+
+                                {seletorAlunoAberto && (
+                                    <div className="seletor-participante-lista">
+                                        {alunosFiltrados.map((aluno) => (
+                                            <button
+                                                type="button"
+                                                key={aluno.id}
+                                                className={`seletor-participante-opcao ${
+                                                    String(alunoInscricaoId) === String(aluno.id)
+                                                        ? 'selecionado'
+                                                        : ''
+                                                }`}
+                                                onClick={() => {
+                                                    setAlunoInscricaoId(String(aluno.id))
+                                                    setSeletorAlunoAberto(false)
+                                                    setMensagem('')
+                                                }}
+                                            >
+                                                <span className="participante-nome">
+                                                    {aluno.nome}
+                                                </span>
+
+                                                <span className="participante-detalhes">
+                                                    ID: {aluno.id}
+                                                </span>
+                                            </button>
+                                        ))}
+                                    </div>
                                 )}
-                            </select>
+                            </div>
                         </label>
 
                         <label className="turmas-campo">

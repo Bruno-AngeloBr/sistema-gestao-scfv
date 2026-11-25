@@ -5,9 +5,11 @@ using APIWeb_SCFV.Models.DTOs.Turmas;
 using APIWeb_SCFV.Models;
 using Microsoft.EntityFrameworkCore;
 using APIWeb_SCFV.Models.Enums;
+using Microsoft.AspNetCore.Authorization;
 
 namespace APIWeb_SCFV.Controllers
 {
+    [Authorize(Roles = "1,2,3")]
     [Route("api/[controller]")]
     [ApiController]
     public class TurmasController : ControllerBase

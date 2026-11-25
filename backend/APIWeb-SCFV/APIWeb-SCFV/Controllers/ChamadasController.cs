@@ -4,9 +4,11 @@ using APIWeb_SCFV.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using APIWeb_SCFV.Context;
+using Microsoft.AspNetCore.Authorization;
 
 namespace APIWeb_SCFV.Controllers
 {
+    [Authorize(Roles = "1,2,3,4,5")]
     [Route("api/[controller]")]
     [ApiController]
     public class ChamadasController : ControllerBase

@@ -14,7 +14,7 @@ namespace APIWeb_SCFV.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    [Authorize]
+    [Authorize(Roles = "1,2,3")]
     public class MatriculasController : ControllerBase
     {
         private readonly AppDbContext _context;

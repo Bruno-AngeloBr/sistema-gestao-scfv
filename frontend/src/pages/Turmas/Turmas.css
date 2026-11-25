@@ -426,6 +426,8 @@
 }
 
 .turmas-inscricao-atividades legend {
+    grid-column: 1 / -1;
+    width: 100%;
     margin-bottom: 12px;
     font-weight: 700;
 }
@@ -440,10 +442,22 @@
 .turmas-inscricao-atividade {
     display: grid;
     grid-column: 1 / -1;
-    grid-template-columns: 20px minmax(0, 1fr) 120px;
+    grid-template-columns: 22px minmax(0, 1fr) minmax(140px, auto);
     align-items: center;
-    min-height: 42px;
+    gap: 12px;
+    min-height: 52px;
+    padding: 8px 0;
     border-bottom: 1px solid #e3e9e3;
+}
+
+.turmas-inscricao-atividade span:nth-of-type(1) {
+    min-width: 0;
+    line-height: 1.5;
+}
+
+.turmas-inscricao-atividade span:last-child {
+    text-align: right;
+    white-space: nowrap;
 }
 
 .turmas-inscricao-atividade input {
@@ -543,4 +557,26 @@
         align-items: flex-start;
         gap: 10px;
     }
+}
+
+.turmas-card-verificar {
+    max-width: 1200px;
+    padding: 30px;
+}
+
+.turmas-card-verificar .turmas-consulta-layout {
+    min-height: 420px;
+}
+
+.turmas-card-verificar .turmas-consulta-filtros {
+    padding: 24px;
+}
+
+.turmas-card-verificar .turmas-consulta-resultados {
+    padding: 24px;
+}
+
+.turmas-card-verificar .turmas-tabela th,
+.turmas-card-verificar .turmas-tabela td {
+    padding: 14px 10px;
 }

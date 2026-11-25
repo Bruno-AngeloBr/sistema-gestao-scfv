@@ -1,4 +1,3 @@
-
 import { Navigate, Outlet } from 'react-router-dom'
 
 function ProtectedRoute({ perfilPermitido }) {
@@ -22,9 +21,15 @@ function ProtectedRoute({ perfilPermitido }) {
         return <Navigate to="/login" replace />
     }
 
+    const perfil = Number(usuario.perfil)
+
+    const perfisPermitidos = Array.isArray(perfilPermitido)
+        ? perfilPermitido
+        : [perfilPermitido]
+
     if (
         perfilPermitido !== undefined &&
-        usuario.perfil !== perfilPermitido
+        !perfisPermitidos.includes(perfil)
     ) {
         return <Navigate to="/dashboard" replace />
     }

@@ -5,9 +5,11 @@ using APIWeb_SCFV.Models;
 using APIWeb_SCFV.Models.Enums;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Authorization;
 
 namespace APIWeb_SCFV.Controllers
 {
+    [Authorize(Roles = "1,2,3")]
     [Route("api/Turmas/{turmaId}/atividades")]
     [ApiController]
     public class TurmaAtividadesController : ControllerBase
