@@ -379,6 +379,10 @@
         flex-direction: column;
     }
 
+    .relatorios-categorias {
+        flex-wrap: wrap;
+    }
+
     .relatorios-layout {
         grid-template-columns: 1fr;
     }
