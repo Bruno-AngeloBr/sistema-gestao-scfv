@@ -16,6 +16,7 @@ build/
 # Variáveis de ambiente
 .env
 .env.*
+!frontend/.env.production
  
 # Arquivos do sistema
 .DS_Store
