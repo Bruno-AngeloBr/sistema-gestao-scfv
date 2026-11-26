@@ -77,13 +77,13 @@ builder.Services.AddSwaggerGen(options =>
 });
 
 
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+
 builder.Services.AddDbContext<AppDbContext>(options =>
 {
     options.UseMySql(
-    builder.Configuration.GetConnectionString("DefaultConnection"),
-    ServerVersion.AutoDetect(
-        builder.Configuration.GetConnectionString("DefaultConnection")
-    )
+        connectionString,
+        new MySqlServerVersion(new Version(8, 0, 11))
     );
 });
 
