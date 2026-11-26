@@ -347,6 +347,32 @@
     }
 }
 
+@media (max-width: 420px) {
+    .turmas-atividades-cabecalho {
+        display: none;
+    }
+
+    .turmas-atividade-linha {
+        grid-template-columns: 1fr;
+        gap: 6px;
+        padding: 10px 0;
+        border-bottom: 1px solid #e3e9e3;
+    }
+
+    .turmas-atividade-nome {
+        font-weight: 600;
+    }
+
+    .turmas-inscricao-atividade {
+        grid-template-columns: 20px minmax(0, 1fr);
+    }
+
+    .turmas-inscricao-atividade span:last-child {
+        grid-column: 2;
+        text-align: left;
+    }
+}
+
 .turmas-menu-acoes {
     align-items: stretch;
 }
