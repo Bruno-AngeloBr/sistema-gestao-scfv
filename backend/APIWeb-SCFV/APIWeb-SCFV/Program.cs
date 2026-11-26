@@ -39,7 +39,10 @@ builder.Services.AddCors(options =>
     options.AddPolicy("FrontendReact", policy =>
     {
         policy
-            .WithOrigins("http://localhost:5173")
+            .WithOrigins(
+                "http://localhost:5173",
+                "https://sistema-gestao-scfv.brunoangelocamargo97.workers.dev"
+            )
             .AllowAnyHeader()
             .AllowAnyMethod();
     });
