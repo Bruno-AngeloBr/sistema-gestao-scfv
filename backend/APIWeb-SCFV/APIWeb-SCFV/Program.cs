@@ -41,7 +41,7 @@ builder.Services.AddCors(options =>
         policy
             .WithOrigins(
                 "http://localhost:5173",
-                "https://sistema-gestao-scfv.brunoangelocamargo97.workers.dev"
+                "https://sistema-gestao-scfv.fabsoftware.workers.dev"
             )
             .AllowAnyHeader()
             .AllowAnyMethod();
