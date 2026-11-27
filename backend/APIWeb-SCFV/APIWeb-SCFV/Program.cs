@@ -6,6 +6,9 @@ using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
+Console.WriteLine($"AMBIENTE: {builder.Environment.EnvironmentName}");
+Console.WriteLine($"CONEXÃO: {builder.Configuration.GetConnectionString("DefaultConnection")}");
+
 // Implementando JWT para guardar tokens de login
 var jwtKey = builder.Configuration["Jwt:Key"];
 
@@ -82,12 +85,13 @@ builder.Services.AddSwaggerGen(options =>
 
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
 
+ServerVersion serverVersion = builder.Environment.IsDevelopment()
+    ? new MariaDbServerVersion(new Version(10, 4, 32))
+    : new MySqlServerVersion(new Version(8, 0, 11));
+
 builder.Services.AddDbContext<AppDbContext>(options =>
 {
-    options.UseMySql(
-        connectionString,
-        new MySqlServerVersion(new Version(8, 0, 11))
-    );
+    options.UseMySql(connectionString, serverVersion);
 });
 
 var app = builder.Build();

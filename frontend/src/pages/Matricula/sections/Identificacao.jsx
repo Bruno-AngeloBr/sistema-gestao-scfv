@@ -1,7 +1,32 @@
 
 import './Identificacao.css'
+import { useState } from 'react'
 
 function Identificacao() {
+    const [dataNascimento, setDataNascimento] = useState('')
+
+    function calcularIdade(data) {
+        if (!data) return ''
+
+        const nascimento = new Date(`${data}T00:00:00`)
+        const hoje = new Date()
+
+        let idade = hoje.getFullYear() - nascimento.getFullYear()
+
+        const aindaNaoFezAniversario =
+            hoje.getMonth() < nascimento.getMonth() ||
+            (
+                hoje.getMonth() === nascimento.getMonth() &&
+                hoje.getDate() < nascimento.getDate()
+            )
+
+        if (aindaNaoFezAniversario) {
+            idade--
+        }
+
+        return idade >= 0 ? idade : ''
+    }
+
     return (
         <section className="identificacao">
             <h2 className="identificacao-titulo">
@@ -22,7 +47,13 @@ function Identificacao() {
 
                     <label className="campo-identificacao">
                         Data de nascimento
-                        <input type="date" name="dataNascimento" required/>
+                        <input
+                            type="date"
+                            name="dataNascimento"
+                            required
+                            value={dataNascimento}
+                            onChange={(event) => setDataNascimento(event.target.value)}
+                        />
                     </label>
 
                     <label className="campo-identificacao" >
@@ -31,7 +62,10 @@ function Identificacao() {
                             type="number"
                             name="idade"
                             min="0"
-                            max="120" required
+                            max="120"
+                            value={calcularIdade(dataNascimento)}
+                            readOnly
+                            required
                         />
                     </label>
 
