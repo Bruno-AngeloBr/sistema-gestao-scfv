@@ -122,11 +122,16 @@ function Chamada() {
             console.log('Detalhes da chamada:', detalhes)
 
             // 3. Montar frequências com as presenças selecionadas
-            const frequenciasAtualizadas = detalhes.frequencias
-                .filter(frequencia => frequencia.inscricaoAtiva)
+            const frequencias = detalhes.frequencias ?? detalhes.Frequencias ?? []
+
+            const frequenciasAtualizadas = frequencias
+                .filter(frequencia =>
+                    frequencia.inscricaoAtiva ?? frequencia.InscricaoAtiva)
                 .map(frequencia => ({
-                    frequenciaId: frequencia.frequenciaId,
-                    presente: presencas[frequencia.matriculaId]
+                    frequenciaId: frequencia.frequenciaId ?? frequencia.FrequenciaId,
+                    presente: presencas[
+                        frequencia.matriculaId ?? frequencia.MatriculaId
+                    ]
                 }))
 
             // 4. Atualizar frequências
@@ -141,6 +146,12 @@ function Chamada() {
             )
 
             console.log('Frequências atualizadas:', respostaAtualizacao)
+
+            setDatasComChamada(anteriores =>
+                anteriores.includes(data)
+                    ? anteriores
+                    : [...anteriores, data]
+            )
 
             window.alert(
                 'Chamada registrada/atualizada com sucesso!'
@@ -326,11 +337,6 @@ function Chamada() {
 
                 setAtividadesDisponiveis(todasAtividades)
 
-                if (todasAtividades.length > 0) {
-                    setAtividadeSelecionadaId(
-                        String(todasAtividades[0].turmaAtividadeId)
-                    )
-                }
             } catch (erro) {
                 console.error('Erro ao carregar atividades:', erro)
                 setErroAtividades(erro.message)
@@ -341,60 +347,6 @@ function Chamada() {
 
         carregarAtividades()
     }, [])
-
-    useEffect(() => {
-        async function carregarAlunos() {
-            if (!atividadeSelecionada) {
-                setAlunosFiltrados([])
-                return
-            }
-
-            try {
-                setCarregandoAlunos(true)
-                setErroAlunos('')
-
-                const matriculas = await requisicaoApi(
-                    `/api/Turmas/${atividadeSelecionada.turmaId}/matriculas`
-                )
-
-                const alunos = matriculas
-                    .filter(aluno => {
-                        const atividades = aluno.atividades ?? aluno.Atividades ?? []
-
-                        return atividades.some(atividade => {
-                            const id =
-                                atividade.turmaAtividadeId ??
-                                atividade.TurmaAtividadeId
-
-                            const ativa =
-                                atividade.ativa ??
-                                atividade.Ativa ??
-                                false
-
-                            return (
-                                String(id) === atividadeSelecionadaId &&
-                                ativa
-                            )
-                        })
-                    })
-                    .map(aluno => ({
-                        id: aluno.matriculaId ?? aluno.MatriculaId,
-                        nome: aluno.nomeCompleto ?? aluno.NomeCompleto
-                    }))
-
-                setAlunosFiltrados(alunos)
-
-            } catch (erro) {
-                console.error('Erro ao carregar alunos:', erro)
-                setErroAlunos(erro.message)
-                setAlunosFiltrados([])
-            } finally {
-                setCarregandoAlunos(false)
-            }
-        }
-
-        carregarAlunos()
-    }, [atividadeSelecionadaId, atividadeSelecionada])
 
     useEffect(() => {
         async function carregarDatas() {
@@ -439,9 +391,12 @@ function Chamada() {
                         <select
                             id="chamada-atividade"
                             value={atividadeSelecionadaId}
-                            onChange={(event) =>
+                            onChange={(event) => {
                                 setAtividadeSelecionadaId(event.target.value)
-                            }
+                                setData('')
+                                setAlunosFiltrados([])
+                                setChamadas({})
+                            }}
                             disabled={carregandoAtividades || atividadesDisponiveis.length === 0}
                         >
                             {carregandoAtividades && (
@@ -613,7 +568,9 @@ function Chamada() {
                                 {!carregandoAlunos && !erroAlunos && alunosFiltrados.length === 0 && (
                                     <tr>
                                         <td colSpan="5" className="chamada-vazia">
-                                            Nenhum aluno inscrito nesta atividade.
+                                            {!atividadeSelecionadaId || !data
+                                                ? 'Selecione uma atividade/turma e uma data.'
+                                                : 'Nenhum aluno inscrito nesta atividade.'}
                                         </td>
                                     </tr>
                                 )}
