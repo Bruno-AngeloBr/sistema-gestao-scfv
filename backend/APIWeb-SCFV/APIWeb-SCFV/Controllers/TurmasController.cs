@@ -9,7 +9,7 @@ using Microsoft.AspNetCore.Authorization;
 
 namespace APIWeb_SCFV.Controllers
 {
-    [Authorize(Roles = "1,2,3")]
+    [Authorize]
     [Route("api/[controller]")]
     [ApiController]
     public class TurmasController : ControllerBase
@@ -60,6 +60,7 @@ namespace APIWeb_SCFV.Controllers
         }
 
         [HttpPost]
+        [Authorize(Roles = "1,2,3")]
         public async Task<IActionResult> Criar(CriarTurmaDTO dto)
         {
             if (string.IsNullOrWhiteSpace(dto.Nome))
@@ -103,6 +104,7 @@ namespace APIWeb_SCFV.Controllers
         }
 
         [HttpPut("{id}")]
+        [Authorize(Roles = "1,2,3")]
         public async Task<IActionResult> Atualizar(int id, AtualizarTurmaDTO dto)
         {
             var turma = await _context.Turmas.FindAsync(id);
@@ -144,6 +146,7 @@ namespace APIWeb_SCFV.Controllers
         }
 
         [HttpDelete("{id}")]
+        [Authorize(Roles = "1,2,3")]
         public async Task<IActionResult> ExcluirTurma(int id)
         {
             var turma = await _context.Turmas.FindAsync(id);

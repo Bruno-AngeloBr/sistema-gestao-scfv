@@ -9,7 +9,7 @@ using Microsoft.AspNetCore.Authorization;
 
 namespace APIWeb_SCFV.Controllers
 {
-    [Authorize(Roles = "1,2,3")]
+    [Authorize]
     [Route("api/Turmas/{turmaId}/atividades")]
     [ApiController]
     public class TurmaAtividadesController : ControllerBase
@@ -49,6 +49,7 @@ namespace APIWeb_SCFV.Controllers
         }
 
         [HttpPost]
+        [Authorize(Roles = "1,2,3")]
         public async Task<IActionResult> Adicionar(int turmaId, CriarTurmaAtividadeDTO dto)
         {
             var turmaExiste = await _context.Turmas.AnyAsync(t => t.TurmaId == turmaId);
@@ -101,6 +102,7 @@ namespace APIWeb_SCFV.Controllers
         }
 
         [HttpPut("{id}")]
+        [Authorize(Roles = "1,2,3")]
         public async Task<IActionResult> Atualizar(int turmaId, int id, AtualizarTurmaAtividadeDTO dto)
         {
             var turmaAtividade = await _context.TurmasAtividades
@@ -145,6 +147,7 @@ namespace APIWeb_SCFV.Controllers
         }
 
         [HttpDelete("{id}")]
+        [Authorize(Roles = "1,2,3")]
         public async Task<IActionResult> Remover(int turmaId, int id)
         {
             var turmaAtividade = await _context.TurmasAtividades
