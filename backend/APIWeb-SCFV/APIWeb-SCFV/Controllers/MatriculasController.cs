@@ -485,6 +485,10 @@ namespace APIWeb_SCFV.Controllers
                     m.DataMatricula,
                     m.Status,
                     m.TurmaId,
+                    Turma = m.Turma == null ? null : new
+                    {
+                        m.Turma.Nome
+                    },
 
                     Crianca = new
                     {

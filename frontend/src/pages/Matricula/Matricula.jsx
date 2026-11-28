@@ -19,6 +19,7 @@ function Matricula() {
     const [tipoMensagem, setTipoMensagem] = useState('')
     const [salvando, setSalvando] = useState(false)
     const [matriculaId, setMatriculaId] = useState(null)
+    const [matriculaCarregada, setMatriculaCarregada] = useState(null)
 
     // Para edição de matrícula
     const { id } = useParams()
@@ -317,7 +318,7 @@ function Matricula() {
                     throw new Error('Matrícula não encontrada.')
                 }
 
-                preencherFormulario(matricula)
+                setMatriculaCarregada(matricula)
                 setMatriculaId(Number(id))
             } catch (erro) {
                 setTipoMensagem('erro')
@@ -329,6 +330,12 @@ function Matricula() {
 
         carregarMatricula()
     }, [id])
+
+    useEffect(() => {
+        if (!carregando && matriculaCarregada) {
+            preencherFormulario(matriculaCarregada)
+        }
+    }, [carregando, matriculaCarregada])
 
     function trocarSecao(indice) {
         setSecaoAtiva(indice)
