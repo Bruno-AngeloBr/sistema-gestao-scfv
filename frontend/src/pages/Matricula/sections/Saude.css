@@ -122,3 +122,9 @@
         gap: 8px;
     }
 }
+
+.saude-pergunta.campo-invalido {
+    border: 1px solid #dc3545 !important;
+    border-radius: 7px;
+    padding: 10px;
+}

@@ -39,12 +39,12 @@ function Identificacao({ dataNascimento, setDataNascimento }) {
 
                 <div className="identificacao-grade">
                     <label className="campo-identificacao campo-largo">
-                        Nome completo
+                            Nome completo
                         <input type="text" name="nomeCompleto" required/>
                     </label>
 
                     <label className="campo-identificacao">
-                        Data de nascimento
+                            Data de nascimento
                         <input
                             type="date"
                             name="dataNascimento"
@@ -63,7 +63,7 @@ function Identificacao({ dataNascimento, setDataNascimento }) {
                             max="120"
                             value={calcularIdade(dataNascimento)}
                             readOnly
-                            required
+                            
                         />
                     </label>
 

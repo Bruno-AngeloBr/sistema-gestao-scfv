@@ -376,6 +376,14 @@ function Matricula() {
         })
 
         if (camposVazios.length > 0) {
+            camposVazios.forEach((campo) => {
+                if (campo.type === 'radio') {
+                    campo.closest('.saude-pergunta')?.classList.add('campo-invalido')
+                } else {
+                    campo.classList.add('campo-invalido')
+                }
+            })
+
             const primeiroCampo = camposVazios[0]
 
             const secoesDOM = Array.from(
@@ -933,6 +941,43 @@ function Matricula() {
             setSalvando(false)
         }
     }
+
+    useEffect(() => {
+        const formulario = formularioRef.current
+        if (!formulario) return
+
+        function validarCampo(event) {
+            const campo = event.target
+
+            if (campo.matches('input[type="radio"]')) {
+                const grupo = Array.from(
+                    formulario.querySelectorAll('input[type="radio"]')
+                ).filter((opcao) => opcao.name === campo.name)
+
+                if (grupo.some((opcao) => opcao.checked)) {
+                    campo.closest('.saude-pergunta')
+                        ?.classList.remove('campo-invalido')
+                }
+
+                return
+            }
+
+            if (
+                campo.matches('[required]') &&
+                String(campo.value ?? '').trim()
+            ) {
+                campo.classList.remove('campo-invalido')
+            }
+        }
+
+        formulario.addEventListener('input', validarCampo)
+        formulario.addEventListener('change', validarCampo)
+
+        return () => {
+            formulario.removeEventListener('input', validarCampo)
+            formulario.removeEventListener('change', validarCampo)
+        }
+    }, [])
 
     if (carregando) {
         return (
