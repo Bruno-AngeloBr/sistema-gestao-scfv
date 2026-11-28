@@ -28,6 +28,7 @@ function Saude() {
                                 type="radio"
                                 name="possuiAlergia"
                                 value="sim"
+                                required
                             />
                             Sim
                         </label>
@@ -68,6 +69,7 @@ function Saude() {
                                 type="radio"
                                 name="usaMedicacao"
                                 value="sim"
+                                required
                             />
                             Sim
                         </label>
@@ -108,6 +110,7 @@ function Saude() {
                                 type="radio"
                                 name="possuiCondicaoSaude"
                                 value="sim"
+                                required
                             />
                             Sim
                         </label>
@@ -148,6 +151,7 @@ function Saude() {
                                 type="radio"
                                 name="teveInternacao"
                                 value="sim"
+                                required
                             />
                             Sim
                         </label>

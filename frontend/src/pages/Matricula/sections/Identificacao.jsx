@@ -1,9 +1,7 @@
 
 import './Identificacao.css'
-import { useState } from 'react'
 
-function Identificacao() {
-    const [dataNascimento, setDataNascimento] = useState('')
+function Identificacao({ dataNascimento, setDataNascimento }) {
 
     function calcularIdade(data) {
         if (!data) return ''
@@ -41,12 +39,12 @@ function Identificacao() {
 
                 <div className="identificacao-grade">
                     <label className="campo-identificacao campo-largo">
-                        Nome completo
+                            Nome completo
                         <input type="text" name="nomeCompleto" required/>
                     </label>
 
                     <label className="campo-identificacao">
-                        Data de nascimento
+                            Data de nascimento
                         <input
                             type="date"
                             name="dataNascimento"
@@ -65,7 +63,7 @@ function Identificacao() {
                             max="120"
                             value={calcularIdade(dataNascimento)}
                             readOnly
-                            required
+                            
                         />
                     </label>
 
