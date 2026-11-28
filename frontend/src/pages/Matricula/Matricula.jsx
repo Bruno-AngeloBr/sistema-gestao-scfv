@@ -20,6 +20,7 @@ function Matricula() {
     const [salvando, setSalvando] = useState(false)
     const [matriculaId, setMatriculaId] = useState(null)
     const [matriculaCarregada, setMatriculaCarregada] = useState(null)
+    const [dataNascimento, setDataNascimento] = useState('')
 
     // Para edição de matrícula
     const { id } = useParams()
@@ -32,7 +33,7 @@ function Matricula() {
     const formularioRef = useRef(null)
 
     const secoes = [
-        { nome: 'Identificação', componente: <Identificacao /> },
+        { nome: 'Identificação', componente: <Identificacao dataNascimento={dataNascimento} setDataNascimento={setDataNascimento} /> },
         { nome: 'Saúde', componente: <Saude /> },
         { nome: 'Composição Familiar', componente: <ComposicaoFamiliar /> },
         { nome: 'Condições de Vida e Rotina', componente: <CondicoesDeVida /> },
@@ -50,7 +51,6 @@ function Matricula() {
         const campos = {
             // Identificação
             nomeCompleto: matricula.crianca?.nomeCompleto,
-            dataNascimento: matricula.crianca?.dataNascimento?.substring(0, 10),
             idade: matricula.crianca?.idade,
             sexo: matricula.crianca?.sexo,
             rgCrianca: matricula.crianca?.rg,
@@ -319,6 +319,7 @@ function Matricula() {
                 }
 
                 setMatriculaCarregada(matricula)
+                setDataNascimento(matricula.crianca?.dataNascimento?.substring(0, 10) || '')
                 setMatriculaId(Number(id))
             } catch (erro) {
                 setTipoMensagem('erro')

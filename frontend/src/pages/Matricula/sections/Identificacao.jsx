@@ -1,9 +1,7 @@
 
 import './Identificacao.css'
-import { useState } from 'react'
 
-function Identificacao() {
-    const [dataNascimento, setDataNascimento] = useState('')
+function Identificacao({ dataNascimento, setDataNascimento }) {
 
     function calcularIdade(data) {
         if (!data) return ''
