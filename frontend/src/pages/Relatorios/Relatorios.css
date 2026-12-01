@@ -424,6 +424,32 @@
     }
 }
 
+/* Celular: a tabela tem 8 colunas, então mantém largura mínima e rola na horizontal
+   (antes ela era espremida em 393px e o texto ficava sobreposto) */
+@media (max-width: 760px) {
+    .relatorios-table-wrapper {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .relatorios-table {
+        min-width: 820px;
+        table-layout: auto;
+    }
+
+    .relatorios-table th {
+        white-space: nowrap;
+    }
+
+    .relatorios-table td {
+        overflow-wrap: break-word;
+    }
+
+    .relatorios-table td:first-child {
+        min-width: 160px;
+    }
+}
+
 @page {
     size: A4 landscape;
     margin: 10mm;

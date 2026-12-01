@@ -399,6 +399,8 @@ function Chamada() {
                             }}
                             disabled={carregandoAtividades || atividadesDisponiveis.length === 0}
                         >
+                            <option value="">Selecione uma turma/atividade</option>
+
                             {carregandoAtividades && (
                                 <option value="">Carregando atividades...</option>
                             )}
