@@ -38,7 +38,8 @@
 
 .creditos-projeto,
 .creditos-equipe,
-.creditos-orientacao {
+.creditos-orientacao,
+.creditos-colaboradores {
     padding: 22px 24px;
     border: 1px solid #dce4de;
     border-radius: 8px;
@@ -60,15 +61,34 @@
 .creditos-equipe ul {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px 24px;
+    gap: 12px 24px;
     margin: 0;
     padding-left: 20px;
     color: #39453c;
     line-height: 1.6;
 }
 
+.creditos-equipe li {
+    display: flex;
+    flex-direction: column;
+}
+
+.creditos-equipe li span {
+    color: #68766d;
+    font-size: 14px;
+}
+
 .creditos-orientacao p + p {
     margin-top: 8px;
+}
+
+.creditos-colaboradores ul {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px 24px;
+    margin: 0;
+    padding-left: 20px;
+    color: #39453c;
 }
 
 .creditos-marcas {
@@ -80,9 +100,23 @@
     padding: 18px 24px;
 }
 
-.creditos-marcas img {
-    display: block;
+.creditos-marca {
+    display: flex;
     width: min(100%, 300px);
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    text-align: center;
+}
+
+.creditos-marca strong {
+    color: #315b3b;
+    font-size: 14px;
+}
+
+.creditos-marca img {
+    display: block;
+    width: 100%;
     max-height: 96px;
     object-fit: contain;
 }
@@ -94,11 +128,13 @@
 
     .creditos-projeto,
     .creditos-equipe,
-    .creditos-orientacao {
+    .creditos-orientacao,
+    .creditos-colaboradores {
         padding: 18px;
     }
 
-    .creditos-equipe ul {
+    .creditos-equipe ul,
+    .creditos-colaboradores ul {
         grid-template-columns: 1fr;
     }
 
