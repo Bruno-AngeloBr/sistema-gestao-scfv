@@ -14,7 +14,7 @@ namespace APIWeb_SCFV.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    [Authorize(Roles = "1,2,3")]
+    [Authorize]
     public class MatriculasController : ControllerBase
     {
         private readonly AppDbContext _context;
@@ -24,6 +24,7 @@ namespace APIWeb_SCFV.Controllers
             _context = context;
         }
 
+        [Authorize(Roles = "1,2,3")]
         [HttpPost]
         public async Task<IActionResult> CriarMatriculaInicial([FromBody] CriarMatriculaInicialDTO dto)
         {
@@ -133,6 +134,7 @@ namespace APIWeb_SCFV.Controllers
             });
         }
 
+        [Authorize(Roles = "1,2,3")]
         [HttpPut("{id:int}")]
         public async Task<IActionResult> AtualizarMatriculaInicial(int id, [FromBody] CriarMatriculaInicialDTO dto)
         {
@@ -533,8 +535,7 @@ namespace APIWeb_SCFV.Controllers
             return Ok(matriculas);
         }
 
-
-
+        [Authorize(Roles = "1,2,3")]
         [HttpPut("{id}/saude")]
         public async Task<IActionResult> SalvarSaude(int id, [FromBody] SalvarSaudeDTO dto)
         {
@@ -590,6 +591,7 @@ namespace APIWeb_SCFV.Controllers
             });
         }
 
+        [Authorize(Roles = "1,2,3")]
         [HttpPut("{id:int}/composicao-familiar")]
         public async Task<IActionResult> SalvarComposicaoFamiliar(int id, [FromBody] SalvarComposicaoFamiliarDTO dto)
         {
@@ -651,6 +653,7 @@ namespace APIWeb_SCFV.Controllers
             });
         }
 
+        [Authorize(Roles = "1,2,3")]
         [HttpPut("{id:int}/condicoes-vida-rotina")]
         public async Task<IActionResult> SalvarCondicoesVidaRotina(int id, [FromBody] SalvarCondicoesVidaRotinaDTO dto)
         {
@@ -712,6 +715,7 @@ namespace APIWeb_SCFV.Controllers
             });
         }
 
+        [Authorize(Roles = "1,2,3")]
         [HttpPut("{id:int}/desenvolvimento-comportamento")]
         public async Task<IActionResult> SalvarDesenvolvimentoComportamento(int id, [FromBody] SalvarDesenvolvimentoComportamentoDTO dto)
         {
@@ -779,6 +783,7 @@ namespace APIWeb_SCFV.Controllers
             });
         }
 
+        [Authorize(Roles = "1,2,3")]
         [HttpPut("{id:int}/expectativa")]
         public async Task<IActionResult> SalvarExpectativa(int id, [FromBody] SalvarExpectativaDTO dto)
         {
@@ -833,6 +838,7 @@ namespace APIWeb_SCFV.Controllers
             });
         }
 
+        [Authorize(Roles = "1,2,3")]
         [HttpPut("{id:int}/checklist-tecnico")]
         public async Task<IActionResult> SalvarChecklistTecnico(int id, [FromBody] SalvarChecklistTecnicoDTO dto)
         {
@@ -883,6 +889,7 @@ namespace APIWeb_SCFV.Controllers
             });
         }
 
+        [Authorize(Roles = "1,2,3")]
         [HttpPut("{id:int}/encerrar")]
         public async Task<IActionResult> EncerrarMatricula(int id, [FromBody] EncerrarMatriculaDTO dto)
         {
@@ -967,6 +974,7 @@ namespace APIWeb_SCFV.Controllers
             return Ok(matriculas);
         }
 
+        [Authorize(Roles = "1,2,3")]
         [HttpPost("{matriculaId}/atribuir-turma")]
         public async Task<IActionResult> AtribuirTurma(int matriculaId, [FromBody] AtribuirTurmaDTO dto)
         {
