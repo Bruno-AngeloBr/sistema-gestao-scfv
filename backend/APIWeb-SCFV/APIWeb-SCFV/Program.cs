@@ -6,9 +6,6 @@ using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
-Console.WriteLine($"AMBIENTE: {builder.Environment.EnvironmentName}");
-Console.WriteLine($"CONEXÃO: {builder.Configuration.GetConnectionString("DefaultConnection")}");
-
 // Implementando JWT para guardar tokens de login
 var jwtKey = builder.Configuration["Jwt:Key"];
 
