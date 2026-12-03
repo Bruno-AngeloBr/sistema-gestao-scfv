@@ -63,7 +63,8 @@ namespace APIWeb_SCFV.Controllers
             {
                 Nome = dto.Nome,
                 Senha = dto.Senha,
-                Perfil = dto.Perfil
+                Perfil = dto.Perfil,
+                PrimeiroAcesso = true
             };
 
             _context.Usuarios.Add(usuario);
@@ -116,6 +117,46 @@ namespace APIWeb_SCFV.Controllers
                 ? "Usuário reativado com sucesso!"
                 : "Usuário desativado com sucesso!",
                 usuario.Ativo
+            });
+        }
+
+        [Authorize(Roles = "1")]
+        [HttpPut("{id}/redefinir-senha")]
+        public async Task<IActionResult> RedefinirSenha(
+            int id,
+            [FromBody] RedefinirSenhaDTO dto)
+        {
+            if (string.IsNullOrWhiteSpace(dto.SenhaTemporaria))
+            {
+                return BadRequest("A senha temporária é obrigatória.");
+            }
+
+            if (dto.SenhaTemporaria.Length < 6)
+            {
+                return BadRequest("A senha temporária deve ter pelo menos 6 caracteres.");
+            }
+
+            var usuario = await _context.Usuarios
+                .FirstOrDefaultAsync(u => u.Id == id);
+
+            if (usuario == null)
+            {
+                return NotFound("Usuário não encontrado.");
+            }
+
+            if (!usuario.Ativo)
+            {
+                return BadRequest("Não é possível redefinir a senha de um usuário desativado.");
+            }
+
+            usuario.Senha = dto.SenhaTemporaria;
+            usuario.PrimeiroAcesso = true;
+
+            await _context.SaveChangesAsync();
+
+            return Ok(new
+            {
+                mensagem = "Senha redefinida com sucesso! O usuário deverá realizar o primeiro acesso."
             });
         }
     }

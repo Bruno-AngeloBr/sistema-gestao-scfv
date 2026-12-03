@@ -891,6 +891,9 @@ namespace APIWeb_SCFV.Migrations
                     b.Property<int>("Perfil")
                         .HasColumnType("int");
 
+                    b.Property<bool>("PrimeiroAcesso")
+                        .HasColumnType("tinyint(1)");
+
                     b.Property<string>("Senha")
                         .IsRequired()
                         .HasColumnType("longtext");
