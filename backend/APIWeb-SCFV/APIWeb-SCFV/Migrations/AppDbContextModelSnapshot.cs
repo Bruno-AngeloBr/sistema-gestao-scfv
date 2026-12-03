@@ -162,7 +162,6 @@ namespace APIWeb_SCFV.Migrations
                         .HasColumnType("tinyint(1)");
 
                     b.Property<string>("ClassificacaoTecnica")
-                        .IsRequired()
                         .HasColumnType("longtext");
 
                     b.Property<bool>("ConflitosFamiliares")
@@ -172,7 +171,6 @@ namespace APIWeb_SCFV.Migrations
                         .HasColumnType("tinyint(1)");
 
                     b.Property<string>("EncaminhamentoSugerido")
-                        .IsRequired()
                         .HasColumnType("longtext");
 
                     b.Property<int>("MatriculaId")
@@ -182,7 +180,6 @@ namespace APIWeb_SCFV.Migrations
                         .HasColumnType("tinyint(1)");
 
                     b.Property<string>("ObservacaoTecnica")
-                        .IsRequired()
                         .HasColumnType("longtext");
 
                     b.Property<bool>("PoucaParticipacaoFamiliar")
@@ -220,18 +217,15 @@ namespace APIWeb_SCFV.Migrations
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("ComposicaoFamiliarId"));
 
                     b.Property<string>("DescricaoOrganizacaoFamilia")
-                        .IsRequired()
                         .HasColumnType("longtext");
 
                     b.Property<int>("MatriculaId")
                         .HasColumnType("int");
 
                     b.Property<string>("MembrosEmSituacaoDeDificuldade")
-                        .IsRequired()
                         .HasColumnType("longtext");
 
                     b.Property<string>("OutrasPessoasQueAuxiliam")
-                        .IsRequired()
                         .HasColumnType("longtext");
 
                     b.HasKey("ComposicaoFamiliarId");
@@ -257,26 +251,21 @@ namespace APIWeb_SCFV.Migrations
                         .HasColumnType("tinyint(1)");
 
                     b.Property<string>("ComQuemFicaForaDaEscola")
-                        .IsRequired()
                         .HasColumnType("longtext");
 
                     b.Property<string>("DescricaoDificuldadeAprendizagem")
-                        .IsRequired()
                         .HasColumnType("longtext");
 
                     b.Property<string>("DescricaoEscolaJaAcionouPais")
-                        .IsRequired()
                         .HasColumnType("longtext");
 
                     b.Property<string>("DescricaoMotivo")
                         .HasColumnType("longtext");
 
                     b.Property<string>("DescricaoProblemaComportamento")
-                        .IsRequired()
                         .HasColumnType("longtext");
 
                     b.Property<string>("DescricaoRotinaDiaria")
-                        .IsRequired()
                         .HasColumnType("longtext");
 
                     b.Property<bool>("DificuldadeFamiliaAcessoServicos")
@@ -295,7 +284,6 @@ namespace APIWeb_SCFV.Migrations
                         .HasColumnType("longtext");
 
                     b.Property<string>("FamiliaPossuiRedeApoio")
-                        .IsRequired()
                         .HasColumnType("longtext");
 
                     b.Property<bool>("FrequentaEscolaRegularmente")
@@ -307,14 +295,13 @@ namespace APIWeb_SCFV.Migrations
                     b.Property<string>("NomeEscola")
                         .HasColumnType("longtext");
 
-                    b.Property<int>("NumeroDeComodos")
+                    b.Property<int?>("NumeroDeComodos")
                         .HasColumnType("int");
 
                     b.Property<bool>("PossuiMatriculaEscola")
                         .HasColumnType("tinyint(1)");
 
                     b.Property<string>("RelacaoColegasProfessores")
-                        .IsRequired()
                         .HasColumnType("longtext");
 
                     b.Property<bool>("TipoMoradiaAlugada")
@@ -399,14 +386,12 @@ namespace APIWeb_SCFV.Migrations
                         .HasColumnType("tinyint(1)");
 
                     b.Property<string>("ComoReageRegras")
-                        .IsRequired()
                         .HasColumnType("longtext");
 
                     b.Property<bool>("ConselhoTutelar")
                         .HasColumnType("tinyint(1)");
 
                     b.Property<string>("DescricaoGeral")
-                        .IsRequired()
                         .HasColumnType("longtext");
 
                     b.Property<bool>("ExpressaSentimentoComFacilidade")
@@ -440,7 +425,6 @@ namespace APIWeb_SCFV.Migrations
                         .HasColumnType("tinyint(1)");
 
                     b.Property<string>("InformacaoImportante")
-                        .IsRequired()
                         .HasColumnType("longtext");
 
                     b.Property<bool>("Isolamento")
@@ -450,19 +434,15 @@ namespace APIWeb_SCFV.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("PossuiConflitosFrequentes")
-                        .IsRequired()
                         .HasColumnType("longtext");
 
                     b.Property<string>("PossuiMomentosFamilia")
-                        .IsRequired()
                         .HasColumnType("longtext");
 
                     b.Property<string>("PossuiMudancasRecentes")
-                        .IsRequired()
                         .HasColumnType("longtext");
 
                     b.Property<string>("RelacaoComResponsaveis")
-                        .IsRequired()
                         .HasColumnType("longtext");
 
                     b.Property<bool>("Saude")
@@ -494,22 +474,18 @@ namespace APIWeb_SCFV.Migrations
                         .HasColumnType("longtext");
 
                     b.Property<string>("DiasDaSemana")
-                        .IsRequired()
                         .HasColumnType("longtext");
 
                     b.Property<string>("DificuldadeParaParticipar")
-                        .IsRequired()
                         .HasColumnType("longtext");
 
                     b.Property<bool>("DisponibilidadeReunioesAtividades")
                         .HasColumnType("tinyint(1)");
 
                     b.Property<string>("ExpectativaDeDesenvolvimento")
-                        .IsRequired()
                         .HasColumnType("longtext");
 
                     b.Property<string>("Horario")
-                        .IsRequired()
                         .HasColumnType("longtext");
 
                     b.Property<bool>("InformarAusenciasDesistencia")
@@ -525,11 +501,9 @@ namespace APIWeb_SCFV.Migrations
                         .HasColumnType("tinyint(1)");
 
                     b.Property<string>("PorqueDaInscricao")
-                        .IsRequired()
                         .HasColumnType("longtext");
 
                     b.Property<string>("PossuiOutraAtividade")
-                        .IsRequired()
                         .HasColumnType("longtext");
 
                     b.Property<bool>("PrefereLigacao")

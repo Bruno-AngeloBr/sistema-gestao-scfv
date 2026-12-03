@@ -8,7 +8,7 @@
         public int MatriculaId { get; set; }
         public Matricula Matricula { get; set; } = null!;
 
-        public string DescricaoGeral { get; set; }
+        public string? DescricaoGeral { get; set; }
         public bool ExpressaSentimentoComFacilidade { get; set; }
 
         public bool TimidezExcessiva { get; set; }
@@ -18,11 +18,11 @@
         public bool Ansiedade { get; set; }
         public string? ApresentaOutros { get; set; }
 
-        public string PossuiMudancasRecentes { get; set; }
-        public string ComoReageRegras { get; set; }
-        public string RelacaoComResponsaveis { get; set; }
-        public string PossuiMomentosFamilia { get; set; }
-        public string PossuiConflitosFrequentes { get; set; }
+        public string? PossuiMudancasRecentes { get; set; }
+        public string? ComoReageRegras { get; set; }
+        public string? RelacaoComResponsaveis { get; set; }
+        public string? PossuiMomentosFamilia { get; set; }
+        public string? PossuiConflitosFrequentes { get; set; }
 
         // Situações de Atenção
         public bool FamiliaPossuiSituacaoRuimRecente { get; set; }
@@ -41,6 +41,6 @@
         public bool Saude { get; set; }
         public string? AcompanhadaOutros { get; set; }
 
-        public string InformacaoImportante { get; set; }
+        public string? InformacaoImportante { get; set; }
     }
 }

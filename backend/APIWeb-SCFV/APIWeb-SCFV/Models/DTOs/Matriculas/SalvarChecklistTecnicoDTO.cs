@@ -16,8 +16,8 @@
         public bool ProblemasComportamento { get; set; }
         public bool PoucaParticipacaoFamiliar { get; set; }
 
-        public string ClassificacaoTecnica { get; set; } = string.Empty;
-        public string EncaminhamentoSugerido { get; set; } = string.Empty;
-        public string ObservacaoTecnica { get; set; } = string.Empty;
+        public string? ClassificacaoTecnica { get; set; }
+        public string? EncaminhamentoSugerido { get; set; }
+        public string? ObservacaoTecnica { get; set; }
     }
 }
