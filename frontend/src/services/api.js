@@ -41,9 +41,11 @@ export async function requisicaoApi(endpoint, opcoes = {}) {
         );
 
         throw new Error(
+            (typeof dados === 'string' && dados.trim()) ||
             dados?.mensagem ||
             dados?.message ||
             dados?.title ||
+            dados?.detail ||
             `Erro na requisição: ${resposta.status}`
         );
     }

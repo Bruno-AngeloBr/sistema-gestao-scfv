@@ -238,3 +238,26 @@
         color: #000000;
     }
 }
+
+.alunos-row-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.alunos-delete-button {
+    background-color: #dc3545;
+    color: #ffffff;
+    border: none;
+    border-radius: 6px;
+    padding: 8px 12px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.alunos-delete-button:hover {
+    background-color: #bb2d3b;
+}

@@ -344,3 +344,100 @@
 .usuarios-tabela td .botao-reativar:not(:disabled):hover {
     background: #d2ebd9;
 }
+
+
+/* Ações da tabela de usuários */
+.usuarios-acoes-tabela {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.usuarios-tabela td .usuarios-botao-redefinir:not(:disabled) {
+    background: #e8f1ec;
+    border-color: #c5ddce;
+    color: #315b3b;
+}
+
+.usuarios-tabela td .usuarios-botao-redefinir:not(:disabled):hover {
+    background: #d8e9df;
+}
+
+.usuarios-tabela td .usuarios-botao-redefinir:disabled {
+    background: #e5e9e8;
+    color: #98a2b3;
+    cursor: not-allowed;
+}
+
+/* Janela de redefinição de senha */
+.usuarios-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(0, 0, 0, 0.5);
+}
+
+.usuarios-modal {
+    width: 100%;
+    max-width: 440px;
+    padding: 28px;
+    border-radius: 10px;
+    background: #fff;
+    box-shadow: 0 10px 35px rgba(0, 0, 0, 0.2);
+}
+
+.usuarios-modal h2 {
+    margin: 0 0 12px;
+    color: #263238;
+    font-size: 22px;
+}
+
+.usuarios-modal p {
+    margin: 0 0 24px;
+    color: #667085;
+    line-height: 1.5;
+}
+
+.usuarios-modal .usuarios-campo {
+    margin-bottom: 20px;
+}
+
+.usuarios-modal .usuarios-campo label {
+    text-align: left;
+}
+
+.usuarios-modal .usuarios-acoes {
+    justify-content: flex-end;
+}
+
+.usuarios-modal .usuarios-botao {
+    width: auto;
+}
+
+.usuarios-modal .usuarios-botao.secundario {
+    display: block;
+}
+
+@media (max-width: 500px) {
+    .usuarios-modal {
+        padding: 22px 18px;
+    }
+
+    .usuarios-modal .usuarios-acoes {
+        flex-direction: column-reverse;
+    }
+
+    .usuarios-modal .usuarios-botao {
+        width: 100%;
+    }
+
+    .usuarios-acoes-tabela {
+        flex-direction: column;
+        align-items: stretch;
+    }
+}

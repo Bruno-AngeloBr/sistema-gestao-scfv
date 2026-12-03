@@ -2,7 +2,7 @@
 {
     public class SalvarDesenvolvimentoComportamentoDTO
     {
-        public string DescricaoGeral { get; set; } = string.Empty;
+        public string? DescricaoGeral { get; set; }
         public bool ExpressaSentimentoComFacilidade { get; set; }
 
         public bool TimidezExcessiva { get; set; }
@@ -12,11 +12,11 @@
         public bool Ansiedade { get; set; }
         public string? ApresentaOutros { get; set; }
 
-        public string PossuiMudancasRecentes { get; set; } = string.Empty;
-        public string ComoReageRegras { get; set; } = string.Empty;
-        public string RelacaoComResponsaveis { get; set; } = string.Empty;
-        public string PossuiMomentosFamilia { get; set; } = string.Empty;
-        public string PossuiConflitosFrequentes { get; set; } = string.Empty;
+        public string? PossuiMudancasRecentes { get; set; }
+        public string? ComoReageRegras { get; set; }
+        public string? RelacaoComResponsaveis { get; set; }
+        public string? PossuiMomentosFamilia { get; set; }
+        public string? PossuiConflitosFrequentes { get; set; }
 
         public bool FamiliaPossuiSituacaoRuimRecente { get; set; }
         public bool HouveViolenciaDomestica { get; set; }
@@ -34,6 +34,6 @@
         public bool Saude { get; set; }
         public string? AcompanhadaOutros { get; set; }
 
-        public string InformacaoImportante { get; set; } = string.Empty;
+        public string? InformacaoImportante { get; set; }
     }
 }

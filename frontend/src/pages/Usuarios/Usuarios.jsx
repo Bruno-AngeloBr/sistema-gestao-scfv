@@ -22,6 +22,9 @@ function Usuarios() {
     const [mensagem, setMensagem] = useState('')
     const [usuarios, setUsuarios] = useState([])
     const [carregandoUsuarios, setCarregandoUsuarios] = useState(true)
+    const [usuarioRedefinicao, setUsuarioRedefinicao] = useState(null)
+    const [senhaTemporaria, setSenhaTemporaria] = useState('')
+    const [mostrarSenhaTemporaria, setMostrarSenhaTemporaria] = useState(false)
 
     async function carregarUsuarios() {
         try {
@@ -69,6 +72,39 @@ function Usuarios() {
         }
     }
 
+    async function redefinirSenha() {
+        if (!usuarioRedefinicao || !senhaTemporaria.trim()) {
+            setMensagem('Informe a senha temporária.')
+            return
+        }
+
+        if (senhaTemporaria.length < 6) {
+            setMensagem('A senha temporária deve ter pelo menos 6 caracteres.')
+            return
+        }
+
+        try {
+            await requisicaoApi(
+                `/api/Usuarios/${usuarioRedefinicao.id}/redefinir-senha`,
+                {
+                    method: 'PUT',
+                    body: JSON.stringify({
+                        senhaTemporaria: senhaTemporaria
+                    })
+                }
+            )
+
+            setMensagem(`Senha do usuário ${usuarioRedefinicao.nome} redefinida com sucesso!`)
+            setUsuarioRedefinicao(null)
+            setSenhaTemporaria('')
+            setMostrarSenhaTemporaria(false)
+
+        } catch (erro) {
+            console.error('Erro ao redefinir senha:', erro)
+            setMensagem(erro.message || 'Não foi possível redefinir a senha.')
+        }
+    }
+
     async function cadastrarUsuario(event) {
         event.preventDefault()
 
@@ -90,6 +126,8 @@ function Usuarios() {
             })
 
             setMensagem('Usuário cadastrado com sucesso!')
+
+            await carregarUsuarios()
 
             setNome('')
             setSenha('')
@@ -263,14 +301,33 @@ function Usuarios() {
                                                 {usuario.ativo ? 'Ativo' : 'Inativo'}
                                             </td>
                                             <td>
-                                                <button
-                                                    type="button"
-                                                    className={usuario.ativo ? 'botao-desativar' : 'botao-reativar'}
-                                                    onClick={() => alterarStatusUsuario(usuario)}
-                                                    disabled={usuario.id === usuarioLogado?.id && usuario.ativo}
-                                                >
-                                                    {usuario.ativo ? 'Desativar' : 'Reativar'}
-                                                </button>
+                                                <div className="usuarios-acoes-tabela">
+                                                    <button
+                                                        type="button"
+                                                        className="usuarios-botao-redefinir"
+                                                        onClick={() => {
+                                                            setUsuarioRedefinicao(usuario)
+                                                            setSenhaTemporaria('')
+                                                            setMostrarSenhaTemporaria(false)
+                                                            setMensagem('')
+                                                        }}
+                                                        disabled={
+                                                            !usuario.ativo ||
+                                                            usuario.id === usuarioLogado?.id
+                                                        }
+                                                    >
+                                                        Redefinir senha
+                                                    </button>
+
+                                                    <button
+                                                        type="button"
+                                                        className={usuario.ativo ? 'botao-desativar' : 'botao-reativar'}
+                                                        onClick={() => alterarStatusUsuario(usuario)}
+                                                        disabled={usuario.id === usuarioLogado?.id && usuario.ativo}
+                                                    >
+                                                        {usuario.ativo ? 'Desativar' : 'Reativar'}
+                                                    </button>
+                                                </div>
                                             </td>
                                         </tr>
                                     ))}
@@ -279,6 +336,72 @@ function Usuarios() {
                         </div>
                     )}
                 </section>
+                {usuarioRedefinicao && (
+                    <div className="usuarios-modal-overlay">
+                        <div className="usuarios-modal">
+                            <h2>Redefinir senha</h2>
+
+                            <p>
+                                Defina uma senha temporária para o usuário
+                                <strong> {usuarioRedefinicao.nome}</strong>.
+                            </p>
+
+                            <form
+                                onSubmit={(event) => {
+                                    event.preventDefault()
+                                    redefinirSenha()
+                                }}
+                            >
+                                <div className="usuarios-campo">
+                                    <label htmlFor="senha-temporaria">
+                                        Nova senha temporária
+                                    </label>
+
+                                    <div className="usuarios-senha">
+                                        <input
+                                            id="senha-temporaria"
+                                            type={mostrarSenhaTemporaria ? 'text' : 'password'}
+                                            value={senhaTemporaria}
+                                            onChange={(event) => setSenhaTemporaria(event.target.value)}
+                                            placeholder="Digite a senha temporária"
+                                            minLength={6}
+                                            required
+                                        />
+
+                                        <button
+                                            type="button"
+                                            className="usuarios-mostrar-senha"
+                                            onClick={() => setMostrarSenhaTemporaria((visivel) => !visivel)}
+                                        >
+                                            {mostrarSenhaTemporaria ? 'Ocultar' : 'Mostrar'}
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div className="usuarios-acoes">
+                                    <button
+                                        type="button"
+                                        className="usuarios-botao secundario"
+                                        onClick={() => {
+                                            setUsuarioRedefinicao(null)
+                                            setSenhaTemporaria('')
+                                            setMensagem('')
+                                        }}
+                                    >
+                                        Cancelar
+                                    </button>
+
+                                    <button
+                                        type="submit"
+                                        className="usuarios-botao primario"
+                                    >
+                                        Confirmar redefinição
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                )}
             </div>
         </section>
     )

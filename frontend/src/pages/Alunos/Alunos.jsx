@@ -7,6 +7,12 @@ import './Alunos.css'
 function Alunos() {
     const navigate = useNavigate()
 
+    const usuarioLogado = JSON.parse(
+        sessionStorage.getItem('usuario') || 'null'
+    )
+
+    const ehCoordenacao = Number(usuarioLogado?.perfil) === 1
+
     const [matriculas, setMatriculas] = useState([])
     const [ordem, setOrdem] = useState('az')
     const [filtro, setFiltro] = useState('')
@@ -85,6 +91,34 @@ function Alunos() {
 
     function visualizarMatricula(id) {
         navigate(`/alunos/${id}`)
+    }
+
+    async function excluirMatricula(id) {
+        const confirmar = window.confirm(
+            'Tem certeza que deseja excluir esta ficha de matrícula? Esta ação não poderá ser desfeita.'
+        )
+
+        if (!confirmar) return
+
+        try {
+            await requisicaoApi(`/api/Matriculas/${id}`, {
+                method: 'DELETE'
+            })
+
+            alert('Ficha de matrícula excluída com sucesso!')
+
+            const resposta = await requisicaoApi('/api/Matriculas')
+
+            const lista = Array.isArray(resposta)
+                ? resposta
+                : resposta?.data ?? []
+
+            setMatriculas(lista)
+        } catch (error) {
+            console.error('Erro ao excluir matrícula:', error)
+
+            alert(error.message || 'Não foi possível excluir a ficha de matrícula.')
+        }
     }
 
     return (
@@ -201,12 +235,23 @@ function Alunos() {
                                             <td>{obterTurma(matricula)}</td>
 
                                             <td>
-                                                <button
-                                                    className="alunos-detail-button"
-                                                    onClick={() => visualizarMatricula(matricula.matriculaId)}
-                                                >
-                                                    Ver detalhes
-                                                </button>
+                                                <div className="alunos-row-actions">
+                                                    <button
+                                                        className="alunos-detail-button"
+                                                        onClick={() => visualizarMatricula(matricula.matriculaId)}
+                                                    >
+                                                        Ver detalhes
+                                                    </button>
+
+                                                    {ehCoordenacao && status === 'Encerrada' && (
+                                                        <button
+                                                            className="alunos-delete-button"
+                                                            onClick={() => excluirMatricula(matricula.matriculaId)}
+                                                        >
+                                                            Excluir
+                                                        </button>
+                                                    )}
+                                                </div>
                                             </td>
                                         </tr>
                                     )

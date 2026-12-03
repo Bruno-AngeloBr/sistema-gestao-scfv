@@ -13,6 +13,9 @@ function Login() {
     const [senha, setSenha] = useState('')
     const [mostrarSenha, setMostrarSenha] = useState(false)
     const [mensagem, setMensagem] = useState('')
+    const [modoPrimeiroAcesso, setModoPrimeiroAcesso] = useState(false)
+    const [novaSenha, setNovaSenha] = useState('')
+    const [confirmarSenha, setConfirmarSenha] = useState('')
 
     async function entrar(event) {
         event.preventDefault()
@@ -46,10 +49,42 @@ function Login() {
         }
     }
 
-    function recuperarSenha() {
-        setMensagem(
-            'A recuperação de senha será disponibilizada na integração com o backend.'
-        )
+    async function realizarPrimeiroAcesso(event) {
+        event.preventDefault()
+        setMensagem('')
+
+        if (novaSenha !== confirmarSenha) {
+            setMensagem('A confirmação da senha não corresponde.')
+            return
+        }
+
+        if (novaSenha.length < 6) {
+            setMensagem('A nova senha deve ter pelo menos 6 caracteres.')
+            return
+        }
+
+        try {
+            const dados = await requisicaoApi('/api/Auth/primeiro-acesso', {
+                method: 'POST',
+                body: JSON.stringify({
+                    nome: usuario,
+                    senhaTemporaria: senha,
+                    novaSenha: novaSenha,
+                    confirmarSenha: confirmarSenha
+                })
+            })
+
+            setMensagem(dados.mensagem)
+            setModoPrimeiroAcesso(false)
+            setSenha('')
+            setNovaSenha('')
+            setConfirmarSenha('')
+
+        } catch (erro) {
+            setMensagem(
+                erro.message || 'Não foi possível realizar o primeiro acesso.'
+            )
+        }
     }
 
     return (
@@ -72,7 +107,10 @@ function Login() {
             </header>
 
             <section className="login-container">
-                <form className="login-form" onSubmit={entrar}>
+                <form
+                    className="login-form"
+                    onSubmit={modoPrimeiroAcesso ? realizarPrimeiroAcesso : entrar}
+                >
                     <div className="login-field">
                         <label htmlFor="login-usuario">Usuário</label>
                         <input
@@ -90,18 +128,24 @@ function Login() {
                     </div>
 
                     <div className="login-field">
-                        <label htmlFor="login-senha">Senha</label>
+                        <label htmlFor="login-senha">
+                            {modoPrimeiroAcesso ? 'Senha temporária' : 'Senha'}
+                        </label>
                         <div className="login-password">
                             <input
                                 id="login-senha"
                                 type={mostrarSenha ? 'text' : 'password'}
-                                placeholder="Digite sua senha"
+                                placeholder={
+                                    modoPrimeiroAcesso
+                                        ? 'Digite sua senha temporária'
+                                        : 'Digite sua senha'
+                                }
                                 value={senha}
                                 onChange={(event) => {
                                     setSenha(event.target.value)
                                     setMensagem('')
                                 }}
-                                autoComplete="current-password"
+                                autoComplete={modoPrimeiroAcesso ? 'off' : 'current-password'}
                                 required
                             />
                             <button
@@ -126,16 +170,65 @@ function Login() {
                                     <circle cx="12" cy="12" r="2.5" />
                                 </svg>
                             </button>
-                        </div>
+                        </div>          
                     </div>
 
-                    <button
-                        type="button"
-                        className="login-forgot"
-                        onClick={recuperarSenha}
-                    >
-                        Esqueceu a senha?
-                    </button>
+                    {modoPrimeiroAcesso && (
+                        <>
+                        <div className="login-field">
+                            <label htmlFor="login-nova-senha">Nova senha</label>
+                            <input
+                            id="login-nova-senha"
+                            type="password"
+                            placeholder="Digite sua nova senha"
+                            value={novaSenha}
+                            onChange={(event) => setNovaSenha(event.target.value)}
+                            autoComplete="new-password"
+                            required
+                            />
+                        </div>
+                        <div className="login-field">
+                            <label htmlFor="login-confirmar-senha">
+                                Confirmar nova senha
+                            </label>
+                            <input
+                            id="login-confirmar-senha"
+                            type="password"
+                            placeholder="Confirme sua nova senha"
+                            value={confirmarSenha}
+                            onChange={(event) => setConfirmarSenha(event.target.value)}
+                            autoComplete="new-password"
+                            required
+                             />
+                         </div>
+                        </>
+                    )}  
+
+                    {!modoPrimeiroAcesso ? (
+                        <button
+                            type="button"
+                            className="login-forgot"
+                            onClick={() => {
+                                setModoPrimeiroAcesso(true)
+                                setMensagem('')
+                            }}
+                        >
+                            Primeiro acesso
+                        </button>
+                    ) : (
+                        <button
+                            type="button"
+                            className="login-forgot"
+                            onClick={() => {
+                                setModoPrimeiroAcesso(false)
+                                setNovaSenha('')
+                                setConfirmarSenha('')
+                                setMensagem('')
+                            }}
+                        >
+                            Voltar para login
+                        </button>
+                    )}
 
                     {mensagem && (
                         <p className="login-message" role="status">
@@ -144,7 +237,7 @@ function Login() {
                     )}
 
                     <button type="submit" className="login-button">
-                        Entrar
+                        {modoPrimeiroAcesso ? 'Cadastrar senha' : 'Entrar'}
                     </button>
                 </form>
             </section>
