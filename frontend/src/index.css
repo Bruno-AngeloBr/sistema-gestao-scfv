@@ -152,3 +152,8 @@ a {
         font-size: 17px;
     }
 }
+
+body.cursor-carregando,
+body.cursor-carregando * {
+    cursor: progress !important;
+}
