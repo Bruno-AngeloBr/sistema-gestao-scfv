@@ -1077,5 +1077,75 @@ namespace APIWeb_SCFV.Controllers
 
             return Ok(historico);
         }
+
+        [Authorize(Roles = "1")]
+        [HttpDelete("{id:int}")]
+        public async Task<IActionResult> ExcluirMatricula(int id)
+        {
+            var matricula = await _context.Matriculas
+                .FirstOrDefaultAsync(m => m.MatriculaId == id);
+
+            if (matricula == null)
+                return NotFound("Matrícula não encontrada.");
+
+            if (matricula.Status != StatusMatricula.Encerrada)
+                return BadRequest("Só é possível excluir matrículas encerradas.");
+
+            var possuiFrequencia = await _context.Frequencias.AnyAsync(f => f.MatriculaId == id);
+
+            var possuiChamada = await _context.MatriculasAtividades
+                .AnyAsync(ma =>
+                    ma.MatriculaId == id &&
+                    ma.TurmaAtividade.Chamadas.Any()
+                );
+
+            if (possuiFrequencia || possuiChamada)
+                return BadRequest(
+                    "Não é possível excluir esta matrícula, pois existem chamadas ou atividades vinculadas a ela."
+                );
+
+            using var transacao = await _context.Database.BeginTransactionAsync();
+
+            try
+            {
+                var crianca = await _context.Criancas
+                    .FirstOrDefaultAsync(c => c.CriancaId == matricula.CriancaId);
+
+                // Remove as evoluções vinculadas à criança
+                if (crianca != null)
+                {
+                    var evolucoes = await _context.Evolucoes
+                        .Where(e => e.CriancaId == crianca.CriancaId)
+                        .ToListAsync();
+
+                    _context.Evolucoes.RemoveRange(evolucoes);
+                }
+
+                await _context.SaveChangesAsync();
+
+                // Remove a matrícula e seus dados dependentes
+                _context.Matriculas.Remove(matricula);
+                await _context.SaveChangesAsync();
+
+                // Remove o cadastro da criança
+                if (crianca != null)
+                {
+                    _context.Criancas.Remove(crianca);
+                    await _context.SaveChangesAsync();
+                }
+
+                await transacao.CommitAsync();
+
+                return Ok(new
+                {
+                    mensagem = "Ficha de matrícula excluída com sucesso."
+                });
+            }
+            catch
+            {
+                await transacao.RollbackAsync();
+                return StatusCode(500, "Erro ao excluir a ficha de matrícula.");
+            }
+        }
     }
 }
