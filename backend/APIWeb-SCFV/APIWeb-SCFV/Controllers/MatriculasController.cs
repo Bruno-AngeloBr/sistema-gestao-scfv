@@ -958,7 +958,7 @@ namespace APIWeb_SCFV.Controllers
         public async Task<IActionResult> ListarMatriculasSemTurma()
         {
             var matriculas = await _context.Matriculas
-                .Where(m => m.TurmaId == null)
+                .Where(m => m.TurmaId == null && m.Status == StatusMatricula.Ativa)
                 .Select(m => new MatriculaSemTurmaRespostaDTO
                 {
                     MatriculaId = m.MatriculaId,
